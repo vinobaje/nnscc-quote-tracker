@@ -13202,6 +13202,7 @@ function fvKind(f) {
   if (is(/\.(png|jpe?g|webp|gif|bmp|svg)(\?|$|%3F)/i)) return "img";
   if (is(/\.(mp4|mov|m4v|webm)(\?|$|%3F)/i)) return "vid";
   if (is(/\.(heic|heif)(\?|$|%3F)/i)) return "heic";
+  if (is(/\.docx(\?|$|%3F)/i)) return "docx";
   return "other";
 }
 /* file lists that don't live on a bid (progress photos, archived periods)
@@ -13250,6 +13251,8 @@ function fvShow() {
     };
   } else if (kind === "vid") {
     body.innerHTML = '<video src="' + esc(f.url) + '" controls playsinline></video>';
+  } else if (kind === "docx") {
+    fvDocx(f, body);
   } else {
     /* HEIC photos and Office documents have no in-browser renderer */
     body.innerHTML = '<div class="fvmsg"><span class="fvbig">' + (kind === "heic" ? "🖼" : "📄") + "</span>" +
@@ -13261,6 +13264,60 @@ function fvShow() {
   var many = fvFiles.length > 1 ? "" : "none";
   document.getElementById("fvPrev").style.display = many;
   document.getElementById("fvNext").style.display = many;
+}
+/* A Word document, shown in the page. A browser has no reader for .docx, so a
+   quote sent as a Word file showed nothing but a download link — and a
+   director on a phone has no Word to open it with. The file is turned into
+   plain HTML here in the browser (headings, paragraphs, lists, tables and its
+   pictures; not Word's exact page layout) and shown inside a sandboxed frame,
+   so nothing in a contractor's document can run or reach this page. The
+   converter is fetched only when a Word file is first opened. If anything
+   fails she gets the download link, as before. */
+var fvMammoth = null;
+function fvDocxLib() {
+  if (window.mammoth) return Promise.resolve(window.mammoth);
+  if (!fvMammoth) fvMammoth = new Promise(function (res, rej) {
+    var sc = document.createElement("script");
+    sc.src = "https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js";
+    sc.integrity = "sha512-sG5Q7boJL+ft/weuz6Mmi9XBD+bEzE9AI2FMP4YMFxp3FpTFUQSQQm5K5cSgJCyed6bWs3W8f8h0lp36lHXhQA==";
+    sc.crossOrigin = "anonymous"; sc.referrerPolicy = "no-referrer";
+    sc.onload = function () { window.mammoth ? res(window.mammoth) : rej(new Error("no converter")); };
+    sc.onerror = function () { fvMammoth = null; rej(new Error("could not load the converter")); };
+    document.head.appendChild(sc);
+  });
+  return fvMammoth;
+}
+var FV_DOCX_CSS = "body{font:15px/1.55 -apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#1b2430;" +
+  "max-width:820px;margin:0 auto;padding:28px 32px 48px;background:#fff}" +
+  "h1,h2,h3,h4{line-height:1.25;margin:1.2em 0 .4em}h1{font-size:22px}h2{font-size:18px}h3,h4{font-size:16px}" +
+  "p{margin:.55em 0}table{border-collapse:collapse;width:100%;margin:.8em 0;font-size:14px}" +
+  "td,th{border:1px solid #cfd6de;padding:6px 9px;vertical-align:top;text-align:left}" +
+  "img{max-width:100%;height:auto}ul,ol{padding-left:1.4em}a{color:#1d5a96}" +
+  "@media(max-width:600px){body{padding:16px 14px 32px;font-size:15px}table{display:block;overflow-x:auto}}";
+function fvDocx(f, body) {
+  var mine = fvIdx, fallback = function () {
+    if (fvIdx !== mine || fvFiles[fvIdx] !== f) return;
+    body.innerHTML = '<div class="fvmsg"><span class="fvbig">📄</span>' + esc(f.name || "This file") +
+      "<br>This Word document could not be shown here." +
+      '<br><a href="' + esc(f.url) + '" download="' + esc(f.name || "attachment") + '">Download it</a> to open on your computer.</div>';
+  };
+  body.innerHTML = '<div class="fvmsg"><span class="fvbig">📄</span>Opening the Word document…</div>';
+  Promise.all([fvDocxLib(), fetch(f.url).then(function (r) { if (!r.ok) throw new Error("fetch"); return r.arrayBuffer(); })])
+    .then(function (got) { return got[0].convertToHtml({ arrayBuffer: got[1] }); })
+    .then(function (out) {
+      if (fvIdx !== mine || fvFiles[fvIdx] !== f) return;        /* she has moved on to another file */
+      var html = String((out && out.value) || "").trim();
+      if (!html) { fallback(); return; }
+      var fr = document.createElement("iframe");
+      fr.setAttribute("sandbox", "");                              /* no scripts, no forms, no way out */
+      fr.setAttribute("title", f.name || "Word document");
+      fr.style.background = "#fff";
+      fr.srcdoc = "<!doctype html><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>" +
+        "<base target='_blank'><style>" + FV_DOCX_CSS + "</style>" + html;
+      body.innerHTML = ""; body.appendChild(fr);
+      var sub = document.getElementById("fvSub");
+      if (sub && sub.textContent.indexOf("Word") < 0) sub.textContent += " · shown as text, without Word\u2019s page layout";
+    }).catch(fallback);
 }
 /* Round the ends rather than stopping at them: nine photographs of one wall
    are a loop, not a document with a first page and a last. */
