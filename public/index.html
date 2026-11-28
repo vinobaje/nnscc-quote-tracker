@@ -3019,7 +3019,7 @@ var BRAND_PATH = "nnsccQuoteTracker/brand";               /* the letterhead the 
 var WEEKLY_DRAFT_PATH = "nnsccQuoteTracker/weeklyDraft";   /* the report she is working on */
 var WEEKLY_COLL = "nnsccWeeklyReports";                   /* every one she has finished */
 var VIEW_BETA = CURRENT_PATH.indexOf("Beta") >= 0;   /* which report the passcode gate reads/protects */
-var BUILD_STAMP = "2026-11-28 18:03";   /* filled in by build.js — which copy of the page this is */
+var BUILD_STAMP = "2026-11-28 18:32";   /* filled in by build.js — which copy of the page this is */
 /* path of the report currently on screen */
 function reportPath() {
   return cloud.active.kind === "current" ? CURRENT_PATH : (REPORTS_COLL + "/" + cloud.active.id);
@@ -12134,6 +12134,23 @@ document.getElementById("updMediaFile").addEventListener("change", function () {
     }).then(function (out) { ready.push(out.file); return step(); });
   }
   step().then(function (media) {
+    /* The update as it is NOW. Compressing and uploading a video takes a
+       minute, and in that minute the page takes a fresh copy of every job from
+       the cloud: the files were then put on the old copy of the update, which
+       nothing saves — uploaded, logged, and not there. */
+    var jNow = null;
+    (state.jobs || []).forEach(function (x) { if (x.id === where.jid) jNow = x; });
+    var ups = (jNow && jNow.updates) || [];
+    var uNow = ups.indexOf(u) >= 0 ? u
+      : (ups[where.ui] && ups[where.ui].d === u.d && ups[where.ui].t === u.t) ? ups[where.ui]
+      : ups.filter(function (x) { return x.d === u.d && x.t === u.t; })[0];
+    if (!uNow) {
+      media.forEach(function (m) { if (m.path) cloud.store.ref(m.path).delete().catch(function () {}); });
+      edBusy("");
+      alert("That update was changed or removed while the files were uploading, so they were not attached. Add them again.");
+      return;
+    }
+    j = jNow; u = uNow;
     u.media = (u.media || []).concat(media);
     edBusy("");
     persist(null, [jobLabel(j) + ": " + media.length + " file" + (media.length === 1 ? "" : "s") +
@@ -12268,6 +12285,10 @@ document.getElementById("progSave").onclick = function () {
       });
   }
   function done() {
+    /* the job as it is now: a fresh copy from the cloud may have replaced the
+       one this overlay was opened on while the files were uploading */
+    var jid0 = j.id;
+    (state.jobs || []).forEach(function (x) { if (x.id === jid0) j = x; });
     var u = updStamp({ d: document.getElementById("progDate").value || todayISO(), t: txt });
     if (media.length) u.media = media;
     if (document.getElementById("progInternal").checked) u.internal = true;
