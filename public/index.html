@@ -3019,7 +3019,7 @@ var BRAND_PATH = "nnsccQuoteTracker/brand";               /* the letterhead the 
 var WEEKLY_DRAFT_PATH = "nnsccQuoteTracker/weeklyDraft";   /* the report she is working on */
 var WEEKLY_COLL = "nnsccWeeklyReports";                   /* every one she has finished */
 var VIEW_BETA = CURRENT_PATH.indexOf("Beta") >= 0;   /* which report the passcode gate reads/protects */
-var BUILD_STAMP = "2026-11-28 20:40";   /* filled in by build.js — which copy of the page this is */
+var BUILD_STAMP = "2026-11-28 20:48";   /* filled in by build.js — which copy of the page this is */
 /* path of the report currently on screen */
 function reportPath() {
   return cloud.active.kind === "current" ? CURRENT_PATH : (REPORTS_COLL + "/" + cloud.active.id);
@@ -7790,6 +7790,7 @@ document.getElementById("editor").addEventListener("click", function (e) {
     var muj = state.jobs[+muc.dataset.ji]; if (!muj || !muj.updates) return;
     if (!cloud.store) { alert("Photos and videos need the cloud site."); return; }
     updMediaFor = { jid: muj.id, ui: +mur.dataset.ui };
+    mediaPrime();
     document.getElementById("updMediaFile").click();
     return;
   }
@@ -11764,6 +11765,31 @@ var MEDIA_SRC_MAX = 600 * 1024 * 1024;       /* what we will even try to read */
    the thing she can actually do something about. Safe as one variable because
    files are compressed one at a time, which is now enforced at both callers. */
 var mediaFailWhy = "";
+/* Sound. Safari will neither start an audio context nor play a clip aloud
+   unless it is asked from inside a click, and by the time a picked file has
+   been opened the click is long over — so every video compressed in Safari
+   came out with no sound track at all. The click that opens the file picker
+   is a real one, so the player and the audio context are made and started
+   there, once, and kept for every clip after it. */
+var mediaRig = null, mediaNoSound = false;
+function mediaPrime() {
+  try {
+    if (!mediaRig) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      var pv = document.createElement("video");
+      pv.playsInline = true; pv.setAttribute("playsinline", "");
+      mediaRig = { v: pv, ac: AC ? new AC() : null, node: null, busy: false };
+    }
+    if (mediaRig.busy) return;
+    if (mediaRig.ac && mediaRig.ac.state !== "running" && mediaRig.ac.resume) {
+      var r = mediaRig.ac.resume(); if (r && r.catch) r.catch(function () {});
+    }
+    /* asked to play inside the click, with nothing loaded: it plays nothing,
+       and the browser remembers that this player was started by a person */
+    try { mediaRig.v.load(); } catch (e) {}
+    var pp = mediaRig.v.play(); if (pp && pp.catch) pp.catch(function () {});
+  } catch (e) {}
+}
 
 /* one file in, one file out, and a sentence saying what happened to it */
 function mediaShrink(file, onProg) {
@@ -11797,7 +11823,8 @@ function mediaShrink(file, onProg) {
                    "Camera → Formats to “Most Compatible” on the phone." : ""));
     }
     return { file: kept, from: file.size,
-             note: out ? fvSize(file.size) + " → " + fvSize(kept.size)
+             note: out ? fvSize(file.size) + " → " + fvSize(kept.size) +
+                         (isVid && mediaNoSound ? ", without sound" : "")
                        : fvSize(kept.size) + " (kept as it is)" };
   });
 }
@@ -11898,8 +11925,11 @@ function mediaVideo(file, onProg) {
     if (!mime) return resolve(null);
 
     var url = URL.createObjectURL(file);
-    var v = document.createElement("video");
+    var rig = mediaRig && !mediaRig.busy ? mediaRig : null;
+    if (rig) rig.busy = true;
+    var v = rig ? rig.v : document.createElement("video");
     var done = false, tick = null, ac = null, onHide = null;
+    mediaNoSound = false;
     /* Every road out of here comes through this door, and it shuts everything
        behind it: the timer, the listener, the playing clip, the audio context,
        the object URL. A clip that was given up on used to go on playing to an
@@ -11909,7 +11939,15 @@ function mediaVideo(file, onProg) {
       if (tick) { clearInterval(tick); tick = null; }
       if (onHide) document.removeEventListener("visibilitychange", onHide);
       try { v.pause(); } catch (e) {}
-      try { if (ac) ac.close(); } catch (e) {}
+      if (rig) {
+        /* the kept player is emptied and handed back, its audio context left running */
+        v.onerror = v.onloadedmetadata = v.onended = null;
+        try { if (rig.node) rig.node.disconnect(); } catch (e) {}
+        try { v.muted = false; v.removeAttribute("src"); v.load(); } catch (e) {}
+        rig.busy = false;
+      } else {
+        try { if (ac) ac.close(); } catch (e) {}
+      }
       try { URL.revokeObjectURL(url); } catch (e) {}
       resolve(out);
     }
@@ -11953,19 +11991,27 @@ function mediaVideo(file, onProg) {
        is running. If it will not, the clip is recorded without sound, which is
        a loss worth taking for a video of a crack in a wall. */
     function withAudio(stream, go) {
-      try { ac = new (window.AudioContext || window.webkitAudioContext)(); }
-      catch (e) { ac = null; return go(); }
+      try { ac = rig ? rig.ac : new (window.AudioContext || window.webkitAudioContext)(); }
+      catch (e) { ac = null; }
+      if (!ac) return go();
       var settled = false;
       function ready() {
         if (settled || done) return; settled = true;
         if (ac && ac.state === "running") {
           try {
             var dest = ac.createMediaStreamDestination();
-            ac.createMediaElementSource(v).connect(dest);   /* into the recording, never to the speakers */
+            /* a player can be wired to a context once only, so the kept one keeps its wire */
+            var node = rig ? (rig.node || (rig.node = ac.createMediaElementSource(v)))
+                           : ac.createMediaElementSource(v);
+            node.connect(dest);   /* into the recording, never to the speakers */
             dest.stream.getAudioTracks().forEach(function (t) { stream.addTrack(t); });
+            /* Wired, the clip's sound goes only where the wire goes, and the
+               volume control turns the recording down with it: at 0 the sound
+               track is there and silent. */
+            v.volume = 1;
           } catch (e) {}
         } else {
-          try { if (ac) ac.close(); } catch (e) {}
+          try { if (ac && !rig) ac.close(); } catch (e) {}
           ac = null;
         }
         go();
@@ -11987,7 +12033,7 @@ function mediaVideo(file, onProg) {
         stream.getAudioTracks().forEach(function (t) {
           try { stream.removeTrack(t); t.stop(); } catch (e) {}
         });
-        try { if (ac) ac.close(); } catch (e) {}
+        try { if (ac && !rig) ac.close(); } catch (e) {}
         ac = null;
         v.muted = true;
         v.play().then(function () { record(cv, ctx, stream, dur, rate); },
@@ -11997,6 +12043,7 @@ function mediaVideo(file, onProg) {
 
     function record(cv, ctx, stream, dur, rate) {
       if (done) return;
+      mediaNoSound = !stream.getAudioTracks().length;
       var rec, chunks = [], failed = false, stopping = false;
       try {
         /* the audio rate is left to the browser too: 64 kbps was the other
@@ -12214,7 +12261,7 @@ function progMediaRender() {
 document.getElementById("progPct").addEventListener("input", function () {
   document.getElementById("progPctVal").textContent = this.value + "%";
 });
-document.getElementById("progMediaBtn").onclick = function () { document.getElementById("progMediaFile").click(); };
+document.getElementById("progMediaBtn").onclick = function () { mediaPrime(); document.getElementById("progMediaFile").click(); };
 /* Shrinking happens here, at the moment she picks the file, not at save: she
    sees what it came down to before committing, and Save is then only an
    upload. */
