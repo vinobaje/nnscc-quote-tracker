@@ -3131,7 +3131,7 @@ var BRAND_PATH = "nnsccQuoteTracker/brand";               /* the letterhead the 
 var WEEKLY_DRAFT_PATH = "nnsccQuoteTracker/weeklyDraft";   /* the report she is working on */
 var WEEKLY_COLL = "nnsccWeeklyReports";                   /* every one she has finished */
 var VIEW_BETA = CURRENT_PATH.indexOf("Beta") >= 0;   /* which report the passcode gate reads/protects */
-var BUILD_STAMP = "2026-11-29 14:22";   /* filled in by build.js — which copy of the page this is */
+var BUILD_STAMP = "2026-11-29 14:48";   /* filled in by build.js — which copy of the page this is */
 /* path of the report currently on screen */
 function reportPath() {
   return cloud.active.kind === "current" ? CURRENT_PATH : (REPORTS_COLL + "/" + cloud.active.id);
@@ -13295,11 +13295,43 @@ function filesJobs() {
   return (state.jobs || []).filter(function (j) { return j && !j.archived; })
     .slice().sort(function (a, b) { return (+a.no || 0) - (+b.no || 0); });
 }
+/* One quotation often prices several jobs — a contractor walks the garage and
+   quotes twenty cracks on one PDF — and the manager attaches it to the first
+   of them. The other nineteen folders would be empty though the paper exists.
+   So a quote with no file of its own is shown the file of the same quotation
+   (same contractor, same quote number) from the job that holds it. A row with
+   no quote number is never matched: the name alone is not the same quotation. */
+function filesQuoteKey(b) {
+  var who = conKey(b && b.contractor), no = String((b && b.qno) == null ? "" : b.qno).toLowerCase().replace(/\s+/g, "");
+  return who && no ? who + "|" + no : "";
+}
+function filesShared(j, b, lent) {
+  var k = filesQuoteKey(b), found = [];
+  if (!k) return found;
+  function kept(f) { return f && (f.path || f.url); }
+  function has(y) { return y && filesQuoteKey(y) === k && (y.files || []).some(kept); }
+  if ((j.bids || []).some(has)) return found;      /* this job shows that paper already */
+  if (lent) { if (lent[k]) return found; lent[k] = 1; }   /* once a folder, however many rows it prices */
+  filesJobs().some(function (o) {
+    if (o === j) return false;
+    var seen = {};
+    /* every row of that quotation there: an option may hold a page of its own */
+    (o.bids || []).filter(has).forEach(function (y) {
+      y.files.filter(kept).forEach(function (f) {
+        var id = f.path || f.url;
+        if (!seen[id]) { seen[id] = 1; found.push({ f: f }); }
+      });
+    });
+    return found.length > 0;
+  });
+  return found;
+}
 /* a job's quotations, each file once, under a name that says whose it is */
 function filesQuotes(j) {
-  var c = jobCalc(j), out = [], used = {};
+  var c = jobCalc(j), out = [], used = {}, lent = {};
   bidShowOrder(j, c).forEach(function (g) {
-    var x = c.bids[g.bi], own = bidOwnFiles(j, g);
+    var x = c.bids[g.bi], own = x ? bidOwnFiles(j, g) : [];
+    if (x && !own.length) own = filesShared(j, x.b, lent);
     if (!x || !own.length) return;
     var nOpt = x.qk.indexOf("row") === 0 ? 1
       : c.bids.filter(function (y) { return y.qk === x.qk; }).length;

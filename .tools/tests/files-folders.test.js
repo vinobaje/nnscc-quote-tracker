@@ -5,7 +5,7 @@ const src = fs.readFileSync(require("path").join(__dirname, "../../source/beta-t
 function grab(n) { const i = src.indexOf("\nfunction " + n + "("); if (i < 0) throw new Error(n); return src.slice(i + 1, src.indexOf("\n}\n", i) + 3); }
 const X = new Function(["var HST = 0.13, ED = false; function isEditor() { return ED; }",
   ["bidShowOrder", "bidQuoteKey", "conKey", "jobCalc", "bidTotal", "bidOwnFiles", "money",
-   "filesPad", "filesExt", "filesClean", "filesJobName", "filesQuotes", "filesMedia", "filesJobs", "filesContracts", "filesFind"].map(grab).join("\n"),
+   "filesPad", "filesExt", "filesClean", "filesJobName", "filesQuoteKey", "filesShared", "filesQuotes", "filesMedia", "filesJobs", "filesContracts", "filesFind"].map(grab).join("\n"),
   "var state = { jobs: [] }, conState = { list: [] };",
   "return { filesJobName, filesQuotes, filesMedia, filesFind, setED: function (v) { ED = v; }, set: function (j, c) { state.jobs = j; conState.list = c || []; } };"].join("\n"))();
 let pass = 0, fail = 0;
@@ -51,5 +51,27 @@ is(r.files.map((f) => [f.cid, f.i, f.cap]), [["k", 0, "Contracts"]], "an agreeme
 is(X.filesFind("2026-11-28 video").files.map((f) => [f.name, f.cap]), [["2026-11-28 – Video 1.mp4", "01 – Second sump pump installation › Photos and videos"]], "a video is found by its date");
 is(X.filesFind("private").files.length, 0, "an internal update's photo is not found by a reader");
 is([X.filesFind("   ").folders.length, X.filesFind("zzzz").files.length], [0, 0], "nothing typed, nothing found");
+/* one quotation that prices several jobs, attached to the first of them */
+const pdf = { name: "JS-20212.pdf", path: "q/20212" };
+const g1 = { id: "a", no: 50, desc: "Ramp crack", bids: [{ contractor: "Joint Seal", qno: "20212", amount: 900, hst: true, files: [pdf] }] };
+const g2 = { id: "b", no: 52, desc: "Locker room crack", bids: [{ contractor: "Joint Seal ", qno: " 20212", amount: 450, hst: true, files: [] }] };
+const g3 = { id: "c", no: 53, desc: "No number", bids: [{ contractor: "Joint Seal", qno: "", amount: 300, hst: true, files: [] }] };
+const g4 = { id: "d", no: 54, desc: "Another quote", bids: [{ contractor: "Joint Seal", qno: "21229", amount: 300, hst: true, files: [] }] };
+const g5 = { id: "e", no: 49, desc: "Archived holder", archived: true, bids: [{ contractor: "Joint Seal", qno: "21229", amount: 1, hst: true, files: [{ name: "old.pdf", path: "q/old" }] }] };
+X.set([g1, g2, g3, g4, g5]);
+is(X.filesQuotes(g2).map((q) => [q.name, q.f.path]), [["Quote – Joint Seal – $450.00.pdf", "q/20212"]], "the same quotation's paper shows in the other job, under that job's price");
+is(X.filesQuotes(g1).length, 1, "the job that holds the paper shows it once");
+is(X.filesQuotes(g3).length, 0, "no quote number: the contractor's name alone is not a match");
+is(X.filesQuotes(g4).length, 0, "another quote number is another quotation, and an archived job lends nothing");
+is(X.filesFind("locker").folders.map((f) => [f.name, f.q]), [["52 – Locker room crack", 1]], "the folder counts the shared quotation");
+/* two rows of the quotation in the borrowing job: the paper once; and every page the holder has */
+const h1 = { id: "h", no: 3, desc: "Holder", bids: [
+  { contractor: "Acme", qno: "5", amount: 1, hst: true, files: [{ name: "main.pdf", path: "m" }], optOf: { opt: "A", okey: "a", nopt: 2, qid: "Q" } },
+  { contractor: "Acme", qno: "5", amount: 2, hst: true, files: [{ name: "main.pdf", path: "m" }, { name: "addendum.pdf", path: "ad" }], optOf: { opt: "B", okey: "b", nopt: 2, qid: "Q" } }] };
+const h2 = { id: "i", no: 8, desc: "Borrower", bids: [
+  { contractor: "Acme", qno: "5", amount: 1, hst: true, files: [] }, { contractor: "Acme", qno: "5", amount: 2, hst: true, files: [] }] };
+X.set([h1, h2]);
+is(X.filesQuotes(h2).map((q) => q.f.path), ["m", "ad"], "borrowed once for the folder, with the option's own page");
+X.set([]);
 console.log("\n" + pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);
