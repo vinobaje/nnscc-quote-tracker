@@ -3343,6 +3343,7 @@ function onReportSnap(snap) {
   clearTimeout(gateTimer);
   closeViewGate();
   cloud.blanked = false;          /* real data is in hand again */
+  if (!(snap.metadata && snap.metadata.fromCache)) filesLinkReady = true;   /* the server's answer, not a remembered one */
   cloud.docExists = snap.exists;
   if (snap.exists) {
     var remote = snap.data();
@@ -3358,6 +3359,7 @@ function onReportSnap(snap) {
       renderReport();
       if (document.body.dataset.view === "edit") renderEditor();
     } else { lastSaved = deepCopy(state); }
+    filesLinkTry();               /* the #files address, now the report is the real one */
     updateReportsButton();
     cloudStatusMsg(cloudLine());
   } else if (cloud.active.kind === "archived") {
@@ -4365,6 +4367,7 @@ function renderReport() {
   setPrintFooter();
   var out = t === "packet" ? renderPacketReport() : renderClassicReport();
   if (typeof filesSync === "function") filesSync();
+  if (typeof filesLinkTry === "function") filesLinkTry();
   return out;
 }
 
@@ -14334,6 +14337,38 @@ function filesOpen() {
   ov.classList.add("open");
   filesRender();
 }
+/* The address with #files on the end is a bookmark straight to the folders:
+   a director who only ever wants her folders saves that, and after the
+   passcode the window opens by itself. It waits until the report has really
+   arrived — from the server for someone signed in, or from the passcode —
+   so never over the passcode box and never on a copy this browser merely
+   remembered. It opens once, so closing the window leaves her on the report. */
+function filesLinkAsked() { return /^#\/?files\/?$/i.test(String(location.hash || "")); }
+var filesLinkWanted = filesLinkAsked();
+var filesLinkReady = false;       /* set by the two places a real report comes in */
+function filesLinkTry() {
+  if (!filesLinkWanted) return;
+  if (cloud.on && !filesLinkReady) return;
+  if (!state || !state.jobs || !state.jobs.length) return;
+  if (document.querySelector("#viewGateOverlay.open")) return;
+  filesLinkWanted = false;
+  /* This visit to the address is spent. Marked on the history entry itself, so
+     coming Back to it from a section of the report does not open the window
+     again; the address is left alone, so it can still be bookmarked. */
+  try { if (filesLinkAsked()) history.replaceState({ filesSeen: 1 }, ""); } catch (e) {}
+  if (document.body.dataset.view === "edit") return;
+  var ov = document.getElementById("filesOverlay");
+  if (!ov || !ov.classList.contains("open")) filesOpen();
+}
+/* the bookmark pressed while the report is already open in the tab — a fresh
+   visit to the address, not a step Back to one already spent */
+window.addEventListener("hashchange", function () {
+  if (!filesLinkAsked()) return;
+  var seen = false;
+  try { seen = !!(history.state && history.state.filesSeen); } catch (e) {}
+  if (seen) return;
+  filesLinkWanted = true; filesLinkTry();
+});
 function filesBack() {
   /* out of a search first: back to the folder she was searching from */
   if (filesQ.trim()) filesQ = "";
@@ -14682,6 +14717,7 @@ function showViewGate() {
   var ov = document.getElementById("viewGateOverlay"); if (!ov) return;
   /* blank any locally-cached copy so no stale data shows behind the gate */
   cloud.blanked = true;   /* ...and refuse to save that blank over the real report */
+  filesLinkReady = false;
   conState = { list: [] };
   try { state = normState({ jobs: [], meta: (state && state.meta) || null }); renderReport(); } catch (e) {}
   ov.classList.add("open");
@@ -14706,6 +14742,7 @@ function submitViewGate(pass) {
       /* deliberately not written to this browser: the passcode is asked for
          every time, so the report it opened must not outlive the tab either */
       document.getElementById("viewGateOverlay").classList.remove("open");
+      filesLinkReady = true;
       renderReport();
       cloudStatusMsg("● Viewing with passcode — data as of now; refresh to update.");
     })
