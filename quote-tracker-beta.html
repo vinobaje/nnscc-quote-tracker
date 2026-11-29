@@ -754,16 +754,20 @@ tr.jlink td:first-child::after { content:" ›"; color:var(--muted); }
    Quotes are read inside the report (no new tab, no lost place in the
    packet). PDFs render in an iframe with the browser's own PDF viewer;
    images render directly; anything else offers a download. */
-.filebox { width:min(1080px,96vw); min-width:0; padding:0; overflow:hidden; display:flex;
-  flex-direction:column; height:min(88vh,900px); }
+/* The viewer takes the screen. A quotation shown in a box in the middle of it
+   was a page at two-thirds size, and the people reading these are the ones
+   least able to read small print or to go looking for a zoom control. */
+#fileOverlay { background:rgba(9,18,34,.82); }
+.filebox { width:min(1400px, calc(100vw - 20px)); min-width:0; padding:0; overflow:hidden; display:flex;
+  flex-direction:column; height:calc(100vh - 20px); height:calc(100dvh - 20px); }
 .fvhead { display:flex; align-items:center; gap:12px; padding:11px 14px 11px 16px;
   border-bottom:1px solid var(--line); background:var(--paper); flex:none; }
 .fvname { min-width:0; flex:1; }
-.fvname b { display:block; font-size:14px; font-weight:650; color:var(--ink);
+.fvname b { display:block; font-size:16px; font-weight:650; color:var(--ink);
   overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.fvname small { display:block; font-size:11.5px; color:var(--muted); margin-top:1px; }
+.fvname small { display:block; font-size:13px; color:var(--ink2); margin-top:1px; }
 .fvacts { flex:none; display:flex; align-items:center; gap:7px; }
-.fvacts a, .fvacts button { font:inherit; font-size:12.5px; font-weight:600; color:var(--accent-ink);
+.fvacts a, .fvacts button { font:inherit; font-size:14.5px; font-weight:600; color:var(--accent-ink);
   background:var(--accent-soft); border:1px solid transparent; border-radius:7px; padding:6px 11px;
   text-decoration:none; cursor:pointer; white-space:nowrap; }
 .fvacts a:hover, .fvacts button:hover { background:var(--accent); color:#fff; }
@@ -783,6 +787,16 @@ tr.jlink td:first-child::after { content:" ›"; color:var(--muted); }
 .fvnav.prev { left:9px; }
 .fvnav.next { right:9px; }
 .fvbody iframe { width:100%; height:100%; border:0; display:block; background:#fff; flex:none; }
+/* A PDF drawn by the page itself, every sheet at the width of the viewer. The
+   browser's own PDF box shows it at whatever size it likes — small, in Safari
+   — and on an iPhone shows the first page and nothing after it. */
+.fvbody.fvpdf { display:block; overflow:auto; -webkit-overflow-scrolling:touch; }
+.fvpages { padding:14px 12px 4px; width:max-content; min-width:100%; box-sizing:border-box; }
+.fvpage { margin:0 auto 14px; background:#fff; box-shadow:0 2px 12px rgba(0,0,0,.45); }
+.fvpage canvas { width:100%; height:100%; display:block; }
+.fvacts .fvz { display:none; font-size:15.5px; padding:6px 12px; }
+.fvacts.haszoom .fvz { display:inline-block; }
+.fvacts .fvz:disabled { opacity:.4; cursor:default; }
 /* A photograph is shown whole. It used to be shown at the full width of the
    viewer whatever its shape, which for a picture taken on a phone — twice as
    tall as it is wide — meant the board saw the top third of it and had to
@@ -799,7 +813,9 @@ tr.jlink td:first-child::after { content:" ›"; color:var(--muted); }
 .fvmsg .fvbig { font-size:34px; display:block; margin-bottom:10px; }
 .fvmsg a { color:#fff; font-weight:700; }
 @media screen and (max-width:600px){
-  .filebox { height:94vh; width:100vw; border-radius:0; }
+  .filebox { height:100vh; height:100dvh; width:100vw; border-radius:0; }
+  .fvhead { flex-wrap:wrap; gap:6px 12px; padding:9px 10px 9px 12px; } .fvname { flex:1 1 100%; }
+  .fvacts { flex:1 1 auto; justify-content:flex-end; }
   .fvacts .fvlabel { display:none; }
   .fvnav { width:38px; height:54px; font-size:23px; background:rgba(18,24,31,.55); }
 }
@@ -2738,7 +2754,9 @@ body[data-view="edit"] .wrap { max-width:none; }
   <div class="pinbox filebox">
     <div class="fvhead">
       <div class="fvname"><b id="fvName">Attachment</b><small id="fvSub"></small></div>
-      <div class="fvacts">
+      <div class="fvacts" id="fvActs">
+        <button class="fvz" id="fvSmaller" type="button" title="Make the writing smaller">A− <span class="fvlabel">Smaller</span></button>
+        <button class="fvz" id="fvBigger" type="button" title="Make the writing bigger">A+ <span class="fvlabel">Bigger</span></button>
         <a id="fvDownload" download>⬇ <span class="fvlabel">Download</span></a>
         <a id="fvTab" target="_blank" rel="noopener">↗ <span class="fvlabel">New tab</span></a>
         <button class="fvclose" id="fvClose" type="button" title="Close (Esc)">✕</button>
@@ -3177,7 +3195,7 @@ var BRAND_PATH = "nnsccQuoteTrackerBeta/brand";               /* the letterhead 
 var WEEKLY_DRAFT_PATH = "nnsccQuoteTrackerBeta/weeklyDraft";   /* the report she is working on */
 var WEEKLY_COLL = "nnsccWeeklyReportsBeta";                   /* every one she has finished */
 var VIEW_BETA = CURRENT_PATH.indexOf("Beta") >= 0;   /* which report the passcode gate reads/protects */
-var BUILD_STAMP = "2026-11-29 12:13";   /* filled in by build.js — which copy of the page this is */
+var BUILD_STAMP = "2026-11-29 12:27";   /* filled in by build.js — which copy of the page this is */
 /* path of the report currently on screen */
 function reportPath() {
   return cloud.active.kind === "current" ? CURRENT_PATH : (REPORTS_COLL + "/" + cloud.active.id);
@@ -13400,7 +13418,8 @@ function openFileViewer(files, idx, caption) {
 function fvShow() {
   var f = fvFiles[fvIdx] || {};
   var body = document.getElementById("fvBody");
-  body.classList.remove("fvzoom"); body.scrollTop = 0;
+  fvPdfStop();
+  body.classList.remove("fvzoom"); body.classList.remove("fvpdf"); body.scrollTop = 0; body.scrollLeft = 0;
   var bits = [];
   if (fvCap) bits.push(fvCap);
   if (f.size) bits.push(fvSize(f.size));
@@ -13412,7 +13431,7 @@ function fvShow() {
   nt.href = f.url || "#";
   var kind = fvKind(f);
   if (kind === "pdf") {
-    body.innerHTML = '<iframe src="' + esc(f.url) + '#view=FitH" title="' + esc(f.name || "Attachment") + '"></iframe>';
+    fvPdf(f, body);
   } else if (kind === "img") {
     body.innerHTML = '<img src="' + esc(f.url) + '" alt="' + esc(f.name || "Attachment") +
       '" title="Tap to zoom in">';
@@ -13449,6 +13468,193 @@ function fvShow() {
    converter is fetched only when a Word file is first opened. If anything
    fails she gets the download link, as before. */
 var fvMammoth = null;
+/* ---------- PDFs, drawn by the page ----------
+   The browser's own PDF box cannot be told how big to show a page: Chrome
+   fits it to the width, Safari shows it small with grey either side, and an
+   iPhone shows page one and stops. So the sheets are drawn here, each one the
+   width of the viewer, which is the size a quotation is readable at without
+   anyone having to find a zoom control. A+ and A− are there for the reader
+   who wants more, and what she chooses is remembered on that computer.
+
+   The reader (pdf.js) is fetched the first time a PDF is opened, checked
+   against its published fingerprint like the Word converter. If it cannot be
+   had, or cannot read the file, the browser's own box is used as before. */
+var FV_PDF_BASE = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
+var FV_PDF_SRI = "sha512-q+4liFwdPC/bNdhUpZx6aXDx/h77yEQtn4I1slHydcbZK34nLaR3cAeYSJshoxIOq3mjEf7xJE8YWIUHMn+oCQ==";
+var FV_PDF_WORKER_SRI = "sha512-BbrZ76UNZq5BhH7LL7pn9A4TKQpQeNCHOo65/akfelcIBbcVvYWOFQKPXIrykE3qZxYjmDX573oa4Ywsc7rpTw==";
+var FV_PDF_MAXW = 1150;                      /* a sheet's width at "fit", px */
+var FV_ZOOMS = [0.75, 1, 1.25, 1.5, 2, 2.5, 3];
+var fvZoom = 1, fvPdfLibP = null, fvPdfJob = null;
+try {
+  var fvZ0 = +localStorage.getItem("nnsccFvZoom");
+  if (FV_ZOOMS.indexOf(fvZ0) >= 0) fvZoom = fvZ0;
+} catch (e) {}
+function fvPdfLib() {
+  if (!fvPdfLibP) fvPdfLibP = new Promise(function (res, rej) {
+    function no(e) { fvPdfLibP = null; rej(e || new Error("no reader")); }
+    var sc = document.createElement("script");
+    sc.src = FV_PDF_BASE + "pdf.min.js";
+    sc.integrity = FV_PDF_SRI; sc.crossOrigin = "anonymous"; sc.referrerPolicy = "no-referrer";
+    sc.onerror = function () { no(new Error("could not load the reader")); };
+    sc.onload = function () {
+      var lib = window.pdfjsLib;
+      if (!lib || !lib.getDocument) return no();
+      /* its second half runs apart from the page, and is checked the same way
+         before it is handed over */
+      fetch(FV_PDF_BASE + "pdf.worker.min.js", { integrity: FV_PDF_WORKER_SRI, referrerPolicy: "no-referrer" })
+        .then(function (r) { if (!r.ok) throw new Error("worker"); return r.blob(); })
+        .then(function (b) {
+          lib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([b], { type: "text/javascript" }));
+          res(lib);
+        }).catch(no);
+    };
+    document.head.appendChild(sc);
+  });
+  return fvPdfLibP;
+}
+function fvPdfStop() {
+  var j = fvPdfJob; fvPdfJob = null;
+  if (j) { try { j.stop(); } catch (e) {} }
+  fvZoomButtons();
+}
+function fvZoomButtons() {
+  var acts = document.getElementById("fvActs"); if (!acts) return;
+  var on = !!(fvPdfJob && fvPdfJob.redraw), zi = FV_ZOOMS.indexOf(fvZoom);
+  acts.classList.toggle("haszoom", on);
+  document.getElementById("fvSmaller").disabled = zi <= 0;
+  document.getElementById("fvBigger").disabled = zi >= FV_ZOOMS.length - 1;
+}
+function fvZoomBy(step) {
+  var zi = FV_ZOOMS.indexOf(fvZoom); if (zi < 0) zi = 1;
+  var to = FV_ZOOMS[Math.max(0, Math.min(FV_ZOOMS.length - 1, zi + step))];
+  if (to === fvZoom) return;
+  fvZoom = to;
+  try { localStorage.setItem("nnsccFvZoom", String(to)); } catch (e) {}
+  if (fvPdfJob && fvPdfJob.redraw) fvPdfJob.redraw();
+  fvZoomButtons();
+}
+/* the browser's own PDF box: what every PDF was shown in before, and still the
+   answer when the page cannot draw one itself */
+function fvPdfNative(f, body) {
+  body.classList.remove("fvpdf");
+  body.innerHTML = '<iframe src="' + esc(f.url) + '#view=FitH" title="' + esc(f.name || "Attachment") + '"></iframe>';
+}
+function fvPdf(f, body) {
+  fvPdfStop();
+  var mine = fvIdx, dead = false, task = null, doc = null, io = null, pages = [];
+  function stale() { return dead || fvIdx !== mine || fvFiles[fvIdx] !== f; }
+  var job = {
+    redraw: null,
+    stop: function () {
+      dead = true;
+      if (io) { try { io.disconnect(); } catch (e) {} }
+      pages.forEach(function (p) { if (p.task) { try { p.task.cancel(); } catch (e) {} } });
+      if (task) { try { task.destroy(); } catch (e) {} }
+    }
+  };
+  fvPdfJob = job;
+  function native() {
+    if (stale()) return;
+    job.stop();
+    if (fvPdfJob === job) fvPdfJob = null;
+    fvZoomButtons();
+    fvPdfNative(f, body);
+  }
+  if (!window.IntersectionObserver || !window.Promise || !window.fetch) { native(); return; }
+  body.innerHTML = '<div class="fvmsg"><span class="fvbig">📄</span>Opening the document…</div>';
+
+  function sheetW() {
+    return Math.round(Math.max(220, Math.min(body.clientWidth - 24, FV_PDF_MAXW)) * fvZoom);
+  }
+  function size() {
+    var w = sheetW();
+    pages.forEach(function (p) { p.el.style.width = w + "px"; p.el.style.height = Math.round(w * p.ratio) + "px"; });
+  }
+  function draw(p) {
+    var w = sheetW();
+    if (stale() || p.at === w) return;
+    p.at = w;
+    if (p.task) { try { p.task.cancel(); } catch (e) {} p.task = null; }
+    doc.getPage(p.n).then(function (pg) {
+      if (stale() || p.at !== w) return;
+      var v = pg.getViewport({ scale: 1 });
+      p.ratio = v.height / v.width;
+      p.el.style.height = Math.round(w * p.ratio) + "px";
+      /* sharp on a good screen, but never a canvas so large a phone refuses it */
+      var scale = (w / v.width) * Math.min(window.devicePixelRatio || 1, 2);
+      var px = v.width * scale * v.height * scale, cap = 11e6;
+      if (px > cap) scale *= Math.sqrt(cap / px);
+      var vp = pg.getViewport({ scale: scale });
+      var cv = document.createElement("canvas");
+      cv.width = Math.floor(vp.width); cv.height = Math.floor(vp.height);
+      var t = pg.render({ canvasContext: cv.getContext("2d"), viewport: vp });
+      p.task = t;
+      return t.promise.then(function () {
+        if (p.task === t) p.task = null;
+        if (stale() || p.at !== w) return;
+        p.el.innerHTML = ""; p.el.appendChild(cv);
+      });
+    }).catch(function () { if (p.at === w) p.at = 0; });   /* cancelled, or a sheet that would not draw */
+  }
+  function lay(first) {
+    var v1 = first.getViewport({ scale: 1 }), ratio = v1.height / v1.width;
+    body.innerHTML = ""; body.classList.add("fvpdf"); body.scrollTop = 0; body.scrollLeft = 0;
+    var wrap = document.createElement("div"); wrap.className = "fvpages";
+    for (var n = 1; n <= doc.numPages; n++) {
+      var el = document.createElement("div");
+      el.className = "fvpage"; el.setAttribute("data-p", n);
+      wrap.appendChild(el);
+      pages.push({ el: el, n: n, ratio: ratio, at: 0, seen: false, task: null });
+    }
+    size();
+    body.appendChild(wrap);
+    /* only the sheets near the one being read are held as pictures: a forty-page
+       agreement drawn all at once is more than a phone will keep */
+    io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        var p = pages[+e.target.getAttribute("data-p") - 1]; if (!p) return;
+        p.seen = e.isIntersecting;
+        if (p.seen) draw(p);
+        else {
+          if (p.task) { try { p.task.cancel(); } catch (x) {} p.task = null; }
+          p.at = 0; p.el.innerHTML = "";
+        }
+      });
+    }, { root: body, rootMargin: "900px 0px" });
+    pages.forEach(function (p) { io.observe(p.el); });
+    job.redraw = function () {
+      if (stale()) return;
+      /* the same place in the document, at the new size */
+      var h = body.scrollHeight, at = h ? body.scrollTop / h : 0;
+      size();
+      body.scrollTop = Math.round(at * body.scrollHeight);
+      pages.forEach(function (p) { if (p.seen) draw(p); });
+    };
+    fvZoomButtons();
+    var sub = document.getElementById("fvSub");
+    if (sub && doc.numPages > 1 && sub.textContent.indexOf(" pages") < 0)
+      sub.textContent += (sub.textContent ? " · " : "") + doc.numPages + " pages";
+  }
+  fvPdfLib().then(function (lib) {
+    if (stale()) return;
+    task = lib.getDocument({ url: f.url });
+    return task.promise.then(function (d) {
+      doc = d;
+      if (stale()) return;
+      return d.getPage(1).then(function (first) { if (!stale()) lay(first); });
+    });
+  }).catch(native);
+}
+document.getElementById("fvSmaller").onclick = function () { fvZoomBy(-1); };
+document.getElementById("fvBigger").onclick = function () { fvZoomBy(1); };
+(function () {
+  var t = null;
+  window.addEventListener("resize", function () {
+    if (!fvPdfJob || !fvPdfJob.redraw) return;
+    clearTimeout(t);
+    t = setTimeout(function () { if (fvPdfJob && fvPdfJob.redraw) fvPdfJob.redraw(); }, 200);
+  });
+})();
 function fvDocxLib() {
   if (window.mammoth) return Promise.resolve(window.mammoth);
   if (!fvMammoth) fvMammoth = new Promise(function (res, rej) {
@@ -13462,13 +13668,13 @@ function fvDocxLib() {
   });
   return fvMammoth;
 }
-var FV_DOCX_CSS = "body{font:15px/1.55 -apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#1b2430;" +
-  "max-width:820px;margin:0 auto;padding:28px 32px 48px;background:#fff}" +
-  "h1,h2,h3,h4{line-height:1.25;margin:1.2em 0 .4em}h1{font-size:22px}h2{font-size:18px}h3,h4{font-size:16px}" +
-  "p{margin:.55em 0}table{border-collapse:collapse;width:100%;margin:.8em 0;font-size:14px}" +
+var FV_DOCX_CSS = "body{font:18px/1.6 -apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#1b2430;" +
+  "max-width:940px;margin:0 auto;padding:28px 32px 48px;background:#fff}" +
+  "h1,h2,h3,h4{line-height:1.25;margin:1.2em 0 .4em}h1{font-size:26px}h2{font-size:22px}h3,h4{font-size:19px}" +
+  "p{margin:.55em 0}table{border-collapse:collapse;width:100%;margin:.8em 0;font-size:16.5px}" +
   "td,th{border:1px solid #cfd6de;padding:6px 9px;vertical-align:top;text-align:left}" +
   "img{max-width:100%;height:auto}ul,ol{padding-left:1.4em}a{color:#1d5a96}" +
-  "@media(max-width:600px){body{padding:16px 14px 32px;font-size:15px}table{display:block;overflow-x:auto}}";
+  "@media(max-width:600px){body{padding:16px 14px 32px;font-size:17px}table{display:block;overflow-x:auto}}";
 function fvDocx(f, body) {
   var mine = fvIdx, fallback = function () {
     if (fvIdx !== mine || fvFiles[fvIdx] !== f) return;
@@ -13512,6 +13718,7 @@ document.getElementById("fvBody").addEventListener("click", function (e) {
   if (!on) this.scrollTop = 0;
 });
 function closeFileViewer() {
+  fvPdfStop();
   document.getElementById("fileOverlay").classList.remove("open");
   document.getElementById("fvBody").innerHTML = "";   /* stop the PDF plugin */
 }
