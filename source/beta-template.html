@@ -1022,6 +1022,37 @@ body:has(#report.tpl-packet) .wrap { max-width:1560px; }
 .tpl-packet .pk-main { padding:18px 20px; min-width:0; display:flex; flex-direction:column; gap:16px; background:var(--paper); border-radius:0 12px 12px 0; }
 @media screen and (max-width:900px){ .tpl-packet .pk-main { border-radius:0 0 12px 12px; } }
 /* top card: a header row (title left, photo right) with the stat band full-width below */
+/* ---------- Files: the report's documents as folders ----------
+   For the reader who thinks in folders. One per job, named for the job, and in
+   it the quotations under names that say what they are. Big, plain rows: one
+   click opens, and the way back is always the same button. */
+.filesbox { width:min(780px,96vw); padding:0; overflow:hidden; display:flex; flex-direction:column;
+  max-height:min(88vh,900px); }
+.fileshead { display:flex; align-items:center; gap:10px; padding:13px 16px; border-bottom:1px solid var(--line);
+  background:var(--paper); }
+.fileshead h3 { margin:0; font-size:17px; flex:1 1 auto; min-width:0; }
+.filescrumb { padding:9px 16px; font-size:13.5px; color:var(--ink2); border-bottom:1px solid var(--line-soft);
+  display:flex; flex-wrap:wrap; gap:4px 7px; align-items:center; }
+.filescrumb button { border:0; background:none; font:inherit; color:var(--accent-ink); cursor:pointer;
+  padding:0; text-decoration:underline; }
+.filescrumb b { color:var(--ink); }
+.fileslist { overflow-y:auto; flex:1 1 auto; }
+.filesrow { display:flex; align-items:center; gap:13px; width:100%; text-align:left; font:inherit;
+  border:0; border-bottom:1px solid var(--line-soft); background:none; cursor:pointer; padding:13px 16px; }
+.filesrow:hover, .filesrow:focus-visible { background:var(--accent-soft); outline:none; }
+.filesrow .fi { flex:none; font-size:26px; line-height:1; width:32px; text-align:center; }
+.filesrow .fn2 { flex:1 1 auto; min-width:0; }
+.filesrow .fn2 b { display:block; font-size:16px; font-weight:600; color:var(--ink); line-height:1.3;
+  overflow-wrap:anywhere; }
+.filesrow .fn2 small { display:block; font-size:12.5px; color:var(--ink2); margin-top:2px; }
+.filesrow .fgo { flex:none; color:var(--muted); font-size:18px; }
+.filesrow.empty .fi { opacity:.45; }
+.filesrow.empty .fn2 b { font-weight:500; color:var(--ink2); }
+.filesnone { padding:26px 18px; color:var(--ink2); font-size:14.5px; }
+.filesopen { flex:none; font:inherit; font-size:14px; font-weight:600; border:1px solid var(--line);
+  background:var(--card); color:var(--ink); border-radius:99px; padding:8px 15px; cursor:pointer;
+  box-shadow:0 5px 14px -8px rgba(20,26,33,.4); margin-left:10px; white-space:nowrap; }
+.filesopen:hover { border-color:var(--accent); color:var(--accent-ink); }
 /* the search stays with the reader down the page; its results hang from the
    left edge of the box, not the right, because the box sits on the left here */
 .tpl-packet .pk-find { position:sticky; top:calc(var(--abh, 48px) + 6px); z-index:20; margin:0; display:flex; }
@@ -4959,6 +4990,7 @@ function renderPacketReport() {
     '<a href="#secD">' + pkIcon("spend") + ' Contractor spend</a>' +
     '<a href="#secE">' + pkIcon("open") + ' Status &amp; decisions</a>' +
     '<a href="#" data-arch="1">' + pkIcon("arch") + ' Reports archive</a>' +
+    (VIEW_BETA ? '<a href="#" data-files="1">' + pkIcon("arch") + ' Files</a>' : "") +
     /* Not sections of the report: the corporation's standing agreements, and
        the HVAC archive, which is a separate site entirely. Both are things the
        report points at rather than things it contains, so they sit below the
@@ -4981,7 +5013,9 @@ function renderPacketReport() {
   h.push('<main class="pk-main">');
   /* The search, for everyone who can read the report — a board member in on
      the passcode most of all. It was only ever drawn in the other layout. */
-  h.push('<div class="pk-find">' + rsBoxHTML() + '</div>');
+  /* Files is on trial on the beta report only */
+  h.push('<div class="pk-find">' + rsBoxHTML() +
+    (VIEW_BETA ? '<button class="filesopen" type="button" data-files="1">📁 Files</button>' : "") + '</div>');
   /* top card: header + gold rule + stat band (left) · tall building photo (right) */
   h.push('<div class="pk-top"><div class="pk-hdrow"><div class="pk-top-left">' +
     '<header class="pk-hd"><div><div class="pk-title-row"><h1>' + esc(M.title).toUpperCase() +
@@ -13695,6 +13729,199 @@ document.addEventListener("click", function (e) {
     var href = a.getAttribute("href");
     if (href && href.length > 1) setTimeout(function () { flashSection(href.slice(1)); }, 60);
   }
+});
+
+/* ---------- Files: the report's documents as folders ----------
+   Nothing is copied or stored a second time. The folders are drawn from the
+   report as it stands, so a quotation attached this morning is in its job's
+   folder this morning, and the names are made here from what the report knows
+   — the contractor and the price — because the name a file was uploaded under
+   ("scan0043.pdf") tells a board member nothing. */
+var filesAt = { job: null, sub: null };   /* job: an id, "contracts", or null for the top */
+function filesPad(n) { n = String(n == null ? "" : n); return /^\d$/.test(n) ? "0" + n : n; }
+function filesExt(name) {
+  var m = /\.([A-Za-z0-9]{2,5})$/.exec(String(name || ""));
+  return m ? "." + m[1].toLowerCase() : "";
+}
+function filesClean(s) { return String(s || "").replace(/[\\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim(); }
+function filesJobName(j) { return filesPad(j.no) + " – " + (filesClean(j.desc) || "Job"); }
+function filesJobs() {
+  return (state.jobs || []).filter(function (j) { return j && !j.archived; })
+    .slice().sort(function (a, b) { return (+a.no || 0) - (+b.no || 0); });
+}
+/* a job's quotations, each file once, under a name that says whose it is */
+function filesQuotes(j) {
+  var c = jobCalc(j), out = [], used = {};
+  bidShowOrder(j, c).forEach(function (g) {
+    var x = c.bids[g.bi], own = bidOwnFiles(j, g);
+    if (!x || !own.length) return;
+    var nOpt = x.qk.indexOf("row") === 0 ? 1
+      : c.bids.filter(function (y) { return y.qk === x.qk; }).length;
+    var who = filesClean(x.b.contractor) || "Contractor not named";
+    var tail = nOpt > 1
+      ? (g.first ? nOpt + " options" : filesClean(x.b.optOf && x.b.optOf.opt) || "option")
+      : (x.total != null ? money(x.total) : "");
+    own.forEach(function (o, i) {
+      var base = "Quote – " + who + (tail ? " – " + tail : "") +
+        (own.length > 1 ? " (" + (i + 1) + " of " + own.length + ")" : "");
+      var ext = filesExt(o.f.name), nm = base + ext;
+      if (used[nm]) nm = base + " – copy " + (++used[nm]) + ext; else used[nm] = 1;
+      out.push({ name: nm, f: o.f });
+    });
+  });
+  return out;
+}
+/* the photographs and videos from the job's site updates, oldest first */
+function filesMedia(j) {
+  var out = [], n = {}, ED = isEditor();
+  (j.updates || []).slice().sort(function (a, b) { return String(a.d || "").localeCompare(String(b.d || "")); })
+    .forEach(function (u) {
+      if (!u || (u.internal && !ED)) return;
+      (u.media || []).forEach(function (m) {
+        if (!m || !m.url) return;
+        var vid = m.type === "video", k = (u.d || "undated") + (vid ? "v" : "p");
+        n[k] = (n[k] || 0) + 1;
+        out.push({ name: (u.d || "Undated") + " – " + (vid ? "Video " : "Photo ") + n[k] +
+          (filesExt(m.name) || (vid ? ".mp4" : ".jpg")), f: m });
+      });
+    });
+  return out;
+}
+function filesContracts() {
+  var out = [];
+  (conState.list || []).forEach(function (c) {
+    (c.files || []).forEach(function (f, i) {
+      var base = (filesClean(c.contractor) || "Contractor") + (c.title ? " – " + filesClean(c.title) : "") +
+        (c.files.length > 1 ? " (" + (i + 1) + " of " + c.files.length + ")" : "");
+      out.push({ name: base + filesExt(f.name), f: f, cid: c.id, i: i });
+    });
+  });
+  return out;
+}
+function filesIcon(f) {
+  var k = fvKind(f);
+  return k === "pdf" ? "📄" : k === "img" || k === "heic" ? "🖼" : k === "vid" ? "🎬" : "📃";
+}
+function filesPlural(n, one, many) { return n + " " + (n === 1 ? one : many); }
+function filesRow(icon, name, sub, attrs, cls) {
+  return '<button type="button" class="filesrow' + (cls ? " " + cls : "") + '" ' + attrs + '>' +
+    '<span class="fi">' + icon + '</span><span class="fn2"><b>' + esc(name) + "</b>" +
+    (sub ? "<small>" + esc(sub) + "</small>" : "") + '</span><span class="fgo">›</span></button>';
+}
+function filesFileRows(list) {
+  return list.map(function (q, i) {
+    var sub = [];
+    if (q.f.name && q.f.name !== q.name) sub.push("filed as " + q.f.name);
+    if (q.f.size) sub.push(fvSize(q.f.size));
+    return filesRow(filesIcon(q.f), q.name, sub.join(" · "), 'data-ffile="' + i + '"');
+  }).join("");
+}
+function filesRender() {
+  var ov = document.getElementById("filesOverlay"); if (!ov) return;
+  var j = filesAt.job && filesAt.job !== "contracts" ? findJob(filesAt.job) : null;
+  if (filesAt.job && filesAt.job !== "contracts" && !j) filesAt = { job: null, sub: null };
+  var crumb = [], rows = [], title = "Files";
+  if (!filesAt.job) {
+    crumb.push("<b>All folders</b>");
+    filesJobs().forEach(function (x) {
+      var q = filesQuotes(x).length, m = filesMedia(x).length, bits = [];
+      if (q) bits.push(filesPlural(q, "quotation", "quotations"));
+      if (m) bits.push(filesPlural(m, "photo or video", "photos and videos"));
+      rows.push(filesRow("📁", filesJobName(x), bits.join(" · ") || "Nothing filed yet",
+        'data-fgo="' + esc(x.id) + '"', bits.length ? "" : "empty"));
+    });
+    var nc = filesContracts().length;
+    if (nc) rows.push(filesRow("📁", "Contracts", filesPlural(nc, "agreement on file", "agreements on file"),
+      'data-fgo="contracts"'));
+    if (!rows.length) rows.push('<p class="filesnone">There are no jobs in this report yet.</p>');
+  } else if (filesAt.job === "contracts") {
+    title = "Contracts";
+    crumb.push('<button type="button" data-fgo="">All folders</button>', "›", "<b>Contracts</b>");
+    rows.push(filesFileRows(filesContracts()) ||
+      '<p class="filesnone">No agreements have been filed.</p>');
+  } else if (filesAt.sub === "media") {
+    title = "Photos and videos";
+    crumb.push('<button type="button" data-fgo="">All folders</button>', "›",
+      '<button type="button" data-fgo="' + esc(j.id) + '">' + esc(filesJobName(j)) + "</button>", "›",
+      "<b>Photos and videos</b>");
+    rows.push(filesFileRows(filesMedia(j)));
+  } else {
+    title = filesJobName(j);
+    crumb.push('<button type="button" data-fgo="">All folders</button>', "›", "<b>" + esc(title) + "</b>");
+    var qs = filesQuotes(j), ms = filesMedia(j), c = jobCalc(j);
+    rows.push(filesFileRows(qs));
+    if (c.priced > 1)
+      rows.push(filesRow("📊", "Comparison of quotes",
+        filesPlural(c.priced, "quote", "quotes") + " side by side, lowest marked", 'data-fcmp="1"'));
+    if (ms.length)
+      rows.push(filesRow("📁", "Photos and videos", filesPlural(ms.length, "file", "files"), 'data-fsub="media"'));
+    if (!qs.length && !ms.length && c.priced < 2)
+      rows.push('<p class="filesnone">No quotations have been filed for this job yet.</p>');
+  }
+  document.getElementById("filesTitle").textContent = title;
+  document.getElementById("filesBack").style.visibility = filesAt.job ? "visible" : "hidden";
+  document.getElementById("filesCrumb").innerHTML = crumb.join(" ");
+  var list = document.getElementById("filesList");
+  list.innerHTML = rows.join(""); list.scrollTop = 0;
+}
+function filesOpen() {
+  var ov = document.getElementById("filesOverlay");
+  if (!ov) {
+    ov = document.createElement("div");
+    ov.className = "overlay"; ov.id = "filesOverlay";
+    ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Files");
+    ov.innerHTML = '<div class="pinbox filesbox"><div class="fileshead">' +
+      '<button class="btn ghost" id="filesBack" type="button">‹ Back</button>' +
+      '<h3 id="filesTitle">Files</h3>' +
+      '<button class="btn ghost" id="filesClose" type="button">Close</button></div>' +
+      '<div class="filescrumb" id="filesCrumb"></div><div class="fileslist" id="filesList"></div></div>';
+    /* under the job window and the file viewer, which open on top of it */
+    var first = document.getElementById("jobOverlay");
+    first.parentNode.insertBefore(ov, first);
+  }
+  filesAt = { job: null, sub: null };
+  filesRender();
+  ov.classList.add("open");
+}
+function filesBack() {
+  if (filesAt.sub) filesAt.sub = null; else filesAt.job = null;
+  filesRender();
+}
+document.addEventListener("click", function (e) {
+  if (!e.target || !e.target.closest) return;
+  if (e.target.closest("[data-files]")) { e.preventDefault(); filesOpen(); return; }
+  var ov = document.getElementById("filesOverlay");
+  if (!ov || !ov.contains(e.target)) return;
+  if (e.target === ov || e.target.closest("#filesClose")) { ov.classList.remove("open"); return; }
+  if (e.target.closest("#filesBack")) { filesBack(); return; }
+  var go = e.target.closest("[data-fgo]");
+  if (go) { filesAt = { job: go.getAttribute("data-fgo") || null, sub: null }; filesRender(); return; }
+  var sub = e.target.closest("[data-fsub]");
+  if (sub) { filesAt.sub = sub.getAttribute("data-fsub"); filesRender(); return; }
+  if (e.target.closest("[data-fcmp]")) { openJobDossier(filesAt.job); return; }
+  var fr = e.target.closest("[data-ffile]");
+  if (!fr) return;
+  var i = +fr.getAttribute("data-ffile");
+  if (filesAt.job === "contracts") {
+    var cf = filesContracts()[i];
+    if (cf) conOpenFiles(cf.cid, cf.i);
+    return;
+  }
+  var j = findJob(filesAt.job); if (!j) return;
+  var list = filesAt.sub === "media" ? filesMedia(j) : filesQuotes(j);
+  /* handed to the viewer under the folder's name for it, not the uploaded one */
+  openFileViewer(list.map(function (q) {
+    var f = {}; Object.keys(q.f).forEach(function (k) { f[k] = q.f[k]; });
+    f.name = q.name; return f;
+  }), i, filesJobName(j));
+});
+document.addEventListener("keydown", function (e) {
+  if (e.key !== "Escape") return;
+  var ov = document.getElementById("filesOverlay");
+  if (!ov || !ov.classList.contains("open")) return;
+  /* only when it is the window on top */
+  if (document.querySelector("#jobOverlay.open, #fileOverlay.open")) return;
+  ov.classList.remove("open");
 });
 
 /* ---------- find a job, from anywhere on the report ----------
