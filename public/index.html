@@ -4959,7 +4959,7 @@ function renderPacketReport() {
     '<a href="#secD">' + pkIcon("spend") + ' Contractor spend</a>' +
     '<a href="#secE">' + pkIcon("open") + ' Status &amp; decisions</a>' +
     '<a href="#" data-arch="1">' + pkIcon("arch") + ' Reports archive</a>' +
-    (VIEW_BETA ? '<a href="#" data-files="1">' + pkIcon("arch") + ' Files</a>' : "") +
+    '<a href="#" data-files="1">' + pkIcon("arch") + ' Files</a>' +
     /* Not sections of the report: the corporation's standing agreements, and
        the HVAC archive, which is a separate site entirely. Both are things the
        report points at rather than things it contains, so they sit below the
@@ -4982,9 +4982,8 @@ function renderPacketReport() {
   h.push('<main class="pk-main">');
   /* The search, for everyone who can read the report — a board member in on
      the passcode most of all. It was only ever drawn in the other layout. */
-  /* Files is on trial on the beta report only */
   h.push('<div class="pk-find">' + rsBoxHTML() +
-    (VIEW_BETA ? '<button class="filesopen" type="button" data-files="1">' + filesIco("folder") + 'Files</button>' : "") + '</div>');
+    '<button class="filesopen" type="button" data-files="1">' + filesIco("folder") + 'Files</button></div>');
   /* top card: header + gold rule + stat band (left) · tall building photo (right) */
   h.push('<div class="pk-top"><div class="pk-hdrow"><div class="pk-top-left">' +
     '<header class="pk-hd"><div><div class="pk-title-row"><h1>' + esc(M.title).toUpperCase() +
