@@ -5,8 +5,9 @@ const src = fs.readFileSync(require("path").join(__dirname, "../../source/beta-t
 function grab(n) { const i = src.indexOf("\nfunction " + n + "("); if (i < 0) throw new Error(n); return src.slice(i + 1, src.indexOf("\n}\n", i) + 3); }
 const X = new Function(["var HST = 0.13, ED = false; function isEditor() { return ED; }",
   ["bidShowOrder", "bidQuoteKey", "conKey", "jobCalc", "bidTotal", "bidOwnFiles", "money",
-   "filesPad", "filesExt", "filesClean", "filesJobName", "filesQuotes", "filesMedia"].map(grab).join("\n"),
-  "return { filesJobName, filesQuotes, filesMedia, setED: function (v) { ED = v; } };"].join("\n"))();
+   "filesPad", "filesExt", "filesClean", "filesJobName", "filesQuotes", "filesMedia", "filesJobs", "filesContracts", "filesFind"].map(grab).join("\n"),
+  "var state = { jobs: [] }, conState = { list: [] };",
+  "return { filesJobName, filesQuotes, filesMedia, filesFind, setED: function (v) { ED = v; }, set: function (j, c) { state.jobs = j; conState.list = c || []; } };"].join("\n"))();
 let pass = 0, fail = 0;
 const is = (g, w, t) => { JSON.stringify(g) === JSON.stringify(w) ? pass++ : (fail++, console.log("FAIL  " + t + "\n      got  " + JSON.stringify(g) + "\n      want " + JSON.stringify(w))); };
 is(X.filesJobName({ no: 1, desc: "Second sump pump installation" }), "01 – Second sump pump installation", "folder: number, then the job");
@@ -31,5 +32,24 @@ const jm = { updates: [
 is(X.filesMedia(jm).map((q) => q.name), ["2026-08-29 – Photo 1.jpg", "2026-11-28 – Video 1.mp4", "2026-11-28 – Photo 1.jpg"], "media by date, oldest first; an internal update's photo is not shown");
 X.setED(true);
 is(X.filesMedia(jm).length, 4, "the manager sees the internal update's photo");
+/* the search inside the window */
+X.setED(false);
+X.set([{ id: "a", no: 1, desc: "Second sump pump installation", bids: j.bids, updates: jm.updates },
+  { id: "b", no: 2, desc: "Garage ramp crack repair", bids: [{ contractor: "Joint Seal", amount: 500, hst: true, files: [{ name: "js.pdf", path: "z" }] }] },
+  { id: "x", no: 9, desc: "Old sump job", archived: true, bids: [] }],
+  [{ id: "k", contractor: "KONE Elevators", title: "Maintenance agreement", files: [{ name: "kone.pdf", path: "k" }] }]);
+let r = X.filesFind("sump");
+is([r.folders.map((f) => f.name), r.files.length], [["01 – Second sump pump installation"], 0], "a word from the job finds its folder, not an archived job");
+r = X.filesFind("joint seal");
+is([r.folders.map((f) => f.id), r.files.map((f) => [f.name, f.cap, f.gi])],
+  [["a", "b"], [["Quote – Joint Seal – $11,000.00.pdf", "01 – Second sump pump installation", 0], ["Quote – Joint Seal – $500.00.pdf", "02 – Garage ramp crack repair", 0]]],
+  "a contractor finds every folder they quoted in and each of their quotations");
+r = X.filesFind("scan0043");
+is(r.files.map((f) => f.name), ["Quote – Joint Seal – $11,000.00.pdf"], "the name a file was uploaded under still finds it");
+r = X.filesFind("kone");
+is(r.files.map((f) => [f.cid, f.i, f.cap]), [["k", 0, "Contracts"]], "an agreement is found, with what is needed to open it");
+is(X.filesFind("2026-11-28 video").files.map((f) => [f.name, f.cap]), [["2026-11-28 – Video 1.mp4", "01 – Second sump pump installation › Photos and videos"]], "a video is found by its date");
+is(X.filesFind("private").files.length, 0, "an internal update's photo is not found by a reader");
+is([X.filesFind("   ").folders.length, X.filesFind("zzzz").files.length], [0, 0], "nothing typed, nothing found");
 console.log("\n" + pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);

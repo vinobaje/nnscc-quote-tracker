@@ -1052,6 +1052,15 @@ body:has(#report.tpl-packet) .wrap { max-width:1560px; }
   font-size:13px; background:radial-gradient(circle at 35% 30%,#7fd66a,#2f9a26 70%); border:1px solid #1f7419; }
 .xpbtn:disabled .xpgo { background:#c9c6b7; border-color:#aeab9c; }
 .xpbtn svg { width:22px; height:22px; display:block; }
+.xpsearch { margin-left:auto; flex:0 1 250px; min-width:0; display:flex; align-items:center; gap:6px;
+  background:#fff; border:1px solid #7f9db9; padding:4px 8px; }
+.xpsearch svg { flex:none; width:16px; height:16px; }
+/* (.pinbox input is the passcode box: wide-spaced, centred, tall. Not here.) */
+.xpwin .xpsearch input { flex:1 1 auto; min-width:0; width:auto; border:0; outline:none; background:none; font:inherit;
+  font-size:15px; color:#000; letter-spacing:normal; text-align:left; padding:1px 0; margin:0; border-radius:0;
+  box-shadow:none; height:auto; }
+.xpsearch input::-webkit-search-cancel-button, .xpsearch input::-webkit-search-decoration { display:none; }
+.xpsearch:focus-within { border-color:#316ac5; box-shadow:0 0 0 2px rgba(49,106,197,.25); }
 .xpaddr { flex:none; display:flex; align-items:center; gap:8px; padding:5px 8px 7px; background:#ece9d8;
   border-bottom:1px solid #aca899; font-size:13.5px; }
 .xpaddr > span { flex:none; color:#5a5848; }
@@ -1081,7 +1090,8 @@ body:has(#report.tpl-packet) .wrap { max-width:1560px; }
   border-top:1px solid #fff; box-shadow:0 -1px 0 #aca899; }
 @media screen and (max-width:640px){ .fileslist { grid-template-columns:1fr; }
   .xpwin { height:90vh; } .xpaddr > span { display:none; }
-  .xpx { width:44px; height:38px; font-size:19px; } }
+  .xpx { width:44px; height:38px; font-size:19px; }
+  .xptools { flex-wrap:wrap; } .xpsearch { flex:1 1 100%; margin-left:0; padding:7px 9px; } }
 .filesopen { flex:none; display:inline-flex; align-items:center; gap:7px; font:inherit; font-size:14px;
   font-weight:600; border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:99px;
   padding:6px 15px 6px 11px; cursor:pointer; box-shadow:0 5px 14px -8px rgba(20,26,33,.4); margin-left:10px;
@@ -13787,6 +13797,40 @@ var filesAt = { job: null, sub: null };   /* job: an id, "contracts", or null fo
 /* the files in the rows now on screen: a click opens from this, never from a
    list worked out again after the report has changed underneath */
 var filesShown = [], filesCountText = "";
+/* what she has typed in the window's own search box. The search stays inside
+   the window: what it finds is shown as folders and files here, and opens
+   here, rather than sending her back out to the report. */
+var filesQ = "";
+var FILES_FIND_MAX = 80;
+function filesFind(q) {
+  var words = String(q || "").toLowerCase().split(/\s+/).filter(Boolean);
+  var folders = [], files = [];
+  if (!words.length) return { folders: folders, files: files };
+  function hit(hay) {
+    hay = hay.toLowerCase();
+    for (var i = 0; i < words.length; i++) if (hay.indexOf(words[i]) < 0) return false;
+    return true;
+  }
+  filesJobs().forEach(function (j) {
+    var fname = filesJobName(j), qs = filesQuotes(j), ms = filesMedia(j);
+    /* a folder is found by its name, its number, or anyone who quoted on it */
+    var who = (j.bids || []).map(function (b) { return (b && b.contractor) || ""; }).join(" ");
+    if (hit(fname + " #" + j.no + " " + who)) folders.push({ id: j.id, name: fname, q: qs.length, m: ms.length });
+    qs.forEach(function (x, i) {
+      if (hit(x.name + " " + (x.f.name || ""))) files.push({ name: x.name, f: x.f, group: qs, gi: i, cap: fname });
+    });
+    ms.forEach(function (x, i) {
+      if (hit(x.name + " " + (x.f.name || "")))
+        files.push({ name: x.name, f: x.f, group: ms, gi: i, cap: fname + " › Photos and videos" });
+    });
+  });
+  var cs = filesContracts();
+  if (cs.length && hit("contracts agreements")) folders.push({ id: "contracts", name: "Contracts", c: cs.length });
+  cs.forEach(function (x) {
+    if (hit(x.name + " " + (x.f.name || ""))) files.push({ name: x.name, f: x.f, cid: x.cid, i: x.i, cap: "Contracts" });
+  });
+  return { folders: folders, files: files };
+}
 function filesPad(n) { n = String(n == null ? "" : n); return /^\d$/.test(n) ? "0" + n : n; }
 function filesExt(name) {
   var m = /\.([A-Za-z0-9]{2,5})$/.exec(String(name || ""));
@@ -13899,7 +13943,31 @@ function filesRender(keep) {
   var top = '<button type="button" data-fgo="">Files</button>', sep = "<i>›</i>";
   var crumb = [filesIco("folder")], rows = [], title = "Files", n = 0;
   filesShown = [];
-  if (!filesAt.job) {
+  var asked = filesQ.trim();
+  if (asked) {
+    title = "Search results";
+    crumb.push(top, sep, "<b>Search results for “" + esc(asked) + "”</b>");
+    var found = filesFind(asked), left = FILES_FIND_MAX;
+    found.folders.slice(0, left).forEach(function (x) {
+      var bits = [];
+      if (x.c) bits.push(filesPlural(x.c, "agreement", "agreements"));
+      if (x.q) bits.push(filesPlural(x.q, "quotation", "quotations"));
+      if (x.m) bits.push(filesPlural(x.m, "photo or video", "photos and videos"));
+      rows.push(filesRow("folder", x.name, bits.join(" · ") || "Empty folder",
+        'data-fgo="' + esc(x.id) + '"', bits.length ? "" : "empty"));
+    });
+    left -= Math.min(left, found.folders.length);
+    filesShown = found.files.slice(0, left);
+    rows.push(filesShown.map(function (x, i) {
+      return filesRow(filesKind(x.f), x.name, "in " + x.cap, 'data-ffile="' + i + '"');
+    }).join(""));
+    n = Math.min(FILES_FIND_MAX, found.folders.length + found.files.length);
+    var all = found.folders.length + found.files.length;
+    if (!all) rows.push('<p class="filesnone">Nothing found for “' + esc(asked) +
+      '”. Try a contractor’s name, or a word from the job.</p>');
+    else if (all > n) rows.push('<p class="filesnone">Showing the first ' + n + " of " + all +
+      ". Type another word to narrow it down.</p>");
+  } else if (!filesAt.job) {
     crumb.push("<b>Files</b>");
     filesJobs().forEach(function (x) {
       var q = filesQuotes(x).length, m = filesMedia(x).length, bits = [];
@@ -13942,9 +14010,11 @@ function filesRender(keep) {
     if (!n) rows.push('<p class="filesnone">This folder is empty — no quotations have been filed for this job yet.</p>');
   }
   document.getElementById("filesTitle").textContent = title;
-  document.getElementById("filesBack").disabled = !filesAt.job;
+  document.getElementById("filesBack").disabled = !filesAt.job && !asked;
   document.getElementById("filesCrumb").innerHTML = crumb.join(" ");
-  filesCountText = filesPlural(n, "object", "objects");
+  filesCountText = filesPlural(n, "object", "objects") + (asked ? " found" : "");
+  var qbox = document.getElementById("filesQ");
+  if (qbox && qbox.value !== filesQ) qbox.value = filesQ;
   document.getElementById("filesStatus").textContent = filesCountText;
   var list = document.getElementById("filesList"), was = list.scrollTop;
   var had = keep && document.activeElement && list.contains(document.activeElement)
@@ -13955,6 +14025,7 @@ function filesRender(keep) {
      top of the report behind the window. A redraw she did not ask for (the
      report changed underneath) leaves her where she was. */
   if (keep) { if (had >= 0 && list.children[had] && list.children[had].focus) list.children[had].focus(); return; }
+  if (document.activeElement === qbox) return;      /* she is still typing */
   var f = list.querySelector("button") || document.getElementById("filesClose");
   if (f) f.focus();
 }
@@ -13974,21 +14045,32 @@ function filesOpen() {
       '<button class="xpx" id="filesClose" type="button" title="Close" aria-label="Close">✕</button></div>' +
       '<div class="xptools"><button class="xpbtn" id="filesBack" type="button">' +
       '<span class="xpgo">◀</span>Back</button>' +
-      '<button class="xpbtn" id="filesHome" type="button" data-fgo="">' + filesIco("folder") + 'All folders</button></div>' +
+      '<button class="xpbtn" id="filesHome" type="button" data-fgo="">' + filesIco("folder") + 'All folders</button>' +
+      '<label class="xpsearch"><svg viewBox="0 0 24 24" fill="none" stroke="#5a5848" stroke-width="2.4" ' +
+      'stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>' +
+      '<input type="search" id="filesQ" placeholder="Search files" autocomplete="off" spellcheck="false" ' +
+      'aria-label="Search files and folders"></label></div>' +
       '<div class="xpaddr"><span>Address</span><div class="xpaddrbox" id="filesCrumb"></div></div>' +
       '<div class="fileslist" id="filesList"></div><div class="xpstatus" id="filesStatus" aria-live="polite"></div></div>';
     /* under the job window and the file viewer, which open on top of it */
     var first = document.getElementById("jobOverlay");
     first.parentNode.insertBefore(ov, first);
   }
-  filesAt = { job: null, sub: null };
+  filesAt = { job: null, sub: null }; filesQ = "";
   ov.classList.add("open");
   filesRender();
 }
 function filesBack() {
-  if (filesAt.sub) filesAt.sub = null; else filesAt.job = null;
+  /* out of a search first: back to the folder she was searching from */
+  if (filesQ.trim()) filesQ = "";
+  else if (filesAt.sub) filesAt.sub = null; else filesAt.job = null;
   filesRender();
 }
+document.addEventListener("input", function (e) {
+  if (!e.target || e.target.id !== "filesQ") return;
+  filesQ = e.target.value || "";
+  filesRender();
+});
 /* A double-click is how a folder is opened on a PC, and here the first click
    has already opened it — so the second would land on whatever now sits under
    the pointer and open that too. Clicks on what is inside are ignored for a
@@ -14006,6 +14088,7 @@ document.addEventListener("click", function (e) {
   if (inList && filesNow() - filesNavAt < 500) return;
   var go = e.target.closest("[data-fgo]");
   if (go) {
+    filesQ = "";
     filesAt = { job: go.getAttribute("data-fgo") || null, sub: null };
     if (inList) filesNavAt = filesNow();
     filesRender(); return;
@@ -14017,19 +14100,19 @@ document.addEventListener("click", function (e) {
   if (!fr) return;
   filesNavAt = filesNow();
   var i = +fr.getAttribute("data-ffile");
-  if (filesAt.job === "contracts") {
-    var cf = filesShown[i];
-    if (cf) conOpenFiles(cf.cid, cf.i);
-    return;
-  }
-  var j = findJob(filesAt.job); if (!j) return;
-  var list = filesShown;
-  if (!list[i]) return;
+  var hit = filesShown[i];
+  if (!hit) return;
+  if (hit.cid) { conOpenFiles(hit.cid, hit.i); return; }
+  /* found by searching: opened among the files of its own folder */
+  var j = hit.group ? null : findJob(filesAt.job);
+  if (!hit.group && !j) return;
+  var list = hit.group || filesShown;
+  if (hit.group) i = hit.gi;
   /* handed to the viewer under the folder's name for it, not the uploaded one */
   openFileViewer(list.map(function (q) {
     var f = {}; Object.keys(q.f).forEach(function (k) { f[k] = q.f[k]; });
     f.name = q.name; return f;
-  }), i, filesJobName(j));
+  }), i, hit.cap || filesJobName(j));
 });
 document.addEventListener("keydown", function (e) {
   if (e.key !== "Escape") return;
@@ -14040,8 +14123,16 @@ document.addEventListener("keydown", function (e) {
      asked after them the answer was always "nothing is on top" — one Escape
      shut the quotation and the folder it came from. */
   if (document.querySelector("#jobOverlay.open, #fileOverlay.open")) return;
+  if (filesQ.trim()) { filesQ = ""; filesRender(); return; }   /* the first press clears the search */
   ov.classList.remove("open");
 }, true);
+document.addEventListener("keydown", function (e) {
+  if (!e.target || e.target.id !== "filesQ") return;
+  if (e.key !== "Enter" && e.key !== "ArrowDown") return;
+  e.preventDefault();
+  var first = document.querySelector("#filesList button");
+  if (first) first.focus();
+});
 
 /* ---------- find a job, from anywhere on the report ----------
    A board member asking "what did we get for the garage ramp?" should not have
