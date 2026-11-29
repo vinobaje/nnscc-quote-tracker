@@ -1080,7 +1080,8 @@ body:has(#report.tpl-packet) .wrap { max-width:1560px; }
 .xpstatus { flex:none; padding:4px 10px; font-size:12.5px; color:#3a3828; background:#ece9d8;
   border-top:1px solid #fff; box-shadow:0 -1px 0 #aca899; }
 @media screen and (max-width:640px){ .fileslist { grid-template-columns:1fr; }
-  .xpwin { height:90vh; } .xpaddr > span { display:none; } }
+  .xpwin { height:90vh; } .xpaddr > span { display:none; }
+  .xpx { width:44px; height:38px; font-size:19px; } }
 .filesopen { flex:none; display:inline-flex; align-items:center; gap:7px; font:inherit; font-size:14px;
   font-weight:600; border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:99px;
   padding:6px 15px 6px 11px; cursor:pointer; box-shadow:0 5px 14px -8px rgba(20,26,33,.4); margin-left:10px;
@@ -4326,8 +4327,9 @@ function renderReport() {
   var rep = document.getElementById("report");
   if (rep) rep.className = "tpl-" + t;
   setPrintFooter();
-  if (t === "packet") return renderPacketReport();
-  return renderClassicReport();
+  var out = t === "packet" ? renderPacketReport() : renderClassicReport();
+  if (typeof filesSync === "function") filesSync();
+  return out;
 }
 
 /* running footer for the PDF — repeats on every printed page so a single
@@ -8712,7 +8714,11 @@ function conOpenFiles(cid, startIdx) {
   var c = null;
   conState.list.forEach(function (x) { if (x.id === cid) c = x; });
   if (!c || !(c.files || []).length) return;
-  var note = document.getElementById("conNote");
+  /* opened from the Files window, the note in the contracts section is behind
+     it: say it on the window's own status line */
+  var fov = document.getElementById("filesOverlay");
+  var inFiles = !!(fov && fov.classList.contains("open"));
+  var note = document.getElementById(inFiles ? "filesStatus" : "conNote");
   if (note) note.textContent = "Opening the document…";
   /* each document on its own: one that cannot be opened does not stop the others */
   var firstErr = null;
@@ -8725,7 +8731,7 @@ function conOpenFiles(cid, startIdx) {
     var want = got[startIdx || 0], at = want ? files.indexOf(want) : 0;
     if (note) note.textContent = files.length < got.length
       ? (got.length - files.length) + " of the " + got.length + " documents could not be opened" +
-        (firstErr && firstErr.message ? " \u2014 " + firstErr.message : "") : "";
+        (firstErr && firstErr.message ? " \u2014 " + firstErr.message : "") : (inFiles ? filesCountText : "");
     openFileViewer(files, Math.max(0, at), (c.contractor || "Contract") + " — " + (c.title || "agreement"));
   }).catch(function (e) {
     var code = (e && e.code) || "error";
@@ -13337,6 +13343,11 @@ document.getElementById("fileAttach").addEventListener("change", function () {
    restrictions, so a PDF renders in an iframe using the browser's own
    viewer (scroll, zoom, search, print) with no library to ship. */
 var fvFiles = [], fvIdx = 0, fvCap = "";
+/* When it opened. A double-click on a file opens it with the first click, and
+   the second then lands on the viewer: it zoomed the photo, or turned to the
+   next file, or shut the viewer again. Clicks are let go for half a second. */
+var fvOpenedAt = 0;
+function fvJustOpened() { return new Date().getTime() - fvOpenedAt < 500; }
 function fvSize(n) {
   if (!n && n !== 0) return "";
   return n >= 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
@@ -13369,6 +13380,7 @@ function openFileViewer(files, idx, caption) {
   if (!files || !files.length) return;
   fvFiles = files; fvIdx = Math.min(Math.max(+idx || 0, 0), files.length - 1); fvCap = caption || "";
   fvShow();
+  fvOpenedAt = new Date().getTime();
   document.getElementById("fileOverlay").classList.add("open");
 }
 function fvShow() {
@@ -13476,9 +13488,10 @@ function fvGo(step) {
   fvIdx = (fvIdx + step + n) % n;
   fvShow();
 }
-document.getElementById("fvPrev").onclick = function () { fvGo(-1); };
-document.getElementById("fvNext").onclick = function () { fvGo(1); };
+document.getElementById("fvPrev").onclick = function () { if (!fvJustOpened()) fvGo(-1); };
+document.getElementById("fvNext").onclick = function () { if (!fvJustOpened()) fvGo(1); };
 document.getElementById("fvBody").addEventListener("click", function (e) {
+  if (fvJustOpened()) return;
   if (!e.target || e.target.tagName !== "IMG") return;
   var on = this.classList.toggle("fvzoom");
   e.target.title = on ? "Tap to fit it on the screen" : "Tap to zoom in";
@@ -13490,7 +13503,7 @@ function closeFileViewer() {
 }
 document.getElementById("fvClose").onclick = closeFileViewer;
 document.getElementById("fileOverlay").addEventListener("click", function (e) {
-  if (e.target === this) closeFileViewer();
+  if (e.target === this && !fvJustOpened()) closeFileViewer();
 });
 document.addEventListener("keydown", function (e) {
   var ov = document.getElementById("fileOverlay");
@@ -13772,6 +13785,9 @@ document.addEventListener("click", function (e) {
    — the contractor and the price — because the name a file was uploaded under
    ("scan0043.pdf") tells a board member nothing. */
 var filesAt = { job: null, sub: null };   /* job: an id, "contracts", or null for the top */
+/* the files in the rows now on screen: a click opens from this, never from a
+   list worked out again after the report has changed underneath */
+var filesShown = [], filesCountText = "";
 function filesPad(n) { n = String(n == null ? "" : n); return /^\d$/.test(n) ? "0" + n : n; }
 function filesExt(name) {
   var m = /\.([A-Za-z0-9]{2,5})$/.exec(String(name || ""));
@@ -13877,12 +13893,13 @@ function filesFileRows(list) {
     return filesRow(k, q.name, sub.join(" · "), 'data-ffile="' + i + '"');
   }).join("");
 }
-function filesRender() {
+function filesRender(keep) {
   var ov = document.getElementById("filesOverlay"); if (!ov) return;
   var j = filesAt.job && filesAt.job !== "contracts" ? findJob(filesAt.job) : null;
   if (filesAt.job && filesAt.job !== "contracts" && !j) filesAt = { job: null, sub: null };
   var top = '<button type="button" data-fgo="">Files</button>', sep = "<i>›</i>";
   var crumb = [filesIco("folder")], rows = [], title = "Files", n = 0;
+  filesShown = [];
   if (!filesAt.job) {
     crumb.push("<b>Files</b>");
     filesJobs().forEach(function (x) {
@@ -13900,18 +13917,19 @@ function filesRender() {
   } else if (filesAt.job === "contracts") {
     title = "Contracts";
     crumb.push(top, sep, "<b>Contracts</b>");
-    var cs = filesContracts(); n = cs.length;
+    var cs = filesContracts(); n = cs.length; filesShown = cs;
     rows.push(filesFileRows(cs) || '<p class="filesnone">This folder is empty.</p>');
   } else if (filesAt.sub === "media") {
     title = "Photos and videos";
     crumb.push(top, sep, '<button type="button" data-fgo="' + esc(j.id) + '">' + esc(filesJobName(j)) + "</button>",
       sep, "<b>Photos and videos</b>");
-    var mm = filesMedia(j); n = mm.length;
+    var mm = filesMedia(j); n = mm.length; filesShown = mm;
     rows.push(filesFileRows(mm) || '<p class="filesnone">This folder is empty.</p>');
   } else {
     title = filesJobName(j);
     crumb.push(top, sep, "<b>" + esc(title) + "</b>");
     var qs = filesQuotes(j), ms = filesMedia(j), c = jobCalc(j);
+    filesShown = qs;
     if (ms.length) {
       rows.push(filesRow("folder", "Photos and videos", filesPlural(ms.length, "file", "files"), 'data-fsub="media"'));
       n++;
@@ -13927,9 +13945,24 @@ function filesRender() {
   document.getElementById("filesTitle").textContent = title;
   document.getElementById("filesBack").disabled = !filesAt.job;
   document.getElementById("filesCrumb").innerHTML = crumb.join(" ");
-  document.getElementById("filesStatus").textContent = filesPlural(n, "object", "objects");
-  var list = document.getElementById("filesList");
-  list.innerHTML = rows.join(""); list.scrollTop = 0;
+  filesCountText = filesPlural(n, "object", "objects");
+  document.getElementById("filesStatus").textContent = filesCountText;
+  var list = document.getElementById("filesList"), was = list.scrollTop;
+  var had = keep && document.activeElement && list.contains(document.activeElement)
+    ? [].indexOf.call(list.children, document.activeElement) : -1;
+  list.innerHTML = rows.join(""); list.scrollTop = keep ? was : 0;
+  /* The keyboard goes where the eye went. Redrawing the list throws away the
+     row that had the focus, and without this the next Tab starts again at the
+     top of the report behind the window. A redraw she did not ask for (the
+     report changed underneath) leaves her where she was. */
+  if (keep) { if (had >= 0 && list.children[had] && list.children[had].focus) list.children[had].focus(); return; }
+  var f = list.querySelector("button") || document.getElementById("filesClose");
+  if (f) f.focus();
+}
+/* the report was redrawn: if the window is open, its folder is redrawn too */
+function filesSync() {
+  var ov = document.getElementById("filesOverlay");
+  if (ov && ov.classList.contains("open")) filesRender(true);
 }
 function filesOpen() {
   var ov = document.getElementById("filesOverlay");
@@ -13944,14 +13977,14 @@ function filesOpen() {
       '<span class="xpgo">◀</span>Back</button>' +
       '<button class="xpbtn" id="filesHome" type="button" data-fgo="">' + filesIco("folder") + 'All folders</button></div>' +
       '<div class="xpaddr"><span>Address</span><div class="xpaddrbox" id="filesCrumb"></div></div>' +
-      '<div class="fileslist" id="filesList"></div><div class="xpstatus" id="filesStatus"></div></div>';
+      '<div class="fileslist" id="filesList"></div><div class="xpstatus" id="filesStatus" aria-live="polite"></div></div>';
     /* under the job window and the file viewer, which open on top of it */
     var first = document.getElementById("jobOverlay");
     first.parentNode.insertBefore(ov, first);
   }
   filesAt = { job: null, sub: null };
-  filesRender();
   ov.classList.add("open");
+  filesRender();
 }
 function filesBack() {
   if (filesAt.sub) filesAt.sub = null; else filesAt.job = null;
@@ -13986,12 +14019,13 @@ document.addEventListener("click", function (e) {
   filesNavAt = filesNow();
   var i = +fr.getAttribute("data-ffile");
   if (filesAt.job === "contracts") {
-    var cf = filesContracts()[i];
+    var cf = filesShown[i];
     if (cf) conOpenFiles(cf.cid, cf.i);
     return;
   }
   var j = findJob(filesAt.job); if (!j) return;
-  var list = filesAt.sub === "media" ? filesMedia(j) : filesQuotes(j);
+  var list = filesShown;
+  if (!list[i]) return;
   /* handed to the viewer under the folder's name for it, not the uploaded one */
   openFileViewer(list.map(function (q) {
     var f = {}; Object.keys(q.f).forEach(function (k) { f[k] = q.f[k]; });
@@ -14002,10 +14036,13 @@ document.addEventListener("keydown", function (e) {
   if (e.key !== "Escape") return;
   var ov = document.getElementById("filesOverlay");
   if (!ov || !ov.classList.contains("open")) return;
-  /* only when it is the window on top */
+  /* Only when it is the window on top. Asked before anyone else hears the key:
+     the viewer and the job window close themselves on the same press, and
+     asked after them the answer was always "nothing is on top" — one Escape
+     shut the quotation and the folder it came from. */
   if (document.querySelector("#jobOverlay.open, #fileOverlay.open")) return;
   ov.classList.remove("open");
-});
+}, true);
 
 /* ---------- find a job, from anywhere on the report ----------
    A board member asking "what did we get for the garage ramp?" should not have
