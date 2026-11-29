@@ -962,8 +962,11 @@ body:has(#report.tpl-packet) .wrap { max-width:1560px; }
    pretty. One click opens (a double-click does too), and the way back is
    always the same button. The colours are fixed, not the report's own: this
    window is meant to look like the one on her computer whatever the theme. */
-.xpwin { width:min(860px,96vw); padding:0; overflow:hidden; display:flex; flex-direction:column;
-  height:min(86vh,720px); border:1px solid #0831d9; border-radius:8px 8px 3px 3px; background:#ece9d8;
+/* It fills the screen, over a backdrop dark enough that the report behind it is
+   gone: a small window floating on the report read as part of the report. */
+#filesOverlay { background:rgba(9,18,34,.9); padding:0; }
+.xpwin { width:calc(100vw - 28px); max-width:1500px; padding:0; overflow:hidden; display:flex; flex-direction:column;
+  height:calc(100vh - 28px); height:calc(100dvh - 28px); max-height:none; border:1px solid #0831d9; border-radius:8px 8px 3px 3px; background:#ece9d8;
   box-shadow:0 18px 50px -12px rgba(0,0,0,.6); font-family:Tahoma, "Segoe UI", Verdana, sans-serif; color:#000; }
 .xptitle { flex:none; display:flex; align-items:center; gap:8px; padding:6px 6px 6px 9px; color:#fff;
   background:linear-gradient(180deg,#2f86f5 0%,#0b5fe0 12%,#0553d4 55%,#0a5fe6 88%,#0646b8 100%);
@@ -990,7 +993,7 @@ body:has(#report.tpl-packet) .wrap { max-width:1560px; }
 .xpsearch svg { flex:none; width:16px; height:16px; }
 /* (.pinbox input is the passcode box: wide-spaced, centred, tall. Not here.) */
 .xpwin .xpsearch input { flex:1 1 auto; min-width:0; width:auto; border:0; outline:none; background:none; font:inherit;
-  font-size:15px; color:#000; letter-spacing:normal; text-align:left; padding:1px 0; margin:0; border-radius:0;
+  font-size:16px; color:#000; letter-spacing:normal; text-align:left; padding:1px 0; margin:0; border-radius:0;
   box-shadow:none; height:auto; }
 .xpsearch input::-webkit-search-cancel-button, .xpsearch input::-webkit-search-decoration { display:none; }
 .xpsearch:focus-within { border-color:#316ac5; box-shadow:0 0 0 2px rgba(49,106,197,.25); }
@@ -1004,8 +1007,8 @@ body:has(#report.tpl-packet) .wrap { max-width:1560px; }
   text-decoration:underline; }
 .xpaddrbox b { font-weight:400; color:#000; }
 .xpaddrbox i { font-style:normal; color:#7a7868; }
-.fileslist { flex:1 1 auto; overflow-y:auto; background:#fff; padding:12px 10px;
-  display:grid; grid-template-columns:1fr 1fr; gap:4px 10px; align-content:start; }
+.fileslist { flex:1 1 auto; overflow-y:auto; background:#fff; padding:14px 12px;
+  display:grid; grid-template-columns:repeat(auto-fill, minmax(360px, 1fr)); gap:6px 14px; align-content:start; }
 .filesrow { display:flex; align-items:center; gap:10px; min-width:0; text-align:left; font:inherit;
   border:1px solid transparent; background:none; cursor:pointer; padding:7px 8px; border-radius:2px; color:#000; }
 .filesrow .fi { flex:none; width:52px; height:52px; }
@@ -1022,7 +1025,7 @@ body:has(#report.tpl-packet) .wrap { max-width:1560px; }
 .xpstatus { flex:none; padding:4px 10px; font-size:12.5px; color:#3a3828; background:#ece9d8;
   border-top:1px solid #fff; box-shadow:0 -1px 0 #aca899; }
 @media screen and (max-width:640px){ .fileslist { grid-template-columns:1fr; }
-  .xpwin { height:90vh; } .xpaddr > span { display:none; }
+  .xpwin { width:100vw; height:100vh; height:100dvh; border-radius:0; border-width:0; } .xpaddr > span { display:none; }
   .xpx { width:44px; height:38px; font-size:19px; }
   .xptools { flex-wrap:wrap; } .xpsearch { flex:1 1 100%; margin-left:0; padding:7px 9px; } }
 .filesopen { flex:none; display:inline-flex; align-items:center; gap:7px; font:inherit; font-size:14px;
@@ -3105,7 +3108,7 @@ var BRAND_PATH = "nnsccQuoteTracker/brand";               /* the letterhead the 
 var WEEKLY_DRAFT_PATH = "nnsccQuoteTracker/weeklyDraft";   /* the report she is working on */
 var WEEKLY_COLL = "nnsccWeeklyReports";                   /* every one she has finished */
 var VIEW_BETA = CURRENT_PATH.indexOf("Beta") >= 0;   /* which report the passcode gate reads/protects */
-var BUILD_STAMP = "2026-11-29 12:05";   /* filled in by build.js — which copy of the page this is */
+var BUILD_STAMP = "2026-11-29 12:09";   /* filled in by build.js — which copy of the page this is */
 /* path of the report currently on screen */
 function reportPath() {
   return cloud.active.kind === "current" ? CURRENT_PATH : (REPORTS_COLL + "/" + cloud.active.id);
@@ -13204,14 +13207,25 @@ function filesRender(keep) {
   if (qbox && qbox.value !== filesQ) qbox.value = filesQ;
   document.getElementById("filesStatus").textContent = filesCountText;
   var list = document.getElementById("filesList"), was = list.scrollTop;
-  var had = keep && document.activeElement && list.contains(document.activeElement)
-    ? [].indexOf.call(list.children, document.activeElement) : -1;
+  /* which row had the focus — the row itself, not its place in the list: a
+     redraw can put a different file in that place, and Enter would open it */
+  function rowKey(el) {
+    return el.getAttribute("title") + "\u0001" + ((el.querySelector("small") || {}).textContent || "") + "\u0001" +
+      (el.getAttribute("data-fgo") || "") + (el.getAttribute("data-fsub") || "") + (el.getAttribute("data-fcmp") || "");
+  }
+  var ae = document.activeElement;
+  var had = keep && ae && list.contains(ae) && ae.getAttribute ? rowKey(ae) : null;
   list.innerHTML = rows.join(""); list.scrollTop = keep ? was : 0;
   /* The keyboard goes where the eye went. Redrawing the list throws away the
      row that had the focus, and without this the next Tab starts again at the
      top of the report behind the window. A redraw she did not ask for (the
      report changed underneath) leaves her where she was. */
-  if (keep) { if (had >= 0 && list.children[had] && list.children[had].focus) list.children[had].focus(); return; }
+  if (keep) {
+    if (had == null) return;
+    var same = [].filter.call(list.children, function (el) { return el.tagName === "BUTTON" && rowKey(el) === had; })[0];
+    (same || qbox || document.getElementById("filesClose")).focus();
+    return;
+  }
   if (document.activeElement === qbox) return;      /* she is still typing */
   var f = list.querySelector("button") || document.getElementById("filesClose");
   if (f) f.focus();
@@ -13315,6 +13329,7 @@ document.addEventListener("keydown", function (e) {
 }, true);
 document.addEventListener("keydown", function (e) {
   if (!e.target || e.target.id !== "filesQ") return;
+  if (e.isComposing || e.keyCode === 229) return;   /* Enter confirming a composed word is not "go" */
   if (e.key !== "Enter" && e.key !== "ArrowDown") return;
   e.preventDefault();
   var first = document.querySelector("#filesList button");
