@@ -790,7 +790,8 @@ tr.jlink td:first-child::after { content:" ›"; color:var(--muted); }
 /* A PDF drawn by the page itself, every sheet at the width of the viewer. The
    browser's own PDF box shows it at whatever size it likes — small, in Safari
    — and on an iPhone shows the first page and nothing after it. */
-.fvbody.fvpdf { display:block; overflow:auto; -webkit-overflow-scrolling:touch; }
+.fvbody.fvpdf { display:block; overflow:auto; -webkit-overflow-scrolling:touch; scrollbar-gutter:stable; }
+.fvpagefail { padding:40px 24px; font-size:17px; line-height:1.5; color:#3a4654; text-align:center; }
 .fvpages { padding:14px 12px 4px; width:max-content; min-width:100%; box-sizing:border-box; }
 .fvpage { margin:0 auto 14px; background:#fff; box-shadow:0 2px 12px rgba(0,0,0,.45); }
 .fvpage canvas { width:100%; height:100%; display:block; }
@@ -815,6 +816,8 @@ tr.jlink td:first-child::after { content:" ›"; color:var(--muted); }
 @media screen and (max-width:600px){
   .filebox { height:100vh; height:100dvh; width:100vw; border-radius:0; }
   .fvhead { flex-wrap:wrap; gap:6px 12px; padding:9px 10px 9px 12px; } .fvname { flex:1 1 100%; }
+  /* on a phone the arrows sat on the first and last letters of the line being read */
+  .fvstage.haspdf .fvnav { top:auto; bottom:14px; transform:none; }
   .fvacts { flex:1 1 auto; justify-content:flex-end; }
   .fvacts .fvlabel { display:none; }
   .fvnav { width:38px; height:54px; font-size:23px; background:rgba(18,24,31,.55); }
@@ -2758,7 +2761,7 @@ body[data-view="edit"] .wrap { max-width:none; }
         <button class="fvz" id="fvSmaller" type="button" title="Make the writing smaller">A− <span class="fvlabel">Smaller</span></button>
         <button class="fvz" id="fvBigger" type="button" title="Make the writing bigger">A+ <span class="fvlabel">Bigger</span></button>
         <a id="fvDownload" download>⬇ <span class="fvlabel">Download</span></a>
-        <a id="fvTab" target="_blank" rel="noopener">↗ <span class="fvlabel">New tab</span></a>
+        <a id="fvTab" target="_blank" rel="noopener" title="Open in a new tab — to search, copy or print" aria-label="Open in a new tab, to search, copy, print or have it read aloud">↗ <span class="fvlabel">New tab</span></a>
         <button class="fvclose" id="fvClose" type="button" title="Close (Esc)">✕</button>
       </div>
     </div>
@@ -9228,35 +9231,11 @@ function minLabel(m) {
 
    pdf.js is fetched the first time a passage is opened and not before — a
    reader who never opens one never pays for it. */
-var MIN_PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
-var MIN_PDFJS_WORKER = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-var minPdfLoading = null;
 
 function minPdfLoad() {
-  if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
-  if (minPdfLoading) return minPdfLoading;
-  minPdfLoading = new Promise(function (resolve, reject) {
-    var sc = document.createElement("script");
-    sc.src = MIN_PDFJS;
-    sc.onload = function () {
-      if (!window.pdfjsLib) { reject(new Error("pdf.js did not load")); return; }
-      /* A worker cannot be started from another origin, and pointing at the CDN
-         copy leaves pdf.js waiting on a worker that never starts — the document
-         simply never opens, with no error to show for it. Fetch the worker's
-         source and start it from a blob of our own instead. */
-      fetch(MIN_PDFJS_WORKER).then(function (r) {
-        if (!r.ok) throw new Error("worker " + r.status);
-        return r.text();
-      }).then(function (src) {
-        window.pdfjsLib.GlobalWorkerOptions.workerSrc =
-          URL.createObjectURL(new Blob([src], { type: "text/javascript" }));
-        resolve(window.pdfjsLib);
-      }).catch(function (e) { reject(e); });
-    };
-    sc.onerror = function () { reject(new Error("pdf.js could not be fetched")); };
-    document.head.appendChild(sc);
-  });
-  return minPdfLoading;
+  /* the one loader, which checks both halves of the reader against their
+     published fingerprints before running either */
+  return fvPdfLib();
 }
 
 /* Word's quotation marks and dashes are not the PDF's, and a pasted passage
@@ -9344,7 +9323,7 @@ function minViewOpen(mid, page, quote, label) {
   Promise.all([minPdfLoad(), cloud.store.ref(m.file.path).getDownloadURL()])
     .then(function (r) {
       minView.url = r[1];
-      return r[0].getDocument({ url: r[1] }).promise;
+      return r[0].getDocument({ url: r[1], isEvalSupported: false, enableXfa: false }).promise;
     })
     .then(function (doc) {
       minView.doc = doc;
@@ -9691,7 +9670,7 @@ function minReadMeeting(mid) {
   minPdfLoad()
     .then(function (pdfjs) {
       return cloud.store.ref(m.file.path).getDownloadURL().then(function (url) {
-        return pdfjs.getDocument({ url: url }).promise;
+        return pdfjs.getDocument({ url: url, isEvalSupported: false, enableXfa: false }).promise;
       });
     })
     .then(function (doc) {
@@ -13548,10 +13527,16 @@ function fvPdf(f, body) {
     stop: function () {
       dead = true;
       if (io) { try { io.disconnect(); } catch (e) {} }
-      pages.forEach(function (p) { if (p.task) { try { p.task.cancel(); } catch (e) {} } });
+      pages.forEach(function (p) { if (p.task) { try { p.task.cancel(); } catch (e) {} } clearSheet(p.el); });
       if (task) { try { task.destroy(); } catch (e) {} }
+      var st = document.getElementById("fvBody"); if (st && st.parentNode) st.parentNode.classList.remove("haspdf");
     }
   };
+  /* A canvas let go of is not a canvas given back: Safari on a phone keeps the
+     memory until it gets round to it, runs out, and the next sheet comes up
+     blank. Emptied first, the memory goes back at once. */
+  function freeCv(c) { if (c) { c.width = 0; c.height = 0; } }
+  function clearSheet(el) { freeCv(el.querySelector("canvas")); el.innerHTML = ""; }
   fvPdfJob = job;
   function native() {
     if (stale()) return;
@@ -13574,27 +13559,48 @@ function fvPdf(f, body) {
     var w = sheetW();
     if (stale() || p.at === w) return;
     p.at = w;
+    var me = p.tok = {};                     /* this drawing, and no other */
     if (p.task) { try { p.task.cancel(); } catch (e) {} p.task = null; }
+    var cv = null;
     doc.getPage(p.n).then(function (pg) {
-      if (stale() || p.at !== w) return;
+      if (stale() || p.tok !== me) return;
       var v = pg.getViewport({ scale: 1 });
+      /* a sheet above the one being read that turns out a different shape must
+         not push what she is reading down the screen */
+      var old = p.el.offsetHeight, above = p.el.offsetTop + old <= body.scrollTop;
       p.ratio = v.height / v.width;
       p.el.style.height = Math.round(w * p.ratio) + "px";
+      if (above) body.scrollTop += p.el.offsetHeight - old;
       /* sharp on a good screen, but never a canvas so large a phone refuses it */
       var scale = (w / v.width) * Math.min(window.devicePixelRatio || 1, 2);
       var px = v.width * scale * v.height * scale, cap = 11e6;
       if (px > cap) scale *= Math.sqrt(cap / px);
       var vp = pg.getViewport({ scale: scale });
-      var cv = document.createElement("canvas");
+      cv = document.createElement("canvas");
       cv.width = Math.floor(vp.width); cv.height = Math.floor(vp.height);
-      var t = pg.render({ canvasContext: cv.getContext("2d"), viewport: vp });
+      var ctx = cv.getContext("2d");
+      if (!ctx) throw new Error("no canvas");
+      var t = pg.render({ canvasContext: ctx, viewport: vp });
       p.task = t;
       return t.promise.then(function () {
         if (p.task === t) p.task = null;
-        if (stale() || p.at !== w) return;
-        p.el.innerHTML = ""; p.el.appendChild(cv);
+        if (stale() || p.tok !== me) { freeCv(cv); return; }
+        clearSheet(p.el); p.el.appendChild(cv);
+        p.tries = 0;
       });
-    }).catch(function () { if (p.at === w) p.at = 0; });   /* cancelled, or a sheet that would not draw */
+    }).catch(function (e) {
+      freeCv(cv);
+      if (p.tok !== me) return;               /* a newer drawing has taken over */
+      p.at = 0;
+      if (stale() || !p.seen || (e && e.name === "RenderingCancelledException")) return;
+      /* It would not draw. Tried again, twice, and then said — a white sheet
+         with nothing on it reads as an empty page of the quotation. */
+      p.tries = (p.tries || 0) + 1;
+      if (p.tries <= 2) setTimeout(function () { if (!stale() && p.seen && p.at === 0) draw(p); }, 700 * p.tries);
+      else if (!p.el.querySelector("canvas"))
+        p.el.innerHTML = '<div class="fvpagefail">Page ' + p.n + " could not be shown at this size. " +
+          "Press A− Smaller, or open the document with ↗ New tab.</div>";
+    });
   }
   function lay(first) {
     var v1 = first.getViewport({ scale: 1 }), ratio = v1.height / v1.width;
@@ -13603,11 +13609,14 @@ function fvPdf(f, body) {
     for (var n = 1; n <= doc.numPages; n++) {
       var el = document.createElement("div");
       el.className = "fvpage"; el.setAttribute("data-p", n);
+      el.setAttribute("role", "img"); el.setAttribute("aria-label", "Page " + n + " of " + doc.numPages);
       wrap.appendChild(el);
       pages.push({ el: el, n: n, ratio: ratio, at: 0, seen: false, task: null });
     }
     size();
     body.appendChild(wrap);
+    size();   /* the pages bring a scrollbar on a PC, and the viewer is that much narrower */
+    if (body.parentNode) body.parentNode.classList.add("haspdf");
     /* only the sheets near the one being read are held as pictures: a forty-page
        agreement drawn all at once is more than a phone will keep */
     io = new IntersectionObserver(function (es) {
@@ -13617,7 +13626,7 @@ function fvPdf(f, body) {
         if (p.seen) draw(p);
         else {
           if (p.task) { try { p.task.cancel(); } catch (x) {} p.task = null; }
-          p.at = 0; p.el.innerHTML = "";
+          p.at = 0; p.tok = null; p.tries = 0; clearSheet(p.el);
         }
       });
     }, { root: body, rootMargin: "900px 0px" });
@@ -13637,7 +13646,16 @@ function fvPdf(f, body) {
   }
   fvPdfLib().then(function (lib) {
     if (stale()) return;
-    task = lib.getDocument({ url: f.url });
+    /* A quotation is a file from outside. This version of the reader will build
+       code out of a font it finds in the PDF unless told not to
+       (CVE-2024-4367); told not to, it draws the same page more slowly. */
+    task = lib.getDocument({ url: f.url, isEvalSupported: false, enableXfa: false });
+    /* a big scan on a slow line: say how far it has got */
+    var note = body.querySelector(".fvmsg");
+    task.onProgress = function (pr) {
+      if (stale() || !note || !note.parentNode || !pr || !pr.total) return;
+      note.lastChild.textContent = "Opening the document… " + Math.min(99, Math.round(pr.loaded / pr.total * 100)) + "%";
+    };
     return task.promise.then(function (d) {
       doc = d;
       if (stale()) return;
@@ -13730,16 +13748,49 @@ document.addEventListener("keydown", function (e) {
   var ov = document.getElementById("fileOverlay");
   if (!ov || !ov.classList.contains("open")) return;
   if (e.key === "Escape") return closeFileViewer();
+  /* across a page wider than the viewer, the arrows move across the page */
+  if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && fvPans()) {
+    var fb = document.getElementById("fvBody");
+    fb.scrollLeft += e.key === "ArrowLeft" ? -80 : 80;
+    e.preventDefault(); return;
+  }
   if (e.key === "ArrowLeft") { e.preventDefault(); fvGo(-1); }
   else if (e.key === "ArrowRight") { e.preventDefault(); fvGo(1); }
 });
+/* Is a sideways movement hers to move across the page with? When the page is
+   wider than the viewer — an enlarged PDF, a zoomed photograph, a pinch — it
+   is, and it must not be taken as "next file": she would lose the quotation
+   she had just made big enough to read. */
+function fvPans() {
+  var b = document.getElementById("fvBody");
+  return !!b && (b.classList.contains("fvzoom") || b.scrollWidth > b.clientWidth + 2 ||
+    !!(window.visualViewport && window.visualViewport.scale > 1.01));
+}
+/* The zoom people already know. Ctrl and + (or the wheel) makes the browser's
+   own pixels bigger, the viewer then has fewer of them, and the sheet was
+   refitted to exactly the size it had been. So while a PDF is up those keys
+   are the A+ and A− buttons. */
+document.addEventListener("keydown", function (e) {
+  if (!(e.ctrlKey || e.metaKey) || e.altKey || !fvPdfJob || !fvPdfJob.redraw) return;
+  if (e.key === "+" || e.key === "=") { e.preventDefault(); fvZoomBy(1); }
+  else if (e.key === "-" || e.key === "_") { e.preventDefault(); fvZoomBy(-1); }
+});
+document.getElementById("fvBody").addEventListener("wheel", function (e) {
+  if (!e.ctrlKey || !fvPdfJob || !fvPdfJob.redraw) return;
+  e.preventDefault();
+  var now = new Date().getTime();
+  if (now - fvWheelAt < 220) return;         /* one notch, one step */
+  fvWheelAt = now;
+  fvZoomBy(e.deltaY < 0 ? 1 : -1);
+}, { passive: false });
+var fvWheelAt = 0;
 /* And a swipe, which is what a phone does with a row of photographs. Not while
    zoomed in: there a sideways drag is how she moves across a wide quote. */
 (function () {
   var x0 = 0, y0 = 0, live = false;
   var body = document.getElementById("fvBody");
   body.addEventListener("touchstart", function (e) {
-    if (e.touches.length !== 1 || body.classList.contains("fvzoom")) { live = false; return; }
+    if (e.touches.length !== 1 || fvPans()) { live = false; return; }
     live = true; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
   }, { passive: true });
   body.addEventListener("touchend", function (e) {
