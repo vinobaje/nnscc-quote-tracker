@@ -1022,6 +1022,16 @@ body:has(#report.tpl-packet) .wrap { max-width:1560px; }
 .tpl-packet .pk-main { padding:18px 20px; min-width:0; display:flex; flex-direction:column; gap:16px; background:var(--paper); border-radius:0 12px 12px 0; }
 @media screen and (max-width:900px){ .tpl-packet .pk-main { border-radius:0 0 12px 12px; } }
 /* top card: a header row (title left, photo right) with the stat band full-width below */
+/* the search stays with the reader down the page; its results hang from the
+   left edge of the box, not the right, because the box sits on the left here */
+.tpl-packet .pk-find { position:sticky; top:calc(var(--abh, 48px) + 6px); z-index:20; margin:0; display:flex; }
+@media print { .tpl-packet .pk-find { display:none !important; } }
+.tpl-packet .pk-find .rsearch { flex:0 1 440px; min-width:0; }
+.tpl-packet .pk-find .rsbox { padding:9px 15px; box-shadow:0 5px 14px -8px rgba(20,26,33,.4); }
+.tpl-packet .pk-find .rsbox input { font-size:15px; }
+.tpl-packet .pk-find .rsres { left:0; right:auto; }
+@media screen and (max-width:700px){ .tpl-packet .pk-find { top:6px; }
+  .tpl-packet .pk-find .rsearch { flex:1 1 auto; } .tpl-packet .pk-find .rsres { right:0; width:auto; } }
 .tpl-packet .pk-top { background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
 .tpl-packet .pk-hdrow { display:grid; grid-template-columns:1fr 300px; }
 @media screen and (max-width:1000px){ .tpl-packet .pk-hdrow { grid-template-columns:1fr; } }
@@ -3086,7 +3096,7 @@ var BRAND_PATH = "nnsccQuoteTrackerBeta/brand";               /* the letterhead 
 var WEEKLY_DRAFT_PATH = "nnsccQuoteTrackerBeta/weeklyDraft";   /* the report she is working on */
 var WEEKLY_COLL = "nnsccWeeklyReportsBeta";                   /* every one she has finished */
 var VIEW_BETA = CURRENT_PATH.indexOf("Beta") >= 0;   /* which report the passcode gate reads/protects */
-var BUILD_STAMP = "2026-11-28 20:48";   /* filled in by build.js — which copy of the page this is */
+var BUILD_STAMP = "2026-11-29 11:38";   /* filled in by build.js — which copy of the page this is */
 /* path of the report currently on screen */
 function reportPath() {
   return cloud.active.kind === "current" ? CURRENT_PATH : (REPORTS_COLL + "/" + cloud.active.id);
@@ -4969,6 +4979,9 @@ function renderPacketReport() {
   h.push('</div></aside>');
   /* ---- main column ---- */
   h.push('<main class="pk-main">');
+  /* The search, for everyone who can read the report — a board member in on
+     the passcode most of all. It was only ever drawn in the other layout. */
+  h.push('<div class="pk-find">' + rsBoxHTML() + '</div>');
   /* top card: header + gold rule + stat band (left) · tall building photo (right) */
   h.push('<div class="pk-top"><div class="pk-hdrow"><div class="pk-top-left">' +
     '<header class="pk-hd"><div><div class="pk-title-row"><h1>' + esc(M.title).toUpperCase() +
