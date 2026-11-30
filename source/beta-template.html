@@ -14209,13 +14209,7 @@ function filesIco(k) {
       'font-weight="700" fill="#fff">' + txt + "</text>";
   }
   var body =
-    /* a finished job's folder: green, with a tick, so it is told from the rest at a glance */
-    k === "folderdone"
-      ? '<path d="M4 13a3 3 0 0 1 3-3h10.5a2 2 0 0 1 1.5.7L22.5 15H41a3 3 0 0 1 3 3v4H4z" fill="#2f8f46" stroke="#1c5e2c" stroke-width="1.3"/>' +
-        '<path d="M4 19.5a2 2 0 0 1 2-2h36a2 2 0 0 1 2 2V38a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z" fill="#57b96b" stroke="#1c5e2c" stroke-width="1.3"/>' +
-        '<path d="M6 20.2h36" stroke="#b9ecc3" stroke-width="1.6" stroke-linecap="round"/>' +
-        '<path d="M15.5 29.5l6 6L33 24" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>'
-    : k === "folder"
+    k === "folder"
       ? '<path d="M4 13a3 3 0 0 1 3-3h10.5a2 2 0 0 1 1.5.7L22.5 15H41a3 3 0 0 1 3 3v4H4z" fill="#e3a92b" stroke="#a87412" stroke-width="1.3"/>' +
         '<path d="M4 19.5a2 2 0 0 1 2-2h36a2 2 0 0 1 2 2V38a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z" fill="#ffd95a" stroke="#a87412" stroke-width="1.3"/>' +
         '<path d="M6 20.2h36" stroke="#fff3b8" stroke-width="1.6" stroke-linecap="round"/>'
@@ -14240,11 +14234,13 @@ function filesRow(icon, name, sub, attrs, cls, tag) {
   var done = tag === "completed", word = FILES_TAGS[tag] || "";
   return '<button type="button" class="filesrow' + (cls ? " " + cls : "") + (word ? " tagged" : "") + '" ' + attrs +
     ' title="' + esc(name) + (word ? " (" + word.toLowerCase() + ")" : "") + '">' +
-    '<span class="fi">' + filesIco(done ? "folderdone" : icon) + '</span><span class="fn2"><b>' + esc(name) + "</b>" +
+    '<span class="fi">' + filesIco(icon) + '</span><span class="fn2"><b>' + esc(name) + "</b>" +
     (word ? '<em class="ftag ft-' + tag + '">' + (done ? "✔ " : "") + word + "</em>" : "") +
     (sub ? "<small>" + esc(sub) + "</small>" : "") + "</span></button>";
 }
-/* Where the job stands, in the report's own words, for the stages a reader of
+/* Every folder is the same yellow folder — a second colour had readers asking
+   what the odd ones were — and where the job stands is said in a label.
+   Where the job stands, in the report's own words, for the stages a reader of
    the folders asks about: the board has said yes, the work is under way, the
    work is finished. A job still only quoted, or turned down, carries no label. */
 var FILES_TAGS = { approved: "Approved", awarded: "Awarded", scheduled: "Scheduled",
