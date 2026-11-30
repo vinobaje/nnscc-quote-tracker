@@ -5,9 +5,9 @@ const src = fs.readFileSync(require("path").join(__dirname, "../../source/beta-t
 function grab(n) { const i = src.indexOf("\nfunction " + n + "("); if (i < 0) throw new Error(n); return src.slice(i + 1, src.indexOf("\n}\n", i) + 3); }
 const X = new Function(["var HST = 0.13, ED = false; function isEditor() { return ED; }",
   ["bidShowOrder", "bidQuoteKey", "conKey", "jobCalc", "bidTotal", "bidOwnFiles", "money",
-   "filesPad", "filesExt", "filesClean", "filesJobName", "filesTag", "filesQuoteKey", "filesShared", "filesQuotes", "filesMedia", "filesJobs", "filesContracts", "filesFind"].map(grab).join("\n"),
+   "filesPad", "filesExt", "filesClean", "filesJobName", "filesTag", "filesQuoteKey", "filesShared", "filesQuotes", "filesMedia", "filesJobs", "filesContracts", "filesFind", "filesVendors"].map(grab).join("\n"),
   "var FILES_TAGS = { approved: \"Approved\", awarded: \"Awarded\", scheduled: \"Scheduled\", inprogress: \"In progress\", completed: \"Completed\" }; var state = { jobs: [] }, conState = { list: [] };",
-  "return { filesJobName, filesQuotes, filesMedia, filesFind, setED: function (v) { ED = v; }, set: function (j, c) { state.jobs = j; conState.list = c || []; } };"].join("\n"))();
+  "return { filesJobName, filesQuotes, filesMedia, filesFind, filesVendors, setED: function (v) { ED = v; }, set: function (j, c) { state.jobs = j; conState.list = c || []; } };"].join("\n"))();
 let pass = 0, fail = 0;
 const is = (g, w, t) => { JSON.stringify(g) === JSON.stringify(w) ? pass++ : (fail++, console.log("FAIL  " + t + "\n      got  " + JSON.stringify(g) + "\n      want " + JSON.stringify(w))); };
 is(X.filesJobName({ no: 1, desc: "Second sump pump installation" }), "01 – Second sump pump installation", "folder: number, then the job");
@@ -80,5 +80,20 @@ is(X.filesFind("roof").folders.map((f) => f.tag), ["completed", "inprogress", "a
 is(X.filesFind("completed").folders.map((f) => f.name), ["07 – Roof anchor"], "searching completed finds the finished jobs");
 is(X.filesFind("in progress").folders.map((f) => f.name), ["09 – Roof drain"], "searching in progress finds those under way");
 X.set([]);
+/* arranged by vendor: one folder a contractor, A to Z, a shared paper once */
+const vf = (c, q, amt, path) => ({ contractor: c, qno: q, amount: amt, hst: true, files: path ? [{ name: path + ".pdf", path: path }] : [] });
+X.set([
+  { id: "a", no: 1, desc: "Ramp", bids: [vf("Zed Paving", "9", 100, "z1"), vf("Acme & Sons", "5", 200, "a1")] },
+  { id: "b", no: 2, desc: "Crack", bids: [vf("Acme and Sons", "5", 300, "")] },
+  { id: "c", no: 3, desc: "Door", bids: [vf("acme & sons", "6", 400, "a2"), vf("", "", 50, "n1")] }],
+  [{ id: "k1", contractor: "Zed Paving", title: "Snow", files: [{ name: "s.pdf", path: "c1" }] }]);
+const vs = X.filesVendors();
+is(vs.map((v) => v.name), ["Acme & Sons", "Zed Paving", "Contractor not named"], "vendor folders A to Z, the unnamed last");
+is(vs[0].quotes.map((q) => [q.name, q.sub]), [["Quote – Acme & Sons – 2 jobs.pdf", "Jobs 01, 02"],
+  ["Quote – acme & sons – $400.00.pdf", "in 03 – Door"]], "a quotation covering two jobs is listed once and says which");
+is([vs[1].quotes.length, vs[1].contracts.map((c) => [c.name, c.cid, c.sub])], [1, [["Zed Paving – Snow.pdf", "k1", "Agreement"]]], "a vendor's agreement sits in their folder");
+is(vs[0].quotes[1].group === vs[0].quotes && vs[0].quotes[1].gi === 1, true, "a file opens among the vendor's own files");
+X.set([], []);
+
 console.log("\n" + pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);
