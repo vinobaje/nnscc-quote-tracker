@@ -5,7 +5,7 @@ const src = fs.readFileSync(require("path").join(__dirname, "../../source/beta-t
 function grab(n) { const i = src.indexOf("\nfunction " + n + "("); if (i < 0) throw new Error(n); return src.slice(i + 1, src.indexOf("\n}\n", i) + 3); }
 const X = new Function(["var HST = 0.13, ED = false; function isEditor() { return ED; }",
   ["bidShowOrder", "bidQuoteKey", "conKey", "jobCalc", "bidTotal", "bidOwnFiles", "money",
-   "filesPad", "filesExt", "filesClean", "filesJobName", "filesQuoteKey", "filesShared", "filesQuotes", "filesMedia", "filesJobs", "filesContracts", "filesFind"].map(grab).join("\n"),
+   "filesPad", "filesExt", "filesClean", "filesJobName", "filesDone", "filesQuoteKey", "filesShared", "filesQuotes", "filesMedia", "filesJobs", "filesContracts", "filesFind"].map(grab).join("\n"),
   "var state = { jobs: [] }, conState = { list: [] };",
   "return { filesJobName, filesQuotes, filesMedia, filesFind, setED: function (v) { ED = v; }, set: function (j, c) { state.jobs = j; conState.list = c || []; } };"].join("\n"))();
 let pass = 0, fail = 0;
@@ -72,6 +72,10 @@ const h2 = { id: "i", no: 8, desc: "Borrower", bids: [
   { contractor: "Acme", qno: "5", amount: 1, hst: true, files: [] }, { contractor: "Acme", qno: "5", amount: 2, hst: true, files: [] }] };
 X.set([h1, h2]);
 is(X.filesQuotes(h2).map((q) => q.f.path), ["m", "ad"], "borrowed once for the folder, with the option's own page");
+/* finished jobs are marked, and found by the word */
+X.set([{ id: "k", no: 7, desc: "Roof anchor", status: "completed", bids: [] }, { id: "l", no: 9, desc: "Roof drain", status: "inprogress", bids: [] }]);
+is(X.filesFind("roof").folders.map((f) => [f.name, f.done]), [["07 – Roof anchor", true], ["09 – Roof drain", false]], "a completed job's folder is flagged");
+is(X.filesFind("completed").folders.map((f) => f.name), ["07 – Roof anchor"], "searching completed finds the finished jobs");
 X.set([]);
 console.log("\n" + pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);

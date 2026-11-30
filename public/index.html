@@ -1040,6 +1040,9 @@ body:has(#report.tpl-packet) .wrap { max-width:1560px; }
 .filesrow:hover .fn2 b, .filesrow:focus-visible .fn2 b { background:#316ac5; color:#fff; }
 .filesrow:focus-visible { outline:1px dotted #000; }
 .filesrow.empty .fi { opacity:.5; }
+.filesrow.done .fi { opacity:1; }
+.filesrow .fdone { display:table; margin-top:5px; padding:2px 9px 3px; border-radius:3px; background:#1e7a34; color:#fff;
+  font-size:15px; font-weight:700; font-style:normal; letter-spacing:.04em; text-transform:uppercase; line-height:1.3; }
 .filesrow.empty .fn2 b { color:#6b6959; }
 .filesnone { grid-column:1 / -1; padding:22px 12px; color:#5a5848; font-size:18px; margin:0; }
 .xpstatus { flex:none; padding:6px 12px; font-size:15px; color:#3a3828; background:#ece9d8;
@@ -3131,7 +3134,7 @@ var BRAND_PATH = "nnsccQuoteTracker/brand";               /* the letterhead the 
 var WEEKLY_DRAFT_PATH = "nnsccQuoteTracker/weeklyDraft";   /* the report she is working on */
 var WEEKLY_COLL = "nnsccWeeklyReports";                   /* every one she has finished */
 var VIEW_BETA = CURRENT_PATH.indexOf("Beta") >= 0;   /* which report the passcode gate reads/protects */
-var BUILD_STAMP = "2026-11-29 14:48";   /* filled in by build.js — which copy of the page this is */
+var BUILD_STAMP = "2026-11-29 19:13";   /* filled in by build.js — which copy of the page this is */
 /* path of the report currently on screen */
 function reportPath() {
   return cloud.active.kind === "current" ? CURRENT_PATH : (REPORTS_COLL + "/" + cloud.active.id);
@@ -13268,7 +13271,10 @@ function filesFind(q) {
     var fname = filesJobName(j), qs = filesQuotes(j), ms = filesMedia(j);
     /* a folder is found by its name, its number, or anyone who quoted on it */
     var who = (j.bids || []).map(function (b) { return (b && b.contractor) || ""; }).join(" ");
-    if (hit(fname + " #" + j.no + " " + who)) folders.push({ id: j.id, name: fname, q: qs.length, m: ms.length });
+    /* ...and "completed" finds the finished ones */
+    var done = filesDone(j);
+    if (hit(fname + " #" + j.no + " " + who + (done ? " completed" : "")))
+      folders.push({ id: j.id, name: fname, q: qs.length, m: ms.length, done: done });
     qs.forEach(function (x, i) {
       if (hit(x.name + " " + (x.f.name || ""))) files.push({ name: x.name, f: x.f, group: qs, gi: i, cap: fname });
     });
@@ -13387,7 +13393,13 @@ function filesIco(k) {
       'font-weight="700" fill="#fff">' + txt + "</text>";
   }
   var body =
-    k === "folder"
+    /* a finished job's folder: green, with a tick, so it is told from the rest at a glance */
+    k === "folderdone"
+      ? '<path d="M4 13a3 3 0 0 1 3-3h10.5a2 2 0 0 1 1.5.7L22.5 15H41a3 3 0 0 1 3 3v4H4z" fill="#2f8f46" stroke="#1c5e2c" stroke-width="1.3"/>' +
+        '<path d="M4 19.5a2 2 0 0 1 2-2h36a2 2 0 0 1 2 2V38a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z" fill="#57b96b" stroke="#1c5e2c" stroke-width="1.3"/>' +
+        '<path d="M6 20.2h36" stroke="#b9ecc3" stroke-width="1.6" stroke-linecap="round"/>' +
+        '<path d="M15.5 29.5l6 6L33 24" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>'
+    : k === "folder"
       ? '<path d="M4 13a3 3 0 0 1 3-3h10.5a2 2 0 0 1 1.5.7L22.5 15H41a3 3 0 0 1 3 3v4H4z" fill="#e3a92b" stroke="#a87412" stroke-width="1.3"/>' +
         '<path d="M4 19.5a2 2 0 0 1 2-2h36a2 2 0 0 1 2 2V38a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z" fill="#ffd95a" stroke="#a87412" stroke-width="1.3"/>' +
         '<path d="M6 20.2h36" stroke="#fff3b8" stroke-width="1.6" stroke-linecap="round"/>'
@@ -13408,12 +13420,15 @@ function filesKind(f) {
 }
 var FILES_KIND_WORD = { pdf: "PDF document", docx: "Word document", img: "Picture", vid: "Video", other: "Document" };
 function filesPlural(n, one, many) { return n + " " + (n === 1 ? one : many); }
-function filesRow(icon, name, sub, attrs, cls) {
-  return '<button type="button" class="filesrow' + (cls ? " " + cls : "") + '" ' + attrs +
-    ' title="' + esc(name) + '">' +
-    '<span class="fi">' + filesIco(icon) + '</span><span class="fn2"><b>' + esc(name) + "</b>" +
+function filesRow(icon, name, sub, attrs, cls, done) {
+  return '<button type="button" class="filesrow' + (cls ? " " + cls : "") + (done ? " done" : "") + '" ' + attrs +
+    ' title="' + esc(name) + (done ? " (completed)" : "") + '">' +
+    '<span class="fi">' + filesIco(done ? "folderdone" : icon) + '</span><span class="fn2"><b>' + esc(name) + "</b>" +
+    (done ? '<em class="fdone">✔ Completed</em>' : "") +
     (sub ? "<small>" + esc(sub) + "</small>" : "") + "</span></button>";
 }
+/* the work is finished — the one status a reader of the folders asks about */
+function filesDone(j) { return !!j && j.status === "completed"; }
 function filesFileRows(list) {
   return list.map(function (q, i) {
     var k = filesKind(q.f), sub = [FILES_KIND_WORD[k] || "Document"];
@@ -13439,7 +13454,7 @@ function filesRender(keep) {
       if (x.q) bits.push(filesPlural(x.q, "quotation", "quotations"));
       if (x.m) bits.push(filesPlural(x.m, "photo or video", "photos and videos"));
       rows.push(filesRow("folder", x.name, bits.join(" · ") || "Empty folder",
-        'data-fgo="' + esc(x.id) + '"', bits.length ? "" : "empty"));
+        'data-fgo="' + esc(x.id) + '"', bits.length ? "" : "empty", x.done));
     });
     left -= Math.min(left, found.folders.length);
     filesShown = found.files.slice(0, left);
@@ -13459,7 +13474,7 @@ function filesRender(keep) {
       if (q) bits.push(filesPlural(q, "quotation", "quotations"));
       if (m) bits.push(filesPlural(m, "photo or video", "photos and videos"));
       rows.push(filesRow("folder", filesJobName(x), bits.join(" · ") || "Empty folder",
-        'data-fgo="' + esc(x.id) + '"', bits.length ? "" : "empty"));
+        'data-fgo="' + esc(x.id) + '"', bits.length ? "" : "empty", filesDone(x)));
     });
     var nc = filesContracts().length;
     if (nc) rows.push(filesRow("folder", "Contracts", filesPlural(nc, "agreement", "agreements"),
