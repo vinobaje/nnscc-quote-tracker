@@ -5,8 +5,8 @@ const src = fs.readFileSync(require("path").join(__dirname, "../../source/beta-t
 function grab(n) { const i = src.indexOf("\nfunction " + n + "("); if (i < 0) throw new Error(n); return src.slice(i + 1, src.indexOf("\n}\n", i) + 3); }
 const X = new Function(["var HST = 0.13, ED = false; function isEditor() { return ED; }",
   ["bidShowOrder", "bidQuoteKey", "conKey", "jobCalc", "bidTotal", "bidOwnFiles", "money",
-   "filesPad", "filesExt", "filesClean", "filesJobName", "filesDone", "filesQuoteKey", "filesShared", "filesQuotes", "filesMedia", "filesJobs", "filesContracts", "filesFind"].map(grab).join("\n"),
-  "var state = { jobs: [] }, conState = { list: [] };",
+   "filesPad", "filesExt", "filesClean", "filesJobName", "filesTag", "filesQuoteKey", "filesShared", "filesQuotes", "filesMedia", "filesJobs", "filesContracts", "filesFind"].map(grab).join("\n"),
+  "var FILES_TAGS = { approved: \"Approved\", awarded: \"Awarded\", scheduled: \"Scheduled\", inprogress: \"In progress\", completed: \"Completed\" }; var state = { jobs: [] }, conState = { list: [] };",
   "return { filesJobName, filesQuotes, filesMedia, filesFind, setED: function (v) { ED = v; }, set: function (j, c) { state.jobs = j; conState.list = c || []; } };"].join("\n"))();
 let pass = 0, fail = 0;
 const is = (g, w, t) => { JSON.stringify(g) === JSON.stringify(w) ? pass++ : (fail++, console.log("FAIL  " + t + "\n      got  " + JSON.stringify(g) + "\n      want " + JSON.stringify(w))); };
@@ -72,10 +72,13 @@ const h2 = { id: "i", no: 8, desc: "Borrower", bids: [
   { contractor: "Acme", qno: "5", amount: 1, hst: true, files: [] }, { contractor: "Acme", qno: "5", amount: 2, hst: true, files: [] }] };
 X.set([h1, h2]);
 is(X.filesQuotes(h2).map((q) => q.f.path), ["m", "ad"], "borrowed once for the folder, with the option's own page");
-/* finished jobs are marked, and found by the word */
-X.set([{ id: "k", no: 7, desc: "Roof anchor", status: "completed", bids: [] }, { id: "l", no: 9, desc: "Roof drain", status: "inprogress", bids: [] }]);
-is(X.filesFind("roof").folders.map((f) => [f.name, f.done]), [["07 – Roof anchor", true], ["09 – Roof drain", false]], "a completed job's folder is flagged");
+/* where a job stands is marked on its folder, and found by the word */
+X.set([{ id: "k", no: 7, desc: "Roof anchor", status: "completed", bids: [] }, { id: "l", no: 9, desc: "Roof drain", status: "inprogress", bids: [] },
+  { id: "m", no: 12, desc: "Roof hatch", status: "approved", bids: [] }, { id: "n", no: 13, desc: "Roof vent", status: "quoted", bids: [] },
+  { id: "o", no: 14, desc: "Roof cap", status: "rejected", bids: [] }]);
+is(X.filesFind("roof").folders.map((f) => f.tag), ["completed", "inprogress", "approved", "", ""], "finished, under way and approved are flagged; quoted and rejected are not");
 is(X.filesFind("completed").folders.map((f) => f.name), ["07 – Roof anchor"], "searching completed finds the finished jobs");
+is(X.filesFind("in progress").folders.map((f) => f.name), ["09 – Roof drain"], "searching in progress finds those under way");
 X.set([]);
 console.log("\n" + pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);

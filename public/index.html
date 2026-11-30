@@ -1040,9 +1040,12 @@ body:has(#report.tpl-packet) .wrap { max-width:1560px; }
 .filesrow:hover .fn2 b, .filesrow:focus-visible .fn2 b { background:#316ac5; color:#fff; }
 .filesrow:focus-visible { outline:1px dotted #000; }
 .filesrow.empty .fi { opacity:.5; }
-.filesrow.done .fi { opacity:1; }
-.filesrow .fdone { display:table; margin-top:5px; padding:2px 9px 3px; border-radius:3px; background:#1e7a34; color:#fff;
+.filesrow.tagged .fi { opacity:1; }
+.filesrow .ftag { display:table; margin-top:5px; padding:2px 9px 3px; border-radius:3px; background:#1e7a34; color:#fff;
   font-size:15px; font-weight:700; font-style:normal; letter-spacing:.04em; text-transform:uppercase; line-height:1.3; }
+.filesrow .ft-inprogress { background:#1d5fb4; }
+.filesrow .ft-approved, .filesrow .ft-awarded, .filesrow .ft-scheduled { background:#fff; color:#17602a;
+  box-shadow:inset 0 0 0 2px #1e7a34; }
 .filesrow.empty .fn2 b { color:#6b6959; }
 .filesnone { grid-column:1 / -1; padding:22px 12px; color:#5a5848; font-size:18px; margin:0; }
 .xpstatus { flex:none; padding:6px 12px; font-size:15px; color:#3a3828; background:#ece9d8;
@@ -3134,7 +3137,7 @@ var BRAND_PATH = "nnsccQuoteTracker/brand";               /* the letterhead the 
 var WEEKLY_DRAFT_PATH = "nnsccQuoteTracker/weeklyDraft";   /* the report she is working on */
 var WEEKLY_COLL = "nnsccWeeklyReports";                   /* every one she has finished */
 var VIEW_BETA = CURRENT_PATH.indexOf("Beta") >= 0;   /* which report the passcode gate reads/protects */
-var BUILD_STAMP = "2026-11-29 19:13";   /* filled in by build.js — which copy of the page this is */
+var BUILD_STAMP = "2026-11-29 19:15";   /* filled in by build.js — which copy of the page this is */
 /* path of the report currently on screen */
 function reportPath() {
   return cloud.active.kind === "current" ? CURRENT_PATH : (REPORTS_COLL + "/" + cloud.active.id);
@@ -13271,10 +13274,10 @@ function filesFind(q) {
     var fname = filesJobName(j), qs = filesQuotes(j), ms = filesMedia(j);
     /* a folder is found by its name, its number, or anyone who quoted on it */
     var who = (j.bids || []).map(function (b) { return (b && b.contractor) || ""; }).join(" ");
-    /* ...and "completed" finds the finished ones */
-    var done = filesDone(j);
-    if (hit(fname + " #" + j.no + " " + who + (done ? " completed" : "")))
-      folders.push({ id: j.id, name: fname, q: qs.length, m: ms.length, done: done });
+    /* ...and "completed" finds the finished ones, "in progress" those under way */
+    var tag = filesTag(j);
+    if (hit(fname + " #" + j.no + " " + who + (tag ? " " + FILES_TAGS[tag] : "")))
+      folders.push({ id: j.id, name: fname, q: qs.length, m: ms.length, tag: tag });
     qs.forEach(function (x, i) {
       if (hit(x.name + " " + (x.f.name || ""))) files.push({ name: x.name, f: x.f, group: qs, gi: i, cap: fname });
     });
@@ -13420,15 +13423,20 @@ function filesKind(f) {
 }
 var FILES_KIND_WORD = { pdf: "PDF document", docx: "Word document", img: "Picture", vid: "Video", other: "Document" };
 function filesPlural(n, one, many) { return n + " " + (n === 1 ? one : many); }
-function filesRow(icon, name, sub, attrs, cls, done) {
-  return '<button type="button" class="filesrow' + (cls ? " " + cls : "") + (done ? " done" : "") + '" ' + attrs +
-    ' title="' + esc(name) + (done ? " (completed)" : "") + '">' +
+function filesRow(icon, name, sub, attrs, cls, tag) {
+  var done = tag === "completed", word = FILES_TAGS[tag] || "";
+  return '<button type="button" class="filesrow' + (cls ? " " + cls : "") + (word ? " tagged" : "") + '" ' + attrs +
+    ' title="' + esc(name) + (word ? " (" + word.toLowerCase() + ")" : "") + '">' +
     '<span class="fi">' + filesIco(done ? "folderdone" : icon) + '</span><span class="fn2"><b>' + esc(name) + "</b>" +
-    (done ? '<em class="fdone">✔ Completed</em>' : "") +
+    (word ? '<em class="ftag ft-' + tag + '">' + (done ? "✔ " : "") + word + "</em>" : "") +
     (sub ? "<small>" + esc(sub) + "</small>" : "") + "</span></button>";
 }
-/* the work is finished — the one status a reader of the folders asks about */
-function filesDone(j) { return !!j && j.status === "completed"; }
+/* Where the job stands, in the report's own words, for the stages a reader of
+   the folders asks about: the board has said yes, the work is under way, the
+   work is finished. A job still only quoted, or turned down, carries no label. */
+var FILES_TAGS = { approved: "Approved", awarded: "Awarded", scheduled: "Scheduled",
+                   inprogress: "In progress", completed: "Completed" };
+function filesTag(j) { var st = (j && j.status) || ""; return FILES_TAGS[st] ? st : ""; }
 function filesFileRows(list) {
   return list.map(function (q, i) {
     var k = filesKind(q.f), sub = [FILES_KIND_WORD[k] || "Document"];
@@ -13454,7 +13462,7 @@ function filesRender(keep) {
       if (x.q) bits.push(filesPlural(x.q, "quotation", "quotations"));
       if (x.m) bits.push(filesPlural(x.m, "photo or video", "photos and videos"));
       rows.push(filesRow("folder", x.name, bits.join(" · ") || "Empty folder",
-        'data-fgo="' + esc(x.id) + '"', bits.length ? "" : "empty", x.done));
+        'data-fgo="' + esc(x.id) + '"', bits.length ? "" : "empty", x.tag));
     });
     left -= Math.min(left, found.folders.length);
     filesShown = found.files.slice(0, left);
@@ -13474,7 +13482,7 @@ function filesRender(keep) {
       if (q) bits.push(filesPlural(q, "quotation", "quotations"));
       if (m) bits.push(filesPlural(m, "photo or video", "photos and videos"));
       rows.push(filesRow("folder", filesJobName(x), bits.join(" · ") || "Empty folder",
-        'data-fgo="' + esc(x.id) + '"', bits.length ? "" : "empty", filesDone(x)));
+        'data-fgo="' + esc(x.id) + '"', bits.length ? "" : "empty", filesTag(x)));
     });
     var nc = filesContracts().length;
     if (nc) rows.push(filesRow("folder", "Contracts", filesPlural(nc, "agreement", "agreements"),
