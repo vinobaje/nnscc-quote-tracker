@@ -1962,6 +1962,8 @@ body[data-view="edit"] .wrap { max-width:none; }
 .qtable tr.picked td { background:var(--good-soft); }
 /* an option row under its quotation's first row: one quotation, two prices */
 .qtable tr.qsame td { border-top:1px dashed var(--line-soft); }
+.qtable td.c-same span { display:block; padding:6px 8px; font-size:13px; color:var(--muted); white-space:nowrap;
+  overflow:hidden; text-overflow:ellipsis; }
 @media (max-width:600px) { .qtable tr.qsame td { border-top:none; } }
 .qtable .qatt .fx { cursor:pointer; color:var(--muted); font-size:11px; margin:0 4px 0 -2px; }
 .qtable .qatt .fx:hover { color:var(--bad, #b42318); }
@@ -3214,7 +3216,7 @@ var BRAND_PATH = "nnsccQuoteTrackerBeta/brand";               /* the letterhead 
 var WEEKLY_DRAFT_PATH = "nnsccQuoteTrackerBeta/weeklyDraft";   /* the report she is working on */
 var WEEKLY_COLL = "nnsccWeeklyReportsBeta";                   /* every one she has finished */
 var VIEW_BETA = CURRENT_PATH.indexOf("Beta") >= 0;   /* which report the passcode gate reads/protects */
-var BUILD_STAMP = "2026-11-29 21:06";   /* filled in by build.js — which copy of the page this is */
+var BUILD_STAMP = "2026-12-06 17:14";   /* filled in by build.js — which copy of the page this is */
 /* path of the report currently on screen */
 function reportPath() {
   return cloud.active.kind === "current" ? CURRENT_PATH : (REPORTS_COLL + "/" + cloud.active.id);
@@ -6896,7 +6898,11 @@ function edJobCardHTML(j, ji) {
       '<td class="c-pick"><input type="radio" name="pick-' + esc(j.id) + '" data-act="pick"' +
       (x.carried ? " checked" : "") + ' title="Carry this quote in the report totals"></td>' +
       (same
-        ? '<td class="c-same" data-l="Contractor"></td><td class="c-same" data-l="Quote #"></td>'
+        /* said again, quietly: a picked option row that names no one reads as a
+           quote from nobody. It is changed on the quotation's first row. */
+        ? '<td class="c-same" data-l="Contractor"><span title="Same quotation as the row above — change it there">' +
+          esc(b.contractor) + '</span></td><td class="c-same" data-l="Quote #"><span>' +
+          esc(b.qno == null ? "" : b.qno) + "</span></td>"
         : '<td data-l="Contractor"><input type="text" value="' + esc(b.contractor) + '" data-f="contractor" placeholder="Contractor"></td>' +
           '<td data-l="Quote #"><input type="text" value="' + esc(b.qno == null ? "" : b.qno) + '" data-f="qno" placeholder="—"></td>') +
       '<td class="c-amt" data-l="Amount (CAD)"><input type="text" inputmode="decimal" value="' + (b.amount == null ? "" : esc(edAmt(b.amount))) +
