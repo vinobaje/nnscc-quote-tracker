@@ -228,7 +228,7 @@ html { scroll-behavior:smooth; }
    kept on the figure itself, and a third of the height. The hairlines are the
    grid's own 1px gaps showing the container through, so a row that wraps is
    ruled in both directions without any first-child arithmetic. */
-.tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+.tiles { display:grid; grid-template-columns:repeat(4,minmax(0,1fr));
   background:var(--card); border:1px solid var(--line); border-radius:9px;
   overflow:hidden; margin:16px 0 8px; }
 /* the rules are drawn by each cell rather than by gaps showing the container
@@ -969,8 +969,11 @@ body:has(#report.tpl-packet) .wrap { max-width:1560px; }
    is still pressed to open the same list of jobs it opened as a card. */
 .statmore { display:flex; flex-wrap:wrap; gap:4px 24px; margin-top:12px; font-size:14px; color:var(--ink2); }
 .statmini { cursor:pointer; }
+@media screen and (max-width:800px) { .tiles { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media screen and (max-width:600px) { .statmore { display:block; } .statmini { display:block; padding:9px 0; } }
 .statmini b { color:var(--ink); font-variant-numeric:tabular-nums; text-decoration:underline; text-underline-offset:3px; }
 .statmini:hover b { color:var(--accent); }
+.ed-railjob { margin:-4px 0 10px; font-size:14px; font-weight:650; color:var(--ink); }
 .statmini:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 
 /* donut + legend */
@@ -1210,7 +1213,7 @@ body:has(#report.tpl-packet) .wrap { max-width:1560px; }
 .tpl-packet .statcard .sv-v, .tpl-packet .savecard .sc-amt {
   font-family:"Avenir Next","Avenir","Segoe UI","Helvetica Neue",Arial,sans-serif;
   font-weight:700; letter-spacing:-.015em; font-feature-settings:"tnum"; }
-.tpl-packet .statcard .sv-v { font-size:28px; margin:0; }
+.tpl-packet .statcard .sv-v { font-size:clamp(22px,1.9vw,28px); margin:0; }
 .tpl-packet .statcard .sv-l { margin-top:1px; }
 /* value colours to match the mockup: green Total/Saved/Approved, navy Standard, dark Pending */
 .tpl-packet .statcard.tt .sv-v { color:var(--good); }
@@ -1966,6 +1969,7 @@ body[data-view="edit"] .wrap { max-width:none; }
 .qtable th { font-size:13px; font-weight:700; color:var(--ink2);
   text-align:left; padding:8px; background:var(--paper); border-bottom:1px solid var(--line-soft); white-space:nowrap; }
 .qtable td { padding:8px; border-bottom:1px solid var(--line-soft); vertical-align:top; }
+.qtable .qreadtbl td { padding:5px 9px; vertical-align:middle; }
 .qtable tr:last-child td { border-bottom:0; }
 .qtable tr.picked td { background:var(--good-soft); }
 /* an option row under its quotation's first row: one quotation, two prices */
@@ -2477,7 +2481,7 @@ body[data-view="edit"] .wrap { max-width:none; }
   :root, :root[data-theme="dark"], :root[data-theme="light"] { --fmin:0px; --muted:#7A8794; --amber:#B0700F; }
   .kicker { text-transform:uppercase; letter-spacing:.14em; }
   .herokick { text-transform:uppercase; letter-spacing:.14em; }
-  .tile .l { text-transform:uppercase; letter-spacing:.07em; color:var(--muted); }
+  .tile .l { text-transform:uppercase; letter-spacing:.07em; color:var(--muted); font-size:10.5px; }
   th { text-transform:uppercase; letter-spacing:.07em; color:var(--muted); }
   .jobno { text-transform:uppercase; letter-spacing:.07em; }
   .ebrow.hdr { text-transform:uppercase; letter-spacing:.07em; color:var(--muted); }
@@ -2488,7 +2492,7 @@ body[data-view="edit"] .wrap { max-width:none; }
   .jdqt th { text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
   .rephead { text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
   .dirhdr { text-transform:uppercase; color:var(--muted); }
-  .statcard .sv-l { text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+  .statcard .sv-l { text-transform:uppercase; letter-spacing:.05em; color:var(--muted); font-size:12.5px; }
   .donut .dn-bot { text-transform:uppercase; letter-spacing:.04em; }
   .savecard .sc-job { text-transform:uppercase; letter-spacing:.06em; }
   .tpl-packet .pk-navsep { text-transform:uppercase; letter-spacing:.09em; }
@@ -2790,9 +2794,9 @@ body[data-view="edit"] .wrap { max-width:none; }
   </div>
 </div>
 
-<div class="overlay" id="dashOverlay" role="dialog" aria-modal="true" aria-label="Dashboard">
+<div class="overlay" id="dashOverlay" role="dialog" aria-modal="true" aria-label="Year so far">
   <div class="pinbox dashbox">
-    <h3>Year-to-date dashboard</h3>
+    <h3>Year so far</h3>
     <div id="dashBody" class="histlist" style="max-height:min(560px,70vh)"><p class="histempty">Loading…</p></div>
     <div class="row"><button class="btn ghost" id="dashClose" type="button">Close</button></div>
   </div>
@@ -2991,9 +2995,11 @@ var META_DEFAULTS = { title: "Contractor Quote Report", condoName: "Waterview Co
    shortening whatever it now says, so her wording is never overridden. */
 var META_SUPERSEDED = {
   headB: "Competitive bid comparisons",
-  ledeA: "Jobs flagged high priority. Where a job carries a “bids” badge, competing quotes were obtained — see Section B; the counted (lowest) amount is shown here.",
+  ledeA: "Jobs flagged high priority. Where a job carries a “bids” badge, competing quotes were obtained — see Section B; the carried (lowest) amount is shown here.",
   ledeB: "Jobs where more than one contractor was invited to quote. The lowest received bid is flagged; invited contractors who have not yet returned a quote show as pending.",
-  ledeC: "All standard-priority jobs, in the board’s chosen order. Per-contractor totals are in Section D."
+  ledeC: "All standard-priority jobs, in the board’s chosen order. Per-contractor totals are in Section D.",
+  ledeD: "Value of carried quotes per contractor, split by what the board has decided: " +
+    "completed, awarded, or still awaiting a decision."
 };
 var NAV_WORDS = {
   "Executive summary": "Summary",
@@ -6759,7 +6765,7 @@ function edSearchHit(j, q) {
   if (String(j.no) === q) return { where: "Job number", what: "#" + j.no };
   if (has(statusLabel(j.status || "quoted"))) return { where: "Status", what: statusLabel(j.status || "quoted") };
   if (has(j.awardedTo)) return { where: "Awarded to", what: j.awardedTo };
-  if (has(j.statusNote)) return { where: "Decision note", what: j.statusNote };
+  if (has(j.statusNote)) return { where: "Note", what: j.statusNote };
   for (var i = 0; i < j.bids.length; i++) {
     var b = j.bids[i] || {};
     if (has(b.contractor)) return { where: "Quote from", what: (b.contractor || "").trim() };
@@ -7130,7 +7136,10 @@ function edRailHTML() {
   function row(k, v) { return '<div class="rrow"><span class="k">' + k + '</span><span class="v">' + v + "</span></div>"; }
   /* The job's number, title, status and progress are on the card this panel
      sits beside, so they are not said again here. */
-  var h = ['<aside class="ed-rail"><h3>Job summary</h3>'];
+  /* …but which job this is has to be said, because on a narrow screen the
+     panel sits under the whole list and it holds Archive and Delete. */
+  var h = ['<aside class="ed-rail"><h3>Job summary</h3><p class="ed-railjob">' +
+    (j.archived ? "" : "#" + esc(j.no) + " · ") + esc(j.desc || "Untitled job") + "</p>"];
   /* set to today when the job is created; the manager can correct it to when
      the work was actually raised */
   h.push(row("Date added", '<input type="date" value="' + esc(j.created || "") + '" data-railf="created" title="When ' +
@@ -7184,6 +7193,10 @@ function edOverviewHTML(M) {
   h.push(aiCardHTML());
   h.push(alertCardHTML());
   h.push(intakeCardHTML());
+  /* The owner chooses the model on his Settings page. A manager who is not
+     the owner has no Settings page, and could choose it here before — so for
+     him it stays here. */
+  if (!isOwner()) h.push(qcEngineCardHTML());
   return h.join("");
 }
 function edVotingHTML() {
@@ -8719,6 +8732,10 @@ document.getElementById("editor").addEventListener("drop", function (e) {
    it yet is open without being asked: it is there to be filled in. */
 var conOpen = {};
 function conIsOpen(c) {
+  /* a contract with something to say — an upload note, a reading under way or
+     finished, a reading that failed — is open, or the message is never seen */
+  if (conAiBusy === c.id || (conAiMsg && conAiMsg.cid === c.id) ||
+      (conAiPending && conAiPending.cid === c.id) || (conUpMsg && conUpMsg.cid === c.id)) return true;
   if (conOpen[c.id] != null) return !!conOpen[c.id];
   /* remembered once opened this way, so it does not shut the moment the
      contractor is chosen and the form is drawn again */
@@ -8744,7 +8761,12 @@ function conCardHTML() {
     }).join("");
     var isOpen = conIsOpen(c);
     /* the closed line: who, what for, until when, and how it stands */
-    var endTxt = !c.end ? "No end date" : (c.renew ? "Renews " : "Ends ") + jdDate(k.termEnd || c.end);
+    /* the date is said once: left out where the label beside it already
+       carries it (no end date, expired, renews on…), and a renewal date that
+       has already gone by is not called a renewal */
+    var endDay = k.termEnd || c.end;
+    var endTxt = (!c.end || /^(Renews|Expired|No end date)/.test(k.label || "")) ? ""
+      : (c.renew && conDaysUntil(endDay) >= 0 ? "Renews " : "Ends ") + jdDate(endDay);
     var line = '<div class="ecard" style="margin:0 0 12px" data-cid="' + esc(c.id) + '">' +
       '<div class="conline"><button class="conlinebtn" type="button" data-act="contoggle" aria-expanded="' +
         (isOpen ? "true" : "false") + '"><span class="concaret" aria-hidden="true">' + (isOpen ? "\u25BE" : "\u25B8") + "</span>" +
@@ -9037,7 +9059,7 @@ document.getElementById("editor").addEventListener("change", function (e) {
   c[f] = (f === "renew") ? e.target.checked : e.target.value;
   conSave();
   if (f === "end" || f === "renew" || f === "noticeDays" || f === "contractor" || f === "amount" ||
-      f === "period" || f === "escPct" || f === "renewYears" || f === "start") renderEditor();
+      f === "period" || f === "escPct" || f === "renewYears" || f === "start" || f === "title") renderEditor();
   renderReport();
 });
 document.getElementById("editor").addEventListener("input", function (e) {

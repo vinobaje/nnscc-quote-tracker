@@ -228,7 +228,7 @@ html { scroll-behavior:smooth; }
    kept on the figure itself, and a third of the height. The hairlines are the
    grid's own 1px gaps showing the container through, so a row that wraps is
    ruled in both directions without any first-child arithmetic. */
-.tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(136px,1fr));
+.tiles { display:grid; grid-template-columns:repeat(4,minmax(0,1fr));
   background:var(--card); border:1px solid var(--line); border-radius:9px;
   overflow:hidden; margin:16px 0 8px; }
 /* the rules are drawn by each cell rather than by gaps showing the container
@@ -240,8 +240,8 @@ html { scroll-behavior:smooth; }
 .card, .group, .tablewrap, .chart { box-shadow:0 1px 3px rgba(30,40,51,.06); transition:box-shadow .18s, transform .18s; }
 .card:hover, .group:hover, .tablewrap:hover { box-shadow:0 4px 14px rgba(30,40,51,.10); }
 tbody tr:not(.bidrow):not(.subtotal):hover td { background:rgba(45,86,127,.05); }
-.tile .v { font-size:17.5px; font-weight:650; font-variant-numeric:tabular-nums; letter-spacing:-.01em; line-height:1.25; }
-.tile .l { font-size:max(10.5px,var(--fmin)); color:var(--ink2); margin-top:2px; }
+.tile .v { font-size:24px; font-weight:650; font-variant-numeric:tabular-nums; letter-spacing:-.01em; line-height:1.25; }
+.tile .l { font-size:15px; color:var(--ink2); margin-top:2px; }
 .tile .s { font-size:max(11px,var(--fmin)); color:var(--ink2); line-height:1.35; margin-top:2px; }
 .tile.hp .v { color:var(--prio); } .tile.sv .v { color:var(--good); } .tile.pd .v { color:var(--amber); }
 .tile.ap .v { color:#137333; }
@@ -949,15 +949,15 @@ body:has(#report.tpl-packet) .wrap { max-width:1560px; }
 .tpl-packet .panel .tablewrap { border:none; box-shadow:none; border-radius:0; }
 
 /* stat-card grid shared shell */
-.statgrid { display:grid; grid-template-columns:repeat(6,1fr); gap:12px; }
-@media screen and (max-width:1080px){ .statgrid { grid-template-columns:repeat(3,1fr); } }
+.statgrid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+@media screen and (max-width:1080px){ .statgrid { grid-template-columns:repeat(2,1fr); } }
 @media screen and (max-width:560px){ .statgrid { grid-template-columns:repeat(2,1fr); } }
 .statcard { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:13px 14px;
   box-shadow:0 1px 3px rgba(30,40,51,.06); }
 .statcard .sv-body { min-width:0; }
 .statcard .sv-ic { font-size:17px; line-height:1; }
-.statcard .sv-v { font-size:20px; font-weight:700; font-variant-numeric:tabular-nums; letter-spacing:-.01em; margin-top:7px; }
-.statcard .sv-l { font-size:max(12.5px,var(--fmin)); color:var(--ink2); margin-top:2px; }
+.statcard .sv-v { font-size:26px; font-weight:700; font-variant-numeric:tabular-nums; letter-spacing:-.01em; margin-top:7px; }
+.statcard .sv-l { font-size:15px; color:var(--ink2); margin-top:2px; }
 .statcard .sv-s { font-size:13px; color:var(--ink2); margin-top:1px; }
 .statcard.hp .sv-v { color:var(--prio); } .statcard.hp { border-top:3px solid var(--prio); }
 .statcard.sd { border-top:3px solid var(--accent); }
@@ -965,6 +965,16 @@ body:has(#report.tpl-packet) .wrap { max-width:1560px; }
 .statcard.pd .sv-v { color:var(--amber); } .statcard.pd { border-top:3px solid var(--amber); }
 .statcard.ap .sv-v { color:var(--good); } .statcard.ap { border-top:3px solid var(--good); }
 .statcard.tt { border-top:3px solid var(--ink); }
+/* The figures that left the headline row sit in one quiet line under it. Each
+   is still pressed to open the same list of jobs it opened as a card. */
+.statmore { display:flex; flex-wrap:wrap; gap:4px 24px; margin-top:12px; font-size:14px; color:var(--ink2); }
+.statmini { cursor:pointer; }
+@media screen and (max-width:800px) { .tiles { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media screen and (max-width:600px) { .statmore { display:block; } .statmini { display:block; padding:9px 0; } }
+.statmini b { color:var(--ink); font-variant-numeric:tabular-nums; text-decoration:underline; text-underline-offset:3px; }
+.statmini:hover b { color:var(--accent); }
+.ed-railjob { margin:-4px 0 10px; font-size:14px; font-weight:650; color:var(--ink); }
+.statmini:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 
 /* donut + legend */
 .ov-donut { display:flex; gap:18px; align-items:center; flex-wrap:wrap; }
@@ -1173,16 +1183,20 @@ body:has(#report.tpl-packet) .wrap { max-width:1560px; }
 @media screen and (max-width:1000px){ .tpl-packet .pk-top-photo { min-height:130px; } .tpl-packet .pk-top-photo::before, .tpl-packet .pk-top-photo::after { display:none; } }
 /* stat band: full-width below the header, borderless with thin vertical dividers */
 .tpl-packet .pk-stats { padding:8px 22px 18px; border-top:1px solid var(--line-soft); }
-.tpl-packet .pk-stats .statgrid { grid-template-columns:repeat(6,1fr); gap:0; }
-@media screen and (max-width:1000px){ .tpl-packet .pk-stats .statgrid { grid-template-columns:repeat(3,1fr); row-gap:10px; } }
+/* Four figures in large type need about 240px each. Beside the rail that is
+   only there on a wide window, so below it they sit two and two. */
+.tpl-packet .pk-stats .statgrid { grid-template-columns:repeat(4,1fr); gap:0; }
+@media screen and (max-width:1320px){ .tpl-packet .pk-stats .statgrid { grid-template-columns:repeat(2,1fr); row-gap:14px; } }
 @media screen and (max-width:520px){ .tpl-packet .pk-stats .statgrid { grid-template-columns:repeat(2,1fr); } }
 .tpl-packet .pk-stats .statgrid { align-items:start; }
-/* min-width:0 keeps the 6 equal columns inside the grid (otherwise the wide
+/* min-width:0 keeps the equal columns inside the grid (otherwise the wide
    $ values force the tracks wider than the container and the last card slides
    under the photo) */
 .tpl-packet .pk-stats .statcard { border:none; box-shadow:none; border-radius:0; border-left:1px solid var(--line-soft);
   display:flex; align-items:flex-start; gap:9px; padding:4px 11px; min-width:0; }
 .tpl-packet .pk-stats .statcard:first-child { border-left:none; padding-left:0; }
+/* two and two: the card that starts the second row has no divider either */
+@media screen and (max-width:1320px){ .tpl-packet .pk-stats .statcard:nth-child(odd) { border-left:none; padding-left:0; } }
 /* amount and description in their own rows so every amount aligns on one baseline */
 .tpl-packet .pk-stats .statcard .sv-ic { margin-top:1px; }
 .tpl-packet .pk-stats .statcard .sv-body { display:flex; flex-direction:column; }
@@ -1199,38 +1213,32 @@ body:has(#report.tpl-packet) .wrap { max-width:1560px; }
 .tpl-packet .statcard .sv-v, .tpl-packet .savecard .sc-amt {
   font-family:"Avenir Next","Avenir","Segoe UI","Helvetica Neue",Arial,sans-serif;
   font-weight:700; letter-spacing:-.015em; font-feature-settings:"tnum"; }
-.tpl-packet .statcard .sv-v { font-size:24px; margin:0; }
+.tpl-packet .statcard .sv-v { font-size:clamp(22px,1.9vw,28px); margin:0; }
 .tpl-packet .statcard .sv-l { margin-top:1px; }
 /* value colours to match the mockup: green Total/Saved/Approved, navy Standard, dark Pending */
 .tpl-packet .statcard.tt .sv-v { color:var(--good); }
 .tpl-packet .statcard.sd .sv-v { color:var(--accent); }
 .tpl-packet .statcard.pd .sv-v { color:var(--ink); }
-/* dense 4-up + bottom 2-up */
-.tpl-packet .pk-grid4 { display:grid; grid-template-columns:1fr 1fr 1.5fr 1fr; gap:14px; align-items:start; }
-/* two of the four panels hold tables — below ~1400px a quarter of the width
-   is not enough for them and the columns start breaking words */
-@media screen and (max-width:1400px){ .tpl-packet .pk-grid4 { grid-template-columns:1fr 1fr; } }
-@media screen and (max-width:680px){ .tpl-packet .pk-grid4 { grid-template-columns:1fr; } }
+/* 2-up rows. The high-priority table stands alone above the first of them,
+   at full width, so its columns never have to break a word. */
 .tpl-packet .pk-grid2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:start; }
 @media screen and (max-width:860px){ .tpl-packet .pk-grid2 { grid-template-columns:1fr; } }
 /* grid items must be allowed to shrink so their content wraps instead of
    overflowing (pk-shell clips overflow to keep the rounded corners) */
-.tpl-packet .pk-grid4 > *, .tpl-packet .pk-grid2 > *, .tpl-packet .pk-detail > * { min-width:0; }
+.tpl-packet .pk-grid2 > *, .tpl-packet .pk-detail > * { min-width:0; }
 .tpl-packet .brow { gap:0 8px; padding:5px 0; }
 .tpl-packet .blabel { font-size:13px; } .tpl-packet .bval { font-size:13px; }
 .tpl-packet .btrack { height:9px; margin-top:3px; }
 .tpl-packet .bjobs { display:none; }               /* drop the "· N" job count to save width */
 .tpl-packet .bsplit { font-size:max(10.5px,var(--fmin)); margin:3px 0 0; }
 .tpl-packet .bar { background:var(--pkg); }
-.tpl-packet .ov-donut { flex-direction:column; gap:10px; align-items:center; text-align:center; }
-.tpl-packet .ov-legend { align-self:stretch; }
 .tpl-packet .pk-note { margin-top:12px; background:var(--amber-soft); border:1px solid #ecd9b3; border-radius:8px;
   padding:9px 11px; font-size:max(11.5px,var(--fmin)); color:#7a5a12; line-height:1.4; }
-/* compact high-priority table — fixed layout so every column stays visible */
-.tpl-packet .pk-hptable table { font-size:13.5px; table-layout:fixed; width:100%; }
-.tpl-packet .pk-hptable th { letter-spacing:0; font-size:max(12px,var(--fmin)); padding:6px 5px 5px; }
+/* high-priority table — fixed layout so every column stays visible */
+.tpl-packet .pk-hptable table { font-size:15px; table-layout:fixed; width:100%; }
+.tpl-packet .pk-hptable th { letter-spacing:0; font-size:max(12px,var(--fmin)); padding:7px 8px 6px; }
 .tpl-packet .pk-hptable th, .tpl-packet .pk-hptable td { vertical-align:top; overflow-wrap:anywhere; }
-.tpl-packet .pk-hptable td { padding:5px 5px; }
+.tpl-packet .pk-hptable td { padding:8px 8px; }
 .tpl-packet .pk-hptable td.ctr, .tpl-packet .pk-hptable th.ctr { text-align:center; }
 .tpl-packet .pk-hptable td.money, .tpl-packet .pk-hptable th.money { white-space:normal; }
 .tpl-packet .hi-flag { color:var(--prio); font-weight:700; font-size:max(11px,var(--fmin)); }
@@ -1430,10 +1438,6 @@ body:has(#report.tpl-packet) .wrap { max-width:1560px; }
 .tpl-packet .pk-ssub { font-size:max(11px,var(--fmin)); color:var(--muted); font-variant-numeric:tabular-nums; }
 .tpl-packet .pk-sbar { flex:1 1 0; height:3px; margin-top:11px; background:#d7e2db; min-width:6px; border-radius:2px; }
 .tpl-packet .pk-sbar.done { background:var(--pkg); }
-/* % complete bar */
-.tpl-packet .pk-pbar { height:9px; border-radius:99px; background:#e4ece7; overflow:hidden; margin:10px 0 3px; }
-.tpl-packet .pk-pfill { display:block; height:100%; border-radius:99px; background:var(--pkg); }
-.tpl-packet .pk-plbl { font-size:max(12.5px,var(--fmin)); color:var(--muted); }
 /* dated update log */
 .tpl-packet .pk-upds { border-top:1px solid var(--line-soft); margin-top:11px; padding-top:9px; }
 .tpl-packet .pk-updhead { font-size:max(11px,var(--fmin)); font-weight:700; color:var(--ink2); margin-bottom:4px; }
@@ -1443,7 +1447,7 @@ body:has(#report.tpl-packet) .wrap { max-width:1560px; }
 .tpl-packet .pk-updt { min-width:0; color:var(--ink2); line-height:1.45; }
 .tpl-packet .pk-updmore { display:inline-block; margin-top:6px; font-size:max(12.5px,var(--fmin)); font-weight:700; color:var(--pkg); cursor:pointer; }
 .tpl-packet .pk-updmore:hover { text-decoration:underline; }
-/* update-row extras: photos/videos, internal + issue flags, job-health chip */
+/* update-row extras: photos/videos, internal + issue flags, the issue warning */
 .tpl-packet .pk-updmedia { display:flex; flex-wrap:wrap; gap:7px; margin-top:6px; }
 .tpl-packet .pk-updmedia .mtile { width:88px; height:66px; border-radius:7px; }
 /* An update row is already indented by its date on a phone, so the packet's
@@ -1466,7 +1470,6 @@ body:has(#report.tpl-packet) .wrap { max-width:1560px; }
   text-decoration:underline dotted; text-underline-offset:2px; }
 .tpl-packet .pk-updd .pk-updby.claim:hover { text-decoration:underline; }
 .tpl-packet .pk-health { display:inline-block; font-size:max(10.5px,var(--fmin)); font-weight:700; border-radius:99px; padding:2px 10px; vertical-align:middle; }
-.tpl-packet .pk-health.ok { background:#e3f2e9; color:#1e7a46; }
 .tpl-packet .pk-health.warn { background:#f6e3c0; color:#8a5a10; }
 /* property-manager quick controls on the progress card */
 .tpl-packet .pk-step[data-stage] { cursor:pointer; border-radius:8px; }
@@ -1515,11 +1518,11 @@ body:has(#report.tpl-packet) .wrap { max-width:1560px; }
    its own line; neither is readable. Each row becomes a block instead: number
    and job name, the contractor under it, the amount last and large. */
 @media screen and (max-width:600px) {
-  /* six figures stacked one per screen is a lot of thumb; two across fits
+  /* four figures stacked one per screen is a lot of thumb; two across fits
      a phone and still reads at a glance */
   .tpl-classic .tiles { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .tpl-classic .tile { padding:9px 11px; }
-  .tpl-classic .tile .v { font-size:18px; }
+  .tpl-classic .tile .v { font-size:20px; }
   /* spend bars: a 120px name column left the bar about 30px wide and cut the
      contractor's name in half. Name and amount on one line, bar underneath. */
   .tpl-classic .brow { grid-template-columns:minmax(0,1fr) auto; row-gap:5px;
@@ -1626,6 +1629,9 @@ body:has(#report.tpl-packet) .wrap { max-width:1560px; }
   .tpl-packet .pk-step.cur .pk-sdot { font-size:8px; }
   .tpl-packet .pk-slbl { padding:0 2px; }
   .tpl-packet .pk-ssub { display:none; }
+  /* …except under the step the job is at: that line is the only place the
+     percent of site work is said */
+  .tpl-packet .pk-step.cur .pk-ssub { display:block; }
   .tpl-packet .pk-sbar { display:none; }
   .tpl-packet .pk-updd { width:74px; font-size:max(12px,var(--fmin)); }
   .tpl-packet .pk-updrow { font-size:13.5px; }
@@ -1800,8 +1806,9 @@ body[data-view="edit"] .wrap { max-width:none; }
 .jctl label { display:block; font-size:max(11px,var(--fmin)); font-weight:700;
   color:var(--ink2); margin-bottom:5px; }
 .jctl .f { min-width:0; }
-.jctl select, .jctl input[type=date], .jctl input[type=text] { font:inherit; font-size:13px; padding:7px 9px;
-  border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink); max-width:100%; }
+.jctl select, .jctl input[type=date], .jctl input[type=text] { font:inherit; font-size:15px; padding:7px 9px;
+  border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink); max-width:100%;
+  box-sizing:border-box; }
 /* the one thing the old "Board actions" strip said that nothing else did:
    approved work with nobody recorded against it. It belongs on the field that
    is empty, not in a section of its own three headings further down. */
@@ -1813,11 +1820,11 @@ body[data-view="edit"] .wrap { max-width:none; }
 .jsec { padding:14px 0 0; }
 .jsec + .jsec { border-top:1px solid var(--line-soft); margin-top:14px; }
 .jsechead { display:flex; align-items:center; gap:9px; margin-bottom:10px; }
-.jsechead .n { flex:none; width:21px; height:21px; border-radius:50%; background:#16283b; color:#fff;
-  font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center; }
-.jsechead h4 { font:inherit; font-size:13.5px; font-weight:700; color:var(--ink); margin:0; }
+.jsechead .n { flex:none; width:24px; height:24px; border-radius:50%; background:#16283b; color:#fff;
+  font-size:13px; font-weight:700; display:flex; align-items:center; justify-content:center; }
+.jsechead h4 { font:inherit; font-size:15px; font-weight:700; color:var(--ink); margin:0; }
 .jsechead .spacer { flex:1; }
-.jsechead .edbtn { font-size:max(12px,var(--fmin)); padding:5px 10px; }
+.jsechead .edbtn { font-size:13px; padding:5px 10px; min-height:34px; }
 
 /* updates list */
 .updlist { border:1px solid var(--line-soft); border-radius:9px; overflow:hidden; }
@@ -1954,29 +1961,41 @@ body[data-view="edit"] .wrap { max-width:none; }
 .qstbtn { cursor:pointer; border:1px solid currentColor; font:inherit; font-size:max(11.5px,var(--fmin));
   font-weight:650; line-height:1.3; }
 .qstbtn:hover { background:var(--amber); color:#fff; border-color:var(--amber); }
-.qtable { width:100%; border-collapse:collapse; font-size:13px; }
-.qtable th { font-size:max(10.5px,var(--fmin)); font-weight:700; color:var(--ink2);
-  text-align:left; padding:8px 9px; background:var(--paper); border-bottom:1px solid var(--line-soft); white-space:nowrap; }
-.qtable td { padding:5px 9px; border-bottom:1px solid var(--line-soft); vertical-align:middle; }
+/* Six columns, not nine. At 15px a contractor's whole name needs a third of
+   the card, so the quotation's files and its status sit on a line under the
+   name they belong to, and the quote number is behind "More".
+   Below 680px the table scrolls sideways rather than squeeze a column shut. */
+.qtable { width:100%; min-width:680px; border-collapse:collapse; font-size:15px; }
+.qtable th { font-size:13px; font-weight:700; color:var(--ink2);
+  text-align:left; padding:8px; background:var(--paper); border-bottom:1px solid var(--line-soft); white-space:nowrap; }
+.qtable td { padding:8px; border-bottom:1px solid var(--line-soft); vertical-align:top; }
+.qtable .qreadtbl td { padding:5px 9px; vertical-align:middle; }
 .qtable tr:last-child td { border-bottom:0; }
 .qtable tr.picked td { background:var(--good-soft); }
 /* an option row under its quotation's first row: one quotation, two prices */
 .qtable tr.qsame td { border-top:1px dashed var(--line-soft); }
-.qtable td.c-same span { display:block; padding:6px 8px; font-size:13px; color:var(--muted); white-space:nowrap;
+.qtable td.c-same > span { display:block; padding:6px 8px; font-size:15px; color:var(--muted); white-space:nowrap;
   overflow:hidden; text-overflow:ellipsis; }
 @media (max-width:600px) { .qtable tr.qsame td { border-top:none; } }
+.qtable .qsub { display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; justify-content:space-between; margin-top:6px; }
 .qtable .qatt .fx { cursor:pointer; color:var(--muted); font-size:max(11px,var(--fmin)); margin:0 4px 0 -2px; }
 .qtable .qatt .fx:hover { color:var(--bad, #b42318); }
-.qtable input[type=text], .qtable input[type=number], .qtable select { font:inherit; font-size:13px; width:100%;
-  min-width:0; padding:5px 7px; border:1px solid transparent; border-radius:6px; background:none; color:var(--ink); }
-.qtable input:hover, .qtable select:hover { border-color:var(--line); }
+/* the border is always there: a box that only appears under the mouse does
+   not look like somewhere to type */
+.qtable input[type=text], .qtable input[type=number], .qtable select { font:inherit; font-size:15px; width:100%;
+  min-width:0; min-height:34px; box-sizing:border-box; margin:0; padding:5px 7px; border:1px solid var(--line); border-radius:6px;
+  background:var(--card); color:var(--ink); }
+.qtable input:hover, .qtable select:hover { border-color:var(--muted); }
 .qtable input:focus, .qtable select:focus { border-color:var(--accent); background:var(--card); outline:none; }
-.qtable td.c-pick { width:34px; text-align:center; }
+.qtable td.c-pick { width:18px; text-align:center; padding-top:15px; }
+.qtable td.c-pick input { width:18px; height:18px; margin:0; }
 .qtable td.c-amt input { text-align:right; font-variant-numeric:tabular-nums; font-weight:600; }
-.qtable td.c-act { width:34px; text-align:right; }
-.qtable .qmore { background:none; border:0; color:var(--muted); font-size:15px; cursor:pointer;
-  padding:3px 6px; border-radius:6px; line-height:1; }
-.qtable .qmore:hover { background:var(--paper); color:var(--ink); }
+.qtable td.c-act { width:52px; text-align:right; white-space:nowrap; }
+.qtable .qmore { font:inherit; font-size:13px; font-weight:600; color:var(--ink); background:var(--card);
+  border:1px solid var(--line); border-radius:6px; cursor:pointer; padding:5px 9px; }
+.qtable .qmore:hover { background:var(--paper); border-color:var(--muted); }
+/* nothing to press in the table is shorter than a fingertip */
+.qtable .qmore, .qtable .qadd, .qtable .qstbtn, .qtable .edbtn { min-height:34px; }
 .qst { font-size:max(11px,var(--fmin)); font-weight:700; border-radius:99px; padding:2px 9px; white-space:nowrap; }
 .qst.sel { color:var(--good); background:var(--good-soft); }
 .qst.over { color:var(--amber); background:var(--amber-soft); }
@@ -1989,6 +2008,7 @@ body[data-view="edit"] .wrap { max-width:none; }
 .qxtra label { font-size:max(12px,var(--fmin)); color:var(--ink2); display:flex; align-items:center; gap:6px; }
 .qxtra input[type=date], .qxtra input[type=number] { font:inherit; font-size:max(12.5px,var(--fmin)); padding:4px 7px;
   border:1px solid var(--line); border-radius:6px; background:var(--card); width:auto; }
+.qxtra input[type=text] { width:150px; }
 .qatt { display:flex; gap:5px; flex-wrap:wrap; align-items:center; }
 .qatt .attlink { font-size:max(12px,var(--fmin)); }
 .qnone { color:var(--muted); }
@@ -2010,6 +2030,8 @@ body[data-view="edit"] .wrap { max-width:none; }
 .ed-rail .rrow { display:flex; justify-content:space-between; gap:12px; padding:6px 0; font-size:max(12.5px,var(--fmin)); }
 .ed-rail .rrow .k { color:var(--ink2); flex:none; }
 .ed-rail .rrow .v { color:var(--ink); font-weight:600; text-align:right; min-width:0; }
+.ed-rail .rrow input[type=date] { font:inherit; font-size:13px; padding:5px 7px; border:1px solid var(--line);
+  border-radius:8px; background:var(--card); color:var(--ink); max-width:100%; }
 .ed-rail .rsep { border-top:1px solid var(--line-soft); margin:9px 0; }
 .ed-rail .money { font-variant-numeric:tabular-nums; }
 .ed-rail .good { color:var(--good); }
@@ -2081,6 +2103,21 @@ body[data-view="edit"] .wrap { max-width:none; }
 .conedit input, .conedit select, .conedit textarea { font:14px/1.4 inherit; color:var(--ink);
   border:1px solid var(--line); border-radius:7px; padding:8px 9px; background:var(--card); width:100%; box-sizing:border-box; }
 .conedit .wide { grid-column:1 / -1; }
+/* One closed line per contract. A register of six agreements was six open
+   forms, about eighty boxes on one page; the line says which agreement it is
+   and the form opens on a click. */
+.conline { display:flex; align-items:center; gap:6px; padding-right:9px; }
+.conlinebtn { flex:1 1 auto; min-width:0; display:flex; align-items:center; gap:6px 11px; flex-wrap:wrap;
+  font:inherit; color:var(--ink); text-align:left; background:none; border:0; border-radius:6px;
+  padding:13px 15px; cursor:pointer; }
+.conlinebtn:hover { background:var(--paper); }
+.conlinebtn:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
+.concaret { flex:none; width:14px; color:var(--muted); font-size:13px; }
+.conlwho { flex:none; max-width:100%; font-size:15px; font-weight:650; }
+.conlwhat { flex:1 1 170px; min-width:0; font-size:14px; color:var(--ink2); }
+.conlend { flex:none; font-size:14px; color:var(--ink2); }
+.conedit .consub { grid-column:1 / -1; font-size:15px; font-weight:700; color:var(--ink);
+  border-top:1px solid var(--line-soft); padding-top:11px; margin-top:3px; }
 .confiles { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:4px; }
 .confile { display:inline-flex; align-items:center; gap:6px; font-size:max(12.5px,var(--fmin)); background:var(--paper);
   border:1px solid var(--line); border-radius:7px; padding:5px 9px; }
@@ -2339,27 +2376,33 @@ body[data-view="edit"] .wrap { max-width:none; }
   .ed-acts .edbtn { flex:1 1 auto; text-align:center; }
   .ed-rail { padding:13px 14px; }
   .esrow { grid-template-columns:1fr; }
-  /* quotes: a 9-column table cannot be read on a phone, so each quote
+  /* quotes: a table of boxes cannot be read on a phone, so each quote
      becomes a card with its fields labelled */
   .qwrap { overflow:visible; border:none; }
-  .qtable, .qtable tbody, .qtable tr, .qtable td { display:block; width:auto; }
+  .qtable, .qtable tbody, .qtable tr, .qtable td { display:block; width:auto; min-width:0; }
   .qtable thead, .qtable colgroup { display:none; }
   .qtable tr.qrow { position:relative; border:1px solid var(--line); border-radius:9px;
     padding:10px 40px 10px 11px; margin-bottom:9px; }
   .qtable tr.picked td { background:none; }
   .qtable tr.picked { background:var(--good-soft); border-color:#bfe0cd; }
   .qtable td { border:none; padding:5px 0 0; }
-  .qtable td::before { content:attr(data-l); display:block; font-size:max(9.5px,var(--fmin)); font-weight:700; color:var(--ink2); margin-bottom:1px; }
-  .qtable td.c-pick, .qtable td.c-act { position:absolute; right:8px; width:auto; padding:0; }
-  .qtable td.c-pick { top:11px; }
-  .qtable td.c-act { top:34px; }
+  .qtable td::before, .qtable .qatt::before, .qtable .qstat::before { content:attr(data-l); display:block;
+    font-size:max(9.5px,var(--fmin)); font-weight:700; color:var(--ink2); margin-bottom:1px; }
+  /* the files and the status sit inside another field's cell, under their own label */
+  .qtable .qatt::before { flex:0 0 100%; }
+  .qtable .qsub { display:block; }
+  .qtable .qstat { margin-top:5px; }
+  .qtable td.c-pick { position:absolute; right:8px; top:11px; width:auto; padding:0; }
+  /* "More" is a word now and no longer fits beside the radio: it closes the card */
+  .qtable td.c-act { width:auto; text-align:left; padding-top:9px; }
   .qtable td.c-pick::before, .qtable td.c-act::before { content:none; }
-  .qtable input, .qtable select { border-color:var(--line); background:var(--card); }
   .qtable td.c-amt input { text-align:left; }
   .qxtra td { background:none; }
   .qtable tr.qxtra { padding:0 11px 10px; margin-top:-9px; border-top:none; border-radius:0 0 9px 9px; }
   .qtable tr.qrow.qsame { margin-top:-9px; border-top:1px dashed var(--line); border-radius:0 0 9px 9px; }
-  .qtable td.c-same { display:none; }
+  /* an option row does not say the contractor again, but keeps its own files */
+  .qtable td.c-same::before, .qtable td.c-same > span { display:none; }
+  .qtable td.c-same .qsub { margin-top:0; }
   .photoprev { width:100%; height:120px; }
 }
 @media screen and (max-width:900px){
@@ -2438,7 +2481,7 @@ body[data-view="edit"] .wrap { max-width:none; }
   :root, :root[data-theme="dark"], :root[data-theme="light"] { --fmin:0px; --muted:#7A8794; --amber:#B0700F; }
   .kicker { text-transform:uppercase; letter-spacing:.14em; }
   .herokick { text-transform:uppercase; letter-spacing:.14em; }
-  .tile .l { text-transform:uppercase; letter-spacing:.07em; color:var(--muted); }
+  .tile .l { text-transform:uppercase; letter-spacing:.07em; color:var(--muted); font-size:10.5px; }
   th { text-transform:uppercase; letter-spacing:.07em; color:var(--muted); }
   .jobno { text-transform:uppercase; letter-spacing:.07em; }
   .ebrow.hdr { text-transform:uppercase; letter-spacing:.07em; color:var(--muted); }
@@ -2449,7 +2492,7 @@ body[data-view="edit"] .wrap { max-width:none; }
   .jdqt th { text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
   .rephead { text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
   .dirhdr { text-transform:uppercase; color:var(--muted); }
-  .statcard .sv-l { text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+  .statcard .sv-l { text-transform:uppercase; letter-spacing:.05em; color:var(--muted); font-size:12.5px; }
   .donut .dn-bot { text-transform:uppercase; letter-spacing:.04em; }
   .savecard .sc-job { text-transform:uppercase; letter-spacing:.06em; }
   .tpl-packet .pk-navsep { text-transform:uppercase; letter-spacing:.09em; }
@@ -2524,7 +2567,10 @@ body[data-view="edit"] .wrap { max-width:none; }
   .tpl-classic .hero h1 { color:var(--ink); text-shadow:none; }
   .tpl-classic .herokick { color:var(--accent-ink); }
   .tpl-classic .herometa { color:var(--ink2); }
-  .tpl-classic .tiles { grid-template-columns:repeat(3,1fr); }
+  .tpl-classic .tiles { grid-template-columns:repeat(4,1fr); }
+  .tpl-classic .tile .v { font-size:19px; }
+  .statmore { font-size:12px; margin-top:8px; }
+  .statmini b { text-decoration:none; }
   .tpl-classic .statgrid { grid-template-columns:repeat(3,1fr); }
 
   /* ---------- board packet ---------- */
@@ -2555,19 +2601,23 @@ body[data-view="edit"] .wrap { max-width:none; }
   /* the big lettered sections flow like the page does on screen — they are
      taller than a sheet, so they page-break internally between cards */
   .tpl-packet .pk-detailcard { break-inside:auto; }
-  .tpl-packet .pk-grid4, .tpl-packet .pk-grid2 { break-inside:auto; }
+  .tpl-packet .pk-grid2 { break-inside:auto; }
 
   /* --- every grid stated for a 7.7in column (no breakpoints on paper) --- */
-  /* six stat tiles across a 1560px screen become two rows of three */
+  /* the four headline figures print as two rows of two, so the large type
+     never clips; the smaller figures are one line of plain text under them */
   .tpl-packet .pk-stats { padding:6px 17px 14px; }
-  .tpl-packet .pk-stats .statgrid { grid-template-columns:repeat(3,1fr); row-gap:9px; }
-  .tpl-packet .statcard .sv-v { font-size:19px; }
-  /* 4-up row prints as: spend | donut, then high-priority, then savings —
-     the two table panels need the full width or their columns hyphenate */
-  .tpl-packet .pk-grid4 { grid-template-columns:1fr 1fr; }
-  .tpl-packet .pk-grid4 > #secA, .tpl-packet .pk-grid4 > :last-child { grid-column:1 / -1; }
+  .tpl-packet .pk-stats .statgrid { grid-template-columns:repeat(2,1fr); row-gap:9px; }
+  .tpl-packet .pk-stats .statcard:nth-child(odd) { border-left:none; padding-left:0; }
+  .tpl-packet .statcard .sv-v { font-size:22px; }
+  /* the high-priority table prints first, the full width of the column */
+  .tpl-packet .pk-hptable table { font-size:13.5px; }
+  .tpl-packet .pk-hptable th, .tpl-packet .pk-hptable td { padding:5px 5px; }
   /* the two detail sections and the closing pair stack, full width each */
   .tpl-packet .pk-detail2, .tpl-packet .pk-grid2 { grid-template-columns:1fr; }
+  /* …but spend and savings, under the high-priority table, share a row: half
+     the column is enough for the bars and for the savings list */
+  .tpl-packet .pk-grid2.pk-toppair { grid-template-columns:1fr 1fr; }
   .tpl-packet .savegrid { grid-template-columns:repeat(2,1fr); }
   /* the names print in full because they are no longer cut anywhere */
   .tpl-packet .blabel { font-size:12px; }
@@ -2664,7 +2714,7 @@ body[data-view="edit"] .wrap { max-width:none; }
   <div class="menu" id="moreMenu">
     <button class="btn" id="btnMore" type="button" style="display:none">More ▾</button>
     <div class="dropdown">
-      <button id="btnDash" type="button" style="display:none" title="Totals across all report periods">📊 Dashboard</button>
+      <button id="btnDash" type="button" style="display:none" title="Totals across all report periods">📊 Year so far</button>
       <button id="btnHistory" type="button" style="display:none">🕘 Change history</button>
       <button id="btnMemo" type="button" style="display:none">✨ AI board memo</button>
       <button id="btnDecLog" type="button" style="display:none">📜 Decision log</button>
@@ -2744,9 +2794,9 @@ body[data-view="edit"] .wrap { max-width:none; }
   </div>
 </div>
 
-<div class="overlay" id="dashOverlay" role="dialog" aria-modal="true" aria-label="Dashboard">
+<div class="overlay" id="dashOverlay" role="dialog" aria-modal="true" aria-label="Year so far">
   <div class="pinbox dashbox">
-    <h3>Year-to-date dashboard</h3>
+    <h3>Year so far</h3>
     <div id="dashBody" class="histlist" style="max-height:min(560px,70vh)"><p class="histempty">Loading…</p></div>
     <div class="row"><button class="btn ghost" id="dashClose" type="button">Close</button></div>
   </div>
@@ -2935,7 +2985,7 @@ var META_DEFAULTS = { title: "Contractor Quote Report", condoName: "Waterview Co
   ledeA: "Jobs flagged high priority. Where a job carries a “quotes” badge, more than one contractor quoted; the lowest amount is shown here.",
   ledeB: "Jobs where more than one contractor was invited to quote. The lowest quote received is flagged; invited contractors who have not yet returned a quote show as pending.",
   ledeC: "All standard-priority jobs, in the board’s chosen order. The total for each contractor is further down.",
-  ledeD: "Value of carried quotes per contractor, split by what the board has decided: " +
+  ledeD: "Value of counted quotes per contractor, split by what the board has decided: " +
     "completed, awarded, or still awaiting a decision.",
   ledeE: "" };
 /* What a section is called in the jump strip, as against on the page. A heading
@@ -2947,7 +2997,9 @@ var META_SUPERSEDED = {
   headB: "Competitive bid comparisons",
   ledeA: "Jobs flagged high priority. Where a job carries a “bids” badge, competing quotes were obtained — see Section B; the carried (lowest) amount is shown here.",
   ledeB: "Jobs where more than one contractor was invited to quote. The lowest received bid is flagged; invited contractors who have not yet returned a quote show as pending.",
-  ledeC: "All standard-priority jobs, in the board’s chosen order. Per-contractor totals are in Section D."
+  ledeC: "All standard-priority jobs, in the board’s chosen order. Per-contractor totals are in Section D.",
+  ledeD: "Value of carried quotes per contractor, split by what the board has decided: " +
+    "completed, awarded, or still awaiting a decision."
 };
 var NAV_WORDS = {
   "Executive summary": "Summary",
@@ -2971,6 +3023,10 @@ function shortLabel(s) {
 var STATUSES = [["quoted","Quoted"],["approved","Approved"],["awarded","Awarded"],["rejected","Rejected"],
                 ["cancelled","Cancelled"],
                 ["deferred","Deferred"],["scheduled","Scheduled"],["inprogress","In progress"],["completed","Completed"]];
+/* The order the job card's Status menu lists them in: the way a job moves,
+   with the two ways it stops last. STATUSES keeps its own order, because the
+   filter and the files screen read it. */
+var STATUS_MENU = ["quoted", "deferred", "approved", "awarded", "scheduled", "inprogress", "completed", "rejected", "cancelled"];
 var APPROVED_SET = { approved:1, awarded:1, scheduled:1, inprogress:1, completed:1 };   /* counts as board-approved spend */
 /* the job is not going ahead: the progress stepper stops rather than completes,
    and the timeline marks the day it stopped. Cancelled differs from rejected in
@@ -3286,7 +3342,7 @@ var BRAND_PATH = "nnsccQuoteTrackerBeta/brand";               /* the letterhead 
 var WEEKLY_DRAFT_PATH = "nnsccQuoteTrackerBeta/weeklyDraft";   /* the report she is working on */
 var WEEKLY_COLL = "nnsccWeeklyReportsBeta";                   /* every one she has finished */
 var VIEW_BETA = CURRENT_PATH.indexOf("Beta") >= 0;   /* which report the passcode gate reads/protects */
-var BUILD_STAMP = "2026-12-07 15:31";   /* filled in by build.js — which copy of the page this is */
+var BUILD_STAMP = "2026-12-07 15:51";   /* filled in by build.js — which copy of the page this is */
 /* path of the report currently on screen */
 function reportPath() {
   return cloud.active.kind === "current" ? CURRENT_PATH : (REPORTS_COLL + "/" + cloud.active.id);
@@ -3826,7 +3882,7 @@ function openStatBreakdown(kind) {
   } else if (kind === "completed") {
     var done = d.spend.filter(function (x) { return x.j.status === "completed"; });
     title = "Completed work";
-    lede = "Jobs finished, each at the quote carried in the report totals. This is part of the board-approved spend.";
+    lede = "Jobs finished, each at the quote counted in the report totals. This is part of the board-approved spend.";
     rows = done.map(jobRow).sort(function (a, b) { return b.amt - a.amt; });
     total = rows.reduce(function (t, r) { return t + r.amt; }, 0);
   } else if (kind === "approved") {
@@ -3837,8 +3893,8 @@ function openStatBreakdown(kind) {
     total = rows.reduce(function (t, r) { return t + r.amt; }, 0);
   } else if (kind === "saved") {
     title = "Saved via competing quotes";
-    lede = "The difference between the quote carried in the totals and the next-lowest quote received for the same job.";
-    cols = ["Job", "Carried quote", "Saving"];
+    lede = "The difference between the quote counted in the totals and the next-lowest quote received for the same job.";
+    cols = ["Job", "Counted quote", "Saving"];
     d.spend.forEach(function (x) {
       if (!(x.c.saving > 0)) return;
       var carried = x.c.carriedBids[0];
@@ -4150,7 +4206,7 @@ function jdQuotesHTML(j, c) {
     var note;
     /* "counted in the totals" is bookkeeping, not a decision — the board may
        not have approved the job at all, so never word it like an award */
-    if (x.carried) note = x.override ? "Counted in totals — carried over the lowest price"
+    if (x.carried) note = x.override ? "Counted in totals — instead of the lowest price"
       : (c.priced > 1 ? "Lowest price — counted in totals" : "Only quote in — counted in totals");
     else if (x.unpriced) note = "Quote received \u2014 amount not entered yet";
     else if (x.pending) note = "Awaiting quote";
@@ -4714,41 +4770,56 @@ function approvedSub(d) {
   var parts = [since, d.completedCount ? "incl. completed" : ""].filter(Boolean);
   return parts.length ? parts.join(" \u00b7 ") : "approved spend";
 }
+/* The figures that left the headline row, as one quiet line under it. Each
+   still opens the list of jobs it opened as a card. The savings figure is here
+   only when the fourth card is the contracts one. */
+function statMoreLine(d, withSaved) {
+  var bits = [
+    ["hp", "High priority", money(d.hpWTotal), d.hpW.length + " awaiting decision"],
+    ["std", "Standard priority", money(d.nhpWTotal), d.nhpW.length + " awaiting decision"],
+    ["pending", "Quotes pending", String(d.pendingCount), "not yet received"]
+  ];
+  if (withSaved) bits.push(["saved", "Saved by comparing quotes", money(d.savings), "vs. highest quotes"]);
+  return '<div class="statmore">' + bits.map(function (b) {
+    return '<span class="statmini" data-stat="' + b[0] + '" role="button" tabindex="0" ' +
+      'title="See the jobs behind this figure">' + b[1] + " <b>" + b[2] + "</b> · " + b[3] + "</span>";
+  }).join("") + "</div>";
+}
 function statCards(d) {
   /* What this number is, said on the card. It is one quote per job added up —
      the lowest priced one, unless the property manager carried a different
      quote there — and never the sum of every quote received. */
   var carriedNote = d.wait.some(function (x) {
     return x.c.carriedBids.some(function (b) { return b.override; });
-  }) ? "lowest each, bar carried ⚑" : "lowest quote per job";
-  var awaiting = function (n) { return n + " awaiting decision"; };
+  }) ? "lowest each, bar counted ⚑" : "lowest quote per job";
+  /* the contracts figure only means something once there is a register to
+     count, and only for a reader allowed to see it. It is always the money:
+     what is committed under contract each year. (It turned into a count of
+     contracts needing attention whenever there was one; the board asked for
+     the total back — the renewals have their own list.) */
+  var showCon = canSeeContracts() && conState.list.length;
+  /* Four figures, in the order the board asks about them: what is waiting for
+     us, what we have said yes to, what is finished, what we are tied into.
+     A reader with no contracts to see gets the savings as the fourth. */
   var cards = [
-    { k: "total", c: "tt", ic: "💵", v: money(d.waitTotal), l: "Total before the board", s: carriedNote },
-    { k: "hp", c: "hp", ic: "🚩", v: money(d.hpWTotal), l: "High priority", s: awaiting(d.hpW.length) },
-    { k: "std", c: "sd", ic: "📁", v: money(d.nhpWTotal), l: "Standard priority", s: awaiting(d.nhpW.length) },
-    { k: "saved", c: "sv", ic: "📈", v: money(d.savings), l: "Saved via quotes", s: "vs. highest quotes" },
-    { k: "pending", c: "pd", ic: "⏳", v: String(d.pendingCount), l: "Quotes pending", s: "not yet received" },
-    { k: "approved", c: "ap", ic: "✅", v: money(d.approvedTotal), l: "Board approved", s: approvedSub(d) },
+    { k: "total", c: "tt", ic: "💵", v: money(d.waitTotal), l: "Waiting for a decision",
+      s: d.wait.length + " job" + (d.wait.length === 1 ? "" : "s") + " · " + carriedNote },
+    { k: "approved", c: "ap", ic: "✅", v: money(d.approvedTotal), l: "Approved", s: approvedSub(d) },
     { k: "completed", c: "ap", ic: "🏁", v: money(d.completedTotal), l: "Completed",
-      s: d.completedCount + " job" + (d.completedCount === 1 ? "" : "s") + " finished" }
+      s: d.completedCount + " job" + (d.completedCount === 1 ? "" : "s") + " finished" },
+    showCon
+      ? { k: "contracts", c: "tt", ic: "📄", v: money(conTotalAnnual()), l: "Under contract", s: "committed each year" }
+      : { k: "saved", c: "sv", ic: "📈", v: money(d.savings), l: "Saved by comparing quotes", s: "vs. highest quotes" }
   ];
-  /* the figure only means something once there is a register to count */
-  /* always the money: what is committed under contract each year. (It turned
-     into a count of contracts needing attention whenever there was one; the
-     board asked for the total back — the renewals have their own list.) */
-  if (canSeeContracts() && conState.list.length) {
-    cards.push({ k: "contracts", c: "tt", ic: "📄", v: money(conTotalAnnual()),
-      l: "Under contract", s: "committed each year" });
-  }
   return '<div class="statgrid">' + cards.map(function (k) {
     return '<div class="statcard statlink ' + k.c + '" data-stat="' + k.k +
       '" role="button" tabindex="0" title="' + (k.k === "contracts" ? "Go to the contracts" : "See the jobs behind this figure") + '"><div class="sv-ic">' + k.ic + '</div><div class="sv-body">' +
       '<div class="sv-v">' + k.v + '</div><div class="sv-l">' + k.l + '</div>' +
       (k.s ? '<div class="sv-s">' + k.s + '</div>' : '') + '</div></div>';
-  }).join("") + '</div>';
+  }).join("") + '</div>' + statMoreLine(d, showCon);
 }
-/* compact high-priority table rows for the board-packet 4-up panel
-   (#/Job/Contractor/Bids/Lowest/Status). Single-bid cells stay inline-editable. */
+/* high-priority table rows for the board packet
+   (#/Job/Contractor/Quotes/Price/Status). Single-bid cells stay inline-editable. */
 function hpCompactRows(d, ctx) {
   var h = [];
   d.hpW.forEach(function (x, i) {
@@ -4800,31 +4871,6 @@ function topSavingsList(d, ov) {
     money(d.savings) + '</div><div class="sc-sub">vs. highest quotes</div></div>');
   h.push("</div>");
   return h.join("");
-}
-/* jobs-by-priority donut panel (donut + legend).
-   Mutually-exclusive partition of all jobs so the slices sum to the total:
-   high-priority (quoted) · standard (quoted) · awaiting quotes (any, unpriced). */
-function priorityDonut(d, ov) {
-  /* This chart sits beside the approval table, so it counts what that table
-     counts: the jobs still waiting for the board. A job the board has already
-     approved or deferred is not something it is being asked about, and putting
-     it in the ring made the figure in the middle disagree with every list on
-     the page. How many were decided is said under the legend instead. */
-  var pend = d.wait.filter(function (x) { return x.c.priced === 0; }).length;
-  var high = d.hpW.filter(function (x) { return x.c.priced > 0; }).length;
-  var std = d.nhpW.filter(function (x) { return x.c.priced > 0; }).length;
-  var slices = [
-    { label: "High priority", value: high, color: "#A03636" },
-    { label: "Standard priority", value: std, color: "#2D567F" }
-  ];
-  if (pend) slices.push({ label: "Open / pending", value: pend, color: "#E0A422" });
-  var leg = slices.map(function (s) {
-    return '<li><span class="sw" style="background:' + s.color + '"></span>' + esc(s.label) + ' <b>(' + s.value + ')</b></li>';
-  }).join("");
-  if (d.decided.length)
-    leg += '<li class="ov-legfoot">' + d.decided.length + " already decided — not counted here</li>";
-  return '<div class="ov-donut">' + donutSVG(slices, String(d.wait.length), "Awaiting board") +
-    '<ul class="ov-legend">' + leg + "</ul></div>";
 }
 /* top-savings cards + total */
 function topSavings(d, ov) {
@@ -5054,13 +5100,18 @@ function packetProgress(d, ctx) {
     /* viewers: hide blank drafts and internal-only notes */
     if (!ctx.ED) upds = upds.filter(function (u) {
       return !u.internal && ((u.t || "").trim() || (u.media && u.media.length)); });
-    /* job health — from the newest board-visible update: ⚠ if it reported an issue */
+    /* the one warning the step line cannot give: the newest board-visible
+       update reported an issue. ("On schedule" used to sit here otherwise; it
+       was said of every job nobody had complained about, so it said nothing.) */
     var visUpds = upds.filter(function (u) { return !u.internal; });
-    var health = "";
-    if (!sg.doneJob && !sg.stopped) {
-      if (visUpds.length && visUpds[0].issue) health = ' <span class="pk-health warn">⚠ Issue reported</span>';
-      else if (j.status === "inprogress" || j.status === "scheduled") health = ' <span class="pk-health ok">On schedule</span>';
-    }
+    var health = (!sg.doneJob && !sg.stopped && visUpds.length && visUpds[0].issue)
+      ? ' <span class="pk-health warn">⚠ Issue reported</span>' : "";
+    /* the status chip is dropped where the step line already says it; it stays
+       for a status the six steps have no place for, such as Scheduled, or an
+       award with no contractor named yet */
+    var st = j.status || "quoted";
+    var chip = (st === "approved" || st === "inprogress" || st === "completed" ||
+      (st === "awarded" && sg.steps[3].done)) ? "" : stChip(j);
     var uh = "";
     var addBtn = ctx.ED ? '<a class="pk-addupd" role="button" tabindex="0" title="Add a dated progress note (with photos or videos)">+ Add update</a>' : "";
     if (upds.length) {
@@ -5101,24 +5152,20 @@ function packetProgress(d, ctx) {
     } else if (ctx.ED) {
       uh = '<div class="pk-upds">' + addBtn + '</div>';
     }
-    /* automatic progress bar — fills from the pipeline stages by itself; a
-       manually entered % only refines the "In progress" portion. No caption:
-       the bar speaks for itself on the board-facing report. */
-    var bar = (sg.overall != null)
-      ? '<div class="pk-pbar" title="' + sg.overall + '% complete"><span class="pk-pfill" style="width:' + sg.overall + '%"></span></div>'
-      : "";
+    /* No bar under the steps: it was the same six steps drawn a second time.
+       The percent of site work is said under the "In progress" step. */
+    var bar = "";
     /* property manager only: drag to set how far the site work is (in-progress jobs) */
     if (ctx.ED && j.status === "inprogress" && sg.overall != null) {
-      var doneN = 0; sg.steps.forEach(function (s) { if (s.done) doneN++; });
-      bar += '<div class="pk-prow"><span class="pk-prowlbl">Site work</span>' +
+      bar = '<div class="pk-prow"><span class="pk-prowlbl">Site work</span>' +
         '<input type="range" class="pk-prange" min="0" max="100" step="5" value="' + (sg.pct == null ? 50 : sg.pct) +
-        '" data-donen="' + doneN + '" title="Drag to set how far the site work is">' +
+        '" title="Drag to set how far the site work is">' +
         '<span class="pk-prangeval">' + (sg.pct == null ? "—" : sg.pct + "%") + '</span></div>';
     }
     cards.push('<div class="pk-progcard" data-jid="' + esc(j.id) + '"><div class="pk-proghead jrow"' + jdData(j) + '>' +
       '<div class="pk-progjob"><span class="pk-cmpno">' + esc(j.no) + '</span> ' +
       tEdit("job:" + j.id + ":desc", j.desc, "Job description") +
-      (j.priority ? ' <span class="pk-prio">High priority</span>' : "") + stChip(j) + health + '</div>' +
+      (j.priority ? ' <span class="pk-prio">High priority</span>' : "") + chip + health + '</div>' +
       '<div class="pk-progamt">' + (x.c.cost ? money(x.c.cost) : '<span class="pendchip">Pending</span>') + '</div></div>' +
       (winner ? '<div class="pk-progaward">' + pkAvatar(winner) +
         (isAwarded
@@ -5160,9 +5207,9 @@ function renderPacketReport() {
        the HVAC archive, which is a separate site entirely. Both are things the
        report points at rather than things it contains, so they sit below the
        run of sections rather than among them. */
-    (canSeeContracts() || hvacAvailable()
+    (conSecShown() || hvacAvailable()
       ? '<div class="pk-navsep">Under contract</div>' +
-        (canSeeContracts()
+        (conSecShown()
           ? '<a class="pk-navcon" href="#secF">' + pkIcon("open") + ' Contracts</a>' : "") +
         (hvacAvailable()
           ? '<a class="pk-navcon" href="' + HVAC_URL + '" target="_blank" rel="noopener" ' +
@@ -5192,17 +5239,15 @@ function renderPacketReport() {
     '<section id="secSum" class="pk-stats">' + statCards(d) + '</section></div>');
   h.push(alertPanelHTML());
   h.push(tplBanners(ctx.ED));
-  /* dense 4-up: spend | donut | high-priority | top savings */
-  h.push('<div class="pk-grid4">');
-  h.push('<section id="secD" class="panel pk-spendtable"><h3>Spend by contractor</h3>' +
-    spendBars(d) + "</section>");
-  h.push('<section class="panel"><h3>Jobs by priority</h3>' + priorityDonut(d, ov) +
-    '<div class="pk-note">🔒 High-priority jobs require board approval. The lowest received quote for each is shown in the High Priority Jobs table.</div></section>');
+  /* What the board is being asked comes first: the high-priority jobs, the
+     full width of the page. (A ring chart of jobs by priority stood beside it;
+     it counted the same jobs this table lists and the line under the headline
+     figures totals, so it went.) */
   h.push('<section id="secA" class="panel pk-hptable"><h3>High priority jobs — approval requested</h3>' +
-    '<div class="tablewrap"><table><colgroup><col style="width:30px"><col><col style="width:82px">' +
-    '<col style="width:56px"><col style="width:76px"><col style="width:52px"></colgroup>' +
+    '<div class="tablewrap"><table><colgroup><col style="width:40px"><col><col style="width:24%">' +
+    '<col style="width:68px"><col style="width:120px"><col style="width:72px"></colgroup>' +
     '<thead><tr><th>#</th><th>Job</th><th>Contractor</th><th class="ctr">Quotes</th>' +
-    '<th class="money">Lowest</th><th>Status</th></tr></thead><tbody>' + hpCompactRows(d, ctx) +
+    '<th class="money">Price</th><th>Status</th></tr></thead><tbody>' + hpCompactRows(d, ctx) +
     '<tr class="subtotal"><td></td><td class="pk-hp-job">High-priority subtotal</td><td class="pk-hp-con"></td><td class="ctr"></td>' +
     '<td class="money">' + money(d.hpWTotal) + '</td><td class="pk-hp-stat"></td></tr></tbody></table></div>' +
     decidedNote(d, "hp") +
@@ -5210,7 +5255,12 @@ function renderPacketReport() {
        button has to be those too — offering to show eleven and then revealing
        nothing was the count of a list this table no longer draws */
     (d.hpW.length > 5 ? '<a class="pk-viewall" data-hpmore="' + d.hpW.length + '">View all ' + d.hpW.length + ' high-priority jobs ↓</a>' : '') +
+    '<div class="pk-note">🔒 High-priority jobs need board approval. The price shown for each is the lowest quote received.</div>' +
     '</section>');
+  /* under it, side by side: who the money goes to, and what comparing saved */
+  h.push('<div class="pk-grid2 pk-toppair">');
+  h.push('<section id="secD" class="panel pk-spendtable"><h3>Spend by contractor</h3>' +
+    spendBars(d) + "</section>");
   h.push('<section class="panel"><h3>Top savings from competing quotes</h3>' + topSavingsList(d, ov) + '</section>');
   h.push('</div>');
   /* detail: competitive bid comparisons (B) + standard-priority schedule (C), side by side */
@@ -5287,7 +5337,7 @@ function renderPacketReport() {
     : '<section id="secE" class="panel"><h3>Status &amp; board decisions</h3>' +
       secEBlocks(d, M, ctx.ED) + '</section>');
   /* the corporation's standing agreements, read alongside the report */
-  if (canSeeContracts())
+  if (conSecShown())
     h.push('<section id="secF" class="panel"><h3>Contracts with contractors</h3>' +
       '<p class="seclede">What the corporation is committed to, and until when. Soonest to end first.</p>' +
       conSectionHTML(ctx.ED) + '</section>');
@@ -5408,7 +5458,7 @@ function renderClassicReport() {
     navTile("secC", "C", M.headC) +
     navTile("secD", "D", M.headD) +
     navTile("secE", "E", M.headE) +
-    (canSeeContracts() ? navTile("secF", "F", "Contracts with contractors", "Contracts") : "") + "</nav>" +
+    (conSecShown() ? navTile("secF", "F", "Contracts with contractors", "Contracts") : "") + "</nav>" +
     '<div class="secbar-r">' + rsBoxHTML() + alertBellHTML() + "</div></div>");
   if (VOTING_ON && canVoteView() && votesCache.open > 0)
     h.push('<div class="votebanner">🗳 <strong>' + votesCache.open + '</strong> board vote' +
@@ -5430,7 +5480,7 @@ function renderClassicReport() {
   h.push('<div class="tiles">');
   var carriedNote = d.wait.some(function (x) {
     return x.c.carriedBids.some(function (b) { return b.override; });
-  }) ? "lowest each, bar carried ⚑" : "lowest quote per job";
+  }) ? "lowest each, bar counted ⚑" : "lowest quote per job";
   /* the figure, then what it is called, then what it counts — the third line is
      where the qualifiers go, so no label has to wrap to carry one */
   function tile(stat, cls, val, label, sub, style, vstyle) {
@@ -5439,18 +5489,17 @@ function renderClassicReport() {
       (vstyle || "") + ">" + val + '</div><div class="l">' + esc(label) + "</div>" +
       (sub ? '<div class="s">' + sub + "</div>" : "") + "</div>");
   }
-  /* the same three figures the tables below them subtotal — see statCards */
-  tile("total", "", money(d.waitTotal), "Total before the board", carriedNote);
-  tile("hp", "hp", money(d.hpWTotal), "High priority", d.hpW.length + " awaiting decision");
-  tile("std", "", money(d.nhpWTotal), "Standard", d.nhpW.length + " awaiting decision");
-  tile("saved", "sv", money(d.savings), "Saved via quotes", "vs. highest quotes");
-  tile("approved", "ap", money(d.approvedTotal), "Board approved", esc(approvedSub(d)));
+  /* the same four figures, in the same order, as the packet — see statCards */
+  var showCon = canSeeContracts() && conState.list.length;
+  tile("total", "", money(d.waitTotal), "Waiting for a decision",
+    d.wait.length + " job" + (d.wait.length === 1 ? "" : "s") + " \u00b7 " + carriedNote);
+  tile("approved", "ap", money(d.approvedTotal), "Approved", esc(approvedSub(d)));
   tile("completed", "ap", money(d.completedTotal), "Completed",
     d.completedCount + " job" + (d.completedCount === 1 ? "" : "s") + " finished");
-  tile("pending", "pd", String(d.pendingCount), "Quotes pending", "not yet received");
-  if (canSeeContracts() && conState.list.length)
-    tile("contracts", "", money(conTotalAnnual()), "Under contract", "committed each year");
+  if (showCon) tile("contracts", "", money(conTotalAnnual()), "Under contract", "committed each year");
+  else tile("saved", "sv", money(d.savings), "Saved by comparing quotes", "vs. highest quotes");
   h.push("</div>");
+  h.push(statMoreLine(d, showCon));
   /* pipeline: where every job sits in the lifecycle */
   var pl = [];
   STATUSES.forEach(function (st) {
@@ -5570,7 +5619,7 @@ function renderClassicReport() {
   }
   h.push("</section>");
 
-  if (canSeeContracts())
+  if (conSecShown())
     h.push('<section id="secF"><h2>Contracts with contractors</h2>' +
       '<p class="seclede">What the corporation is committed to, and until when. Soonest to end first. ' +
       'Visible to the board and the property manager only.</p>' + conSectionHTML(EDITOR) + "</section>");
@@ -5657,7 +5706,7 @@ function updateLastUpd() {
    the report at all, so it lives in Settings either way. */
 var VOTING_ON = false;
 
-var edNav = "jobs";           /* jobs | overview | contractors | board | settings */
+var edNav = "jobs";           /* jobs | overview (shown as "Report details") | contractors | board | settings */
 var edOpen = {};              /* jobId -> expanded */
 var edSel = null;             /* jobId shown in the summary rail */
 var edQOpen = {};             /* "jobId:bidIndex" -> quote detail row open */
@@ -5695,7 +5744,7 @@ var edSaved = true;           /* false while an edit is on its way to the cloud 
    important; grouped, the eye lands in the right third of the list first.
    Settings is not in a group — it sits on its own at the foot. */
 var ED_GROUPS = [
-  ["Work", [["jobs", "💼", "Jobs &amp; Quotes"], ["overview", "📊", "Overview"]]],
+  ["Work", [["jobs", "💼", "Jobs &amp; Quotes"], ["overview", "📊", "Report details"]]],
   ["Who we use", [["contractors", "👷", "Contractors"], ["contracts", "📄", "Contracts"]]],
   ["For the board", [["activity", "📝", "Activity"], ["weekly", "📰", "Board report"],
                      ["agenda", "🗒", "Agenda"], ["minutes", "⚖️", "Minutes"]]]
@@ -5753,6 +5802,9 @@ function renderEditor() {
   else h.push(edJobsHTML());
   h.push("</div></div></div>");
   document.getElementById("editor").innerHTML = h.join("");
+  /* the app bar drops its own buttons while the editor is on screen, and the
+     editor's sticky header sits under whatever height that leaves */
+  updateReportsButton(); measureAppbar();
   aiCheckKey();
   alertCheckKey();
   viewPassCheck();
@@ -6663,7 +6715,7 @@ function edSideHTML(M) {
   var who = (cloud.user && cloud.user.email) || "";
   h.push('<div class="ed-sidefoot"><div class="ed-help"><b>Everything saves itself</b>' +
     "Each change is written as you make it — to this browser, and to the cloud when you’re signed in. " +
-    "Use <strong>Preview report</strong> to see what the board sees.<br><br>" +
+    "Press <strong>Report</strong> at the top to see what the board sees.<br><br>" +
     "Job numbers follow the order of the list: high-priority jobs first. Drag a card by its <strong>⠿</strong> " +
     "handle to move it.</div>");
   h.push('<div class="ed-who"><span class="av">PM</span><span><b>Property manager</b><small>' +
@@ -6675,20 +6727,28 @@ function edTopHTML(M) {
   h.push('<span class="ed-saved' + (edSaved ? "" : " dirty") + '">' + (edSaved ? "✓ Saved" : "Saving…") + "</span></div>");
   h.push('<div class="ed-meta"><span>🏢 ' + esc(M.condoName) + "</span><span>📄 " + esc(M.regNo) +
     "</span><span>🏗 " + esc(M.buildings) + "</span><span>🗂 " + esc(activeReportName()) + "</span></div></div>");
+  /* One "More" for the manager. The app bar's own buttons are put away while
+     the editor is open, so everything that was in either menu is here once.
+     There is no Save button, because every change saves itself and the chip
+     beside the title says so; and no Preview button, because "Report" in the
+     bar above is the one way to see the report.
+     Backups and earlier versions are the owner's tools and sit on his Settings
+     page. A manager who is not the owner cannot open that page and could
+     always reach them from this menu, so for her they stay, under a divider. */
   h.push('<div class="ed-acts">' +
-    '<button class="edbtn" type="button" data-act="edpreview">👁 Preview report</button>' +
     '<div class="ed-menu" id="edMenu"><button class="edbtn" type="button" data-act="edmore">More ▾</button>' +
     '<div class="ed-drop">' +
+    '<button type="button" data-act="edproxy" data-target="btnDash">📊 Year so far</button>' +
     '<button type="button" data-act="edproxy" data-target="btnHistory">🕘 Change history</button>' +
-    '<button type="button" data-act="edproxy" data-target="btnDecLog">📜 Decision log</button>' +
     '<button type="button" data-act="edproxy" data-target="btnMemo">✨ AI board memo</button>' +
-    '<button type="button" data-act="edproxy" data-target="btnReports">🗂 Reports archive</button><hr>' +
+    '<button type="button" data-act="edproxy" data-target="btnDecLog">📜 Decision log</button>' +
+    '<button type="button" data-act="edproxy" data-target="btnReports">🗂 Reports archive</button>' +
+    (isOwner() ? "" : "<hr>" +
     '<button type="button" data-act="edproxy" data-target="btnVersions">🕓 Earlier versions…</button>' +
     '<button type="button" data-act="edproxy" data-target="btnBackup">⬇ Backup data (JSON)</button>' +
     '<button type="button" data-act="edproxy" data-target="btnRestore">⬆ Restore a backup…</button>' +
-    '<button type="button" data-act="edproxy" data-target="btnPortable">📦 Download portable copy</button><hr>' +
+    '<button type="button" data-act="edproxy" data-target="btnPortable">📦 Download portable copy</button>') +
     "</div></div>" +
-    '<button class="edbtn dark" type="button" data-act="edsave">💾 Save</button>' +
     '<button class="edbtn prim" type="button" id="btnAddJob">+ Add job</button></div></div>');
   return h.join("");
 }
@@ -6705,7 +6765,7 @@ function edSearchHit(j, q) {
   if (String(j.no) === q) return { where: "Job number", what: "#" + j.no };
   if (has(statusLabel(j.status || "quoted"))) return { where: "Status", what: statusLabel(j.status || "quoted") };
   if (has(j.awardedTo)) return { where: "Awarded to", what: j.awardedTo };
-  if (has(j.statusNote)) return { where: "Decision note", what: j.statusNote };
+  if (has(j.statusNote)) return { where: "Note", what: j.statusNote };
   for (var i = 0; i < j.bids.length; i++) {
     var b = j.bids[i] || {};
     if (has(b.contractor)) return { where: "Quote from", what: (b.contractor || "").trim() };
@@ -6830,8 +6890,8 @@ function edJobCardHTML(j, ji) {
   if (!open) return h.join("") + "</div>";
 
   /* ---- controls ---- */
-  var sopts = STATUSES.map(function (st) {
-    return '<option value="' + st[0] + '"' + ((j.status || "quoted") === st[0] ? " selected" : "") + ">" + st[1] + "</option>";
+  var sopts = STATUS_MENU.map(function (k) {
+    return '<option value="' + k + '"' + ((j.status || "quoted") === k ? " selected" : "") + ">" + statusLabel(k) + "</option>";
   }).join("");
   var awNames = [];
   j.bids.forEach(function (b) { var nm = (b.contractor || "").trim(); if (nm && awNames.indexOf(nm) < 0) awNames.push(nm); });
@@ -6861,11 +6921,9 @@ function edJobCardHTML(j, ji) {
   var showDec = st0 !== "quoted" || !!j.statusDate;
   var showAw = !!APPROVED_SET[st0] || !!j.awardedTo || !!j.awardDate;
   var showPct = st0 === "scheduled" || st0 === "inprogress" || (st0 !== "completed" && j.pct != null && j.pct > 0);
+  /* "Date added" is in the summary panel beside the card: it is set once, when
+     the job is created, and was the first box on every card. */
   h.push('<div class="jbody"><div class="jctl">' +
-    /* set to today when the job is created; the manager can correct it to when
-       the work was actually raised */
-    '<div class="f"><label>Date added</label><input type="date" value="' + esc(j.created || "") +
-    '" data-f="created" title="When this job was raised"></div>' +
     '<div class="f"><label>Status</label><select data-f="status">' + sopts + "</select></div>" +
     (showDec ? '<div class="f"><label>' + (j.status === "completed" ? "Completed on" : "Decision date") +
       '</label><input type="date" value="' + esc(j.statusDate || "") + '" data-f="statusDate"></div>' : "") +
@@ -6886,16 +6944,24 @@ function edJobCardHTML(j, ji) {
     (!showPct ? "" : '<div class="f" style="flex:1;min-width:210px"><label>Site progress</label><div class="pgrp">' +
       '<input type="range" min="0" max="100" step="5" value="' + pv + '" data-f="pct" data-live="1">' +
       '<span class="pval">' + pv + "%</span></div></div>") +
-    '<div class="f" style="flex:1;min-width:200px"><label>Decision note (open items)</label>' +
+    '<div class="f" style="flex:1;min-width:200px"><label>Note</label>' +
     '<input type="text" style="width:100%" value="' + esc(j.statusNote || "") + '" data-f="statusNote" placeholder="why it was deferred, what’s outstanding…"></div>' +
     "</div>");
 
-  /* ---- 1. progress updates ---- */
-  h.push('<div class="jsec"><div class="jsechead"><span class="n">1</span><h4>Progress updates</h4>' +
-    '<span class="spacer"></span><button class="edbtn" type="button" data-act="addupd">+ Add update</button></div>');
+  /* ---- progress updates ----
+     Quotes come first on a job that is still being priced: there is no site to
+     report from yet. Once the work is booked or under way, or as soon as there
+     is an update, this section leads the card; until then it is one button
+     under the board decisions. */
   var upds = j.updates || [];
-  if (!upds.length) h.push('<p class="updempty">No site updates yet. Dated notes here appear on the board’s Work-in-progress card.</p>');
-  else {
+  var updFirst = st0 === "scheduled" || st0 === "inprogress" || st0 === "completed" || upds.length > 0;
+  var body = h;                 /* the card so far; the section is built apart and placed below */
+  h = [];
+  h.push('<div class="jsec"><div class="jsechead"><span class="n">' + (updFirst ? 1 : 3) + '</span><h4>Progress updates</h4>' +
+    '<span class="spacer"></span><button class="edbtn" type="button" data-act="addupd">+ Add update</button></div>');
+  if (!upds.length) {
+    if (updFirst) h.push('<p class="updempty">No site updates yet. Dated notes here appear on the board’s Work-in-progress card.</p>');
+  } else {
     h.push('<div class="updlist">');
     upds.forEach(function (u, ui) {
       h.push('<div class="updrow" data-ui="' + ui + '"><input type="date" value="' + esc(u.d || "") + '" data-f="upd-d">' +
@@ -6918,33 +6984,38 @@ function edJobCardHTML(j, ji) {
     h.push("</div>");
   }
   h.push("</div>");
+  var updSec = h.join("");
+  h = body;
+  if (updFirst) h.push(updSec);
 
-  /* ---- 2. quotes ---- */
-  h.push('<div class="jsec"><div class="jsechead"><span class="n">2</span><h4>Quotes</h4>' +
+  /* ---- quotes ---- */
+  h.push('<div class="jsec"><div class="jsechead"><span class="n">' + (updFirst ? 2 : 1) + '</span><h4>Quotes</h4>' +
     '<span class="spacer"></span>' +
     '<button class="edbtn" type="button" data-act="addbidfile" title="Pick the contractor\u2019s PDF \u2014 ' +
     'Claude reads it and fills the row in">\u{1F4CE} Upload a quote</button>' +
     '<button class="edbtn" type="button" data-act="addbid" title="A contractor still to quote, or a price ' +
     'typed in without a PDF">+ Add by hand</button></div>');
-  h.push('<div class="qwrap"><table class="qtable"><colgroup><col style="width:34px"><col style="width:20%">' +
-    '<col style="width:9%"><col style="width:13%"><col style="width:9%"><col style="width:20%">' +
-    '<col style="width:14%"><col style="width:10%"><col style="width:34px"></colgroup>' +
-    '<thead><tr><th></th><th>Contractor</th><th>Quote #</th>' +
-    '<th style="text-align:right">Amount (CAD)</th><th>HST</th><th>Notes</th><th>Attachments</th><th>Status</th><th></th></tr></thead><tbody>');
+  h.push('<div class="qwrap"><table class="qtable"><colgroup><col style="width:34px"><col style="width:34%">' +
+    '<col style="width:124px"><col style="width:120px"><col><col style="width:68px"></colgroup>' +
+    '<thead><tr><th></th><th>Contractor</th>' +
+    '<th style="text-align:right">Amount (CAD)</th><th>HST</th><th>Notes</th><th></th></tr></thead><tbody>');
   bidShowOrder(j, c).forEach(function (g) {
     var bi = g.bi, b = j.bids[bi];
     var x = c.bids[bi], qk = j.id + ":" + bi, xo = !!edQOpen[qk];
     /* an option row under its quotation's first row shares its contractor,
-       quote number, date and PDF, and does not say them again */
+       quote number, date and PDF; it says the contractor again, in grey, and
+       nothing else */
     var same = !g.first;
     /* whether the Status cell carries the read button: the panel offers it
        whenever this does not */
     var stRead = !x.bestValue && !x.carried && x.total == null && x.unpriced;
-    var st = x.bestValue
-      ? '<span class="qst best">★ Best value</span>'
-      : x.carried
+    /* One word for the quote the totals use: counted. The row the reading named
+       as better value says so only while it is not the one counted. */
+    var st = x.carried
       ? '<span class="qst ' + (x.override ? "over" : "sel") + '">' +
         (x.override ? "Counted ⚑" : "Counted in totals") + "</span>"
+      : x.bestValue
+      ? '<span class="qst best">★ Better value</span>'
       /* the radio and the green row already say which one counts; a grey
          "Not counted" on every other row said nothing more */
       : (x.total != null ? ''
@@ -6966,37 +7037,40 @@ function edJobCardHTML(j, ji) {
         esc(f.name.length > 16 ? f.name.slice(0, 15) + "…" : f.name) + "</a>" +
         (xo ? '<span class="fx" data-act="delfile" data-fi="' + fi + '" title="Remove attachment">✕</span>' : "");
     }).join("");
+    /* the quotation's files and where the row stands, on one line under the
+       contractor they belong to: the read button is beside the file it reads */
+    var att = '<div class="qsub"><div class="qatt" data-l="Attachments">' + files +
+      '<button class="qadd" type="button" data-act="attach" title="' +
+      (files ? "Attach another quotation to this row"
+             : "Attach the contractor\u2019s quotation \u2014 Claude reads it and fills this row in") +
+      '">' + (files ? "+" : "\u{1F4CE} Attach") + "</button></div>" +
+      (st ? '<div class="qstat" data-l="Status">' + st + "</div>" : "") + "</div>";
     h.push('<tr class="qrow' + (x.carried ? " picked" : "") + (same ? " qsame" : "") + '" data-bi="' + bi + '">' +
       '<td class="c-pick"><input type="radio" name="pick-' + esc(j.id) + '" data-act="pick"' +
-      (x.carried ? " checked" : "") + ' title="Carry this quote in the report totals"></td>' +
+      (x.carried ? " checked" : "") + ' title="Count this quote in the report totals"></td>' +
       (same
         /* said again, quietly: a picked option row that names no one reads as a
            quote from nobody. It is changed on the quotation's first row. */
         ? '<td class="c-same" data-l="Contractor"><span title="Same quotation as the row above — change it there">' +
-          esc(b.contractor) + '</span></td><td class="c-same" data-l="Quote #"><span>' +
-          esc(b.qno == null ? "" : b.qno) + "</span></td>"
-        : '<td data-l="Contractor"><input type="text" value="' + esc(b.contractor) + '" data-f="contractor" placeholder="Contractor"></td>' +
-          '<td data-l="Quote #"><input type="text" value="' + esc(b.qno == null ? "" : b.qno) + '" data-f="qno" placeholder="—"></td>') +
+          esc(b.contractor) + "</span>" + att + "</td>"
+        : '<td data-l="Contractor"><input type="text" value="' + esc(b.contractor) + '" data-f="contractor" placeholder="Contractor">' +
+          att + "</td>") +
       '<td class="c-amt" data-l="Amount (CAD)"><input type="text" inputmode="decimal" value="' + (b.amount == null ? "" : esc(edAmt(b.amount))) +
       '" data-f="amount" placeholder="waiting…"></td>' +
       '<td data-l="HST"><select data-f="hst"><option value="no"' + (!b.hst ? " selected" : "") + ">Excluded</option>" +
       '<option value="yes"' + (b.hst ? " selected" : "") + ">Included</option></select></td>" +
       '<td data-l="Notes"><input type="text" value="' + esc(b.notes) + '" data-f="notes" placeholder="scope note"></td>' +
-      '<td data-l="Attachments"><div class="qatt">' + files +
-      '<button class="qadd" type="button" data-act="attach" title="' +
-      (files ? "Attach another quotation to this row"
-             : "Attach the contractor\u2019s quotation \u2014 Claude reads it and fills this row in") +
-      '">' + (files ? "+" : "\u{1F4CE} Attach") + "</button></div></td>" +
-      '<td data-l="Status">' + st + "</td>" +
-      '<td class="c-act"><button class="qmore" type="button" data-act="qmore" title="More for this quote">⋯</button></td></tr>');
+      '<td class="c-act"><button class="qmore" type="button" data-act="qmore" title="More for this quote"' +
+      ' aria-label="More for this quote" aria-expanded="' + (xo ? "true" : "false") + '">More</button></td></tr>');
     if (xo) {
       var isOpt = !!(b.optOf && b.optOf.okey);
-      /* what the quotation's rows share — its date, how long it holds, reading
-         it again — is on its first row; an option row below has only its own
-         removal. Attaching is the "+" in the row, and an unpriced row's read
-         is the button in its Status cell, so neither is repeated here. */
-      h.push('<tr class="qrow qxtra" data-bi="' + bi + '"><td colspan="9"><div class="xin">' +
+      /* what the quotation's rows share — its number, its date, how long it
+         holds, reading it again — is on its first row; an option row below has
+         only its own removal. Attaching is the "+" in the row, and an unpriced
+         row's read is the button beside its file, so neither is repeated here. */
+      h.push('<tr class="qrow qxtra" data-bi="' + bi + '"><td colspan="6"><div class="xin">' +
         (same ? "" :
+          '<label>Quote # <input type="text" value="' + esc(b.qno == null ? "" : b.qno) + '" data-f="qno" placeholder="—"></label>' +
           '<label>Quote date <input type="date" value="' + esc(b.qdate || "") + '" data-f="qdate"></label>' +
           '<label>Valid <input type="number" min="1" style="width:64px" value="' + esc(b.validDays || 60) + '" data-f="validDays"> days</label>' +
           (bidExpired(b) ? ' <span class="expired">⚠ expired</span>' : "")) +
@@ -7017,15 +7091,16 @@ function edJobCardHTML(j, ji) {
     /* what Claude read, shown under the row it belongs to whether or not the
        row happens to be expanded */
     if (bidRead && bidRead.jid === j.id && bidReadSync(j) && bidRead.bi === bi)
-      h.push('<tr class="qrow qxtra" data-bi="' + bi + '"><td colspan="9">' +
+      h.push('<tr class="qrow qxtra" data-bi="' + bi + '"><td colspan="6">' +
         bidReadPanelHTML(j.id, bi) + "</td></tr>");
   });
   h.push("</tbody></table></div>");
   if (typeof j.pick === "number" && c.bids[j.pick] && c.bids[j.pick].override) {
-    h.push('<p class="updempty" style="color:var(--amber)">⚑ Carrying ' +
+    h.push('<p class="updempty" style="color:var(--amber)">⚑ Counting ' +
       esc((j.bids[j.pick].contractor || "this quote").trim() || "this quote") +
-      ' instead of the lowest quote — the board’s copy says “✓ Selected”. ' +
-      '<button class="edbtn" type="button" data-act="pickauto" style="font-size:13px;padding:3px 9px">Use the lowest again</button></p>');
+      ' instead of the lowest quote — the board’s copy says “' +
+      (c.bids[j.pick].bestValue ? "★ Best value" : "✓ Counted in totals") + '”. ' +
+      '<button class="edbtn" type="button" data-act="pickauto" style="font-size:13px;padding:3px 9px;min-height:34px">Use the lowest again</button></p>');
   }
   h.push(qcCardHTML(j));       /* what each of these prices actually buys */
   h.push("</div>");
@@ -7037,7 +7112,8 @@ function edJobCardHTML(j, ji) {
      back the decision date, award and note from the fields directly above it.
      The tabs already sort the jobs by status. What is left here is the only
      thing that was ever news: what the board actually decided, in its words. */
-  h.push(minJobLinksHTML(j));
+  h.push(minJobLinksHTML(j, updFirst ? 3 : 2));
+  if (!updFirst) h.push(updSec);
   return h.join("") + "</div></div>";
 }
 
@@ -7058,26 +7134,27 @@ function edRailHTML() {
   if (sg.stopped) { stage = statusLabel(j.status); next = ""; }
   if (sg.doneJob) { stage = "Complete"; next = ""; }
   function row(k, v) { return '<div class="rrow"><span class="k">' + k + '</span><span class="v">' + v + "</span></div>"; }
-  var h = ['<aside class="ed-rail"><h3>Job summary</h3>'];
-  h.push('<div style="margin-bottom:10px"><span class="jchip st-' + esc(j.status || "quoted") + '">' +
-    esc(statusLabel(j.status || "quoted")) + "</span></div>");
-  h.push(row("Job", j.archived ? "archived" : "#" + esc(j.no)));
-  h.push(row("Title", esc(j.desc || "—")));
-  h.push('<div class="rsep"></div>');
+  /* The job's number, title, status and progress are on the card this panel
+     sits beside, so they are not said again here. */
+  /* …but which job this is has to be said, because on a narrow screen the
+     panel sits under the whole list and it holds Archive and Delete. */
+  var h = ['<aside class="ed-rail"><h3>Job summary</h3><p class="ed-railjob">' +
+    (j.archived ? "" : "#" + esc(j.no) + " · ") + esc(j.desc || "Untitled job") + "</p>"];
+  /* set to today when the job is created; the manager can correct it to when
+     the work was actually raised */
+  h.push(row("Date added", '<input type="date" value="' + esc(j.created || "") + '" data-railf="created" title="When ' +
+    (j.archived ? "this job" : "job #" + esc(j.no)) + ' was raised" aria-label="Date added">'));
   h.push(row("Current stage", esc(stage)));
   if (next) h.push(row("Waiting on", esc(next)));
   h.push(row("Decision date", esc(j.statusDate || "—")));
   h.push(row("Awarded to", esc(j.awardedTo || "—")));
   h.push('<div class="rsep"></div>');
   h.push(row("Lowest price", '<span class="money">' + (low == null ? "—" : money(low)) + "</span>"));
-  h.push(row("Quote carried", '<span class="money' + (carried && carried.override ? "" : " good") + '">' +
+  h.push(row("Quote counted", '<span class="money' + (carried && carried.override ? "" : " good") + '">' +
     (carried ? money(carried.total) + (carried.override ? " ⚑" : "") : "—") + "</span>"));
   h.push(row("Counted in report", '<span class="money good">' + money(c.cost) + "</span>"));
   if (c.likeForLike === false)
     h.push('<div class="rrow"><span class="k">Same scope</span><span class="v" style="color:var(--amber);font-weight:650">No — see the reading</span></div>');
-  if (sg.overall != null)
-    h.push('<div class="rrow"><span class="k">Progress</span><span class="v"><span class="jbar" style="display:inline-block;vertical-align:middle">' +
-      '<span style="width:' + sg.overall + '%"></span></span> ' + sg.overall + "%</span></div>");
   h.push('<div class="rsep"></div><div class="qa">' +
     '<button class="edbtn" type="button" data-act="jpreview">👁 Preview this job</button>' +
     '<button class="edbtn" type="button" data-act="jdup">⧉ Duplicate job</button>' +
@@ -7091,7 +7168,10 @@ function edRailHTML() {
 
 /* ---------- other sections ---------- */
 function edOverviewHTML(M) {
-  var h = [edSecHead("Overview", "The names on the report’s letterhead, the annual budget line, and the AI narrative.")];
+  /* What a manager changes about the report itself. The keys, the model
+     pickers and the sending address are set up once by the owner, so they are
+     on his Settings page and not here. */
+  var h = [edSecHead("Report details", "The names on the report’s letterhead, the annual budget line, the AI narrative and the alerts.")];
   h.push('<div class="ecard esettings"><div class="ehead"><strong>Report settings</strong>' +
     '<span style="font-size:13px;color:var(--ink2)">— shown on the report header and footer</span></div><div class="ebids">');
   [["title", "Report title"], ["condoName", "Condominium name"], ["regNo", "Registration number"],
@@ -7109,11 +7189,14 @@ function edOverviewHTML(M) {
       "The stock photo is in use \u2014 upload a picture of the building to replace it.") +
     '</span></div></div></div>');
   h.push('<p class="edithint" style="margin:6px 0 0;font-size:13px">Section headings are edited in the report itself — ' +
-    "open <strong>Preview report</strong> and click any heading to rename it.</p></div></div>");
+    "press <strong>Report</strong> at the top and click any heading to rename it.</p></div></div>");
   h.push(aiCardHTML());
-  h.push(qcEngineCardHTML());
   h.push(alertCardHTML());
   h.push(intakeCardHTML());
+  /* The owner chooses the model on his Settings page. A manager who is not
+     the owner has no Settings page, and could choose it here before — so for
+     him it stays here. */
+  if (!isOwner()) h.push(qcEngineCardHTML());
   return h.join("");
 }
 function edVotingHTML() {
@@ -7128,7 +7211,7 @@ function edVotingHTML() {
 }
 function edSettingsHTML(M) {
   var tpl = M.template === "classic" ? "classic" : "packet";
-  var h = [edSecHead("Settings", "Who can open the report, how it looks, and the data tools.")];
+  var h = [edSecHead("Settings", "Who can open the report, how it looks, the data tools, and the keys and models behind the AI and the email.")];
   h.push('<div class="ecard esettings"><div class="ehead"><strong>Report design</strong>' +
     '<span style="font-size:13px;color:var(--ink2)">— the layout every reader sees</span></div><div class="ebids">');
   h.push('<div class="esrow"><label>Design</label><select data-mf="template">' +
@@ -7147,6 +7230,10 @@ function edSettingsHTML(M) {
     '<p class="rephint" style="margin:10px 0 0">A copy of the whole report is kept every day it changes, and the ' +
     'database itself is backed up nightly and weekly by Firebase. Nothing here can be lost by one wrong click.</p>' +
     "</div></div>");
+  /* set up once and then left alone: which model reads the quotes, the keys,
+     and the address the alerts are sent from */
+  h.push(qcEngineCardHTML());
+  h.push(plumbCardHTML());
   return h.join("");
 }
 
@@ -7370,9 +7457,9 @@ function qcCardHTML(j) {
       h.push('<p class="qcbest"><strong>Better value for ' + esc(cp.bestBasis) +
         ', on what is written:</strong> ' +
         esc((bj.b.contractor || "").trim() || "quote " + (cp.best + 1)) + " — " + esc(cp.bestWhy) +
-        (carried ? ' <span class="qcok">✓ this is the quote the totals carry</span>'
+        (carried ? ' <span class="qcok">✓ this quote is counted in the totals</span>'
           : ' <button class="edbtn" type="button" data-act="qc-carry" data-bi="' + cp.best +
-            '" style="font-size:13px;padding:3px 9px">Carry this quote instead</button>') + "</p>");
+            '" style="font-size:13px;padding:3px 9px">Count this quote instead</button>') + "</p>");
     }
   }
   (cp.cautions || []).forEach(function (c) {
@@ -7492,15 +7579,62 @@ function alertCardHTML() {
     '" placeholder="sarah@example.com, someone@example.com">' +
     '<div class="savenote">Separate addresses with a comma. ' + esc(LOG_EXEMPT[0]) +
     ' is always included. Board members are not emailed — they see the same list at the top of the report.</div></div></div>');
-  h.push('<div class="esrow"><label>Sent from</label><div style="flex:1">' +
-    '<input type="text" data-alf="from" value="' + esc(cfg.from) + '">' +
-    '<div class="savenote">Resend only delivers to your own address until a domain is verified with them — ' +
-    'verify one and put an address at that domain here to reach anyone else.</div></div></div>');
   h.push('<div class="esrow"><label>Daily message</label><div style="flex:1">' +
     '<label class="echk" style="font-weight:400"><input type="checkbox" data-alf="enabled"' +
     (cfg.enabled ? " checked" : "") + "> send it</label>" +
     '<div class="savenote">Checked at 8am. A date is announced the day it comes into range, and again in ' +
-    'Monday\u2019s summary if it is still open — never the same thing every morning.</div></div></div>');
+    'Monday\u2019s summary if it is still open — never the same thing every morning.</div>' +
+    (alertKeyState === "unset" ? '<div class="savenote">No email key is saved yet, so nothing is emailed — ' +
+      'the list still shows on the report. The owner adds the key in Settings.</div>' : "") +
+    "</div></div>");
+  h.push('<div class="esrow"><label></label><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">' +
+    '<button class="btn primary" data-act="alert-send" type="button">\u{1F4E8} Send it to me now</button>' +
+    '<span class="savenote" id="alertStatus">' + esc(alertMsg) + "</span></div></div>");
+  h.push('<div class="esrow"><label>Right now</label><div style="flex:1">' +
+    (items.length
+      ? '<div class="savenote">' + items.length + " item" + (items.length === 1 ? "" : "s") +
+        " would be listed: " + esc(items.slice(0, 3).map(function (i) { return i.title; }).join("; ")) +
+        (items.length > 3 ? "; …" : "") + "</div>"
+      : '<div class="savenote" style="color:var(--good)">Nothing is coming up inside these windows.</div>') +
+    "</div></div>");
+  h.push("</div></div>");
+  return h.join("");
+}
+/* The owner's side of the same two features, shown on his Settings page: the
+   Claude key the narrative is written with, the address the alerts are sent
+   from, and the key that sends them. The fields, their ids and their handlers
+   are the ones that used to sit in the two cards above — only the place moved.
+   A key goes in through a password field and is never shown again. */
+function plumbCardHTML() {
+  var h = ['<div class="ecard esettings" id="plumbCard"><div class="ehead"><strong>Keys and sending address</strong>' +
+    '<span style="font-size:13px;color:var(--ink2)">— what the AI narrative and the alert emails run on</span></div><div class="ebids">'];
+  if (!cloud.on) {
+    h.push('<p class="edithint" style="margin:4px 0">Available on the live site (cloud copy) only.</p></div></div>');
+    return h.join("");
+  }
+  var aiRow = '<div style="display:flex;gap:8px;margin-top:6px">' +
+    '<input type="password" id="aiKeyInput" placeholder="paste the key here (owner only)" style="flex:1" autocomplete="off">' +
+    '<button class="btn" data-act="ai-savekey" type="button">Save key</button></div>' +
+    '<div class="savenote" style="margin-top:4px">Stored server-side in Firebase. No browser — not even the property manager’s — can read it back; only the AI Cloud Function uses it.</div>';
+  h.push('<div class="esrow"><label>Narrative key</label><div style="flex:1">');
+  if (aiKeyState === "set") {
+    h.push('<div class="savenote" style="color:var(--good);font-weight:600">✓ A key is saved server-side — nothing to do here.' +
+      (aiShowKeyRow ? "" : ' <button class="btn ghost" data-act="ai-replacekey" type="button" style="margin-left:6px">Replace key…</button>') +
+      "</div>");
+    if (aiShowKeyRow) h.push(aiRow);
+  } else if (aiKeyState === "unset") {
+    h.push('<div class="savenote">No key saved yet — paste one below (from console.anthropic.com).</div>' + aiRow);
+  } else {
+    h.push('<div class="savenote">Checking whether a key is saved…</div>');
+    if (aiShowKeyRow) h.push(aiRow);
+    else h.push('<div style="margin-top:4px"><button class="btn ghost" data-act="ai-replacekey" type="button">Set or replace key…</button></div>');
+  }
+  h.push('<div class="savenote" id="aiStatus"></div></div></div>');
+  var cfg = alertCfg();
+  h.push('<div class="esrow"><label>Alerts sent from</label><div style="flex:1">' +
+    '<input type="text" data-alf="from" value="' + esc(cfg.from) + '">' +
+    '<div class="savenote">Resend only delivers to your own address until a domain is verified with them — ' +
+    'verify one and put an address at that domain here to reach anyone else.</div></div></div>');
   var keyRow = '<div style="display:flex;gap:8px;margin-top:6px">' +
     '<input type="password" id="alertKeyInput" placeholder="paste the Resend API key (owner only)" style="flex:1" autocomplete="off">' +
     '<button class="btn" data-act="alert-savekey" type="button">Save key</button></div>' +
@@ -7516,17 +7650,7 @@ function alertCardHTML() {
     h.push('<div class="savenote">Checking…</div>');
     if (alertShowKeyRow) h.push(keyRow);
   }
-  h.push("</div></div>");
-  h.push('<div class="esrow"><label></label><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">' +
-    '<button class="btn primary" data-act="alert-send" type="button">\u{1F4E8} Send it to me now</button>' +
-    '<span class="savenote" id="alertStatus">' + esc(alertMsg) + "</span></div></div>");
-  h.push('<div class="esrow"><label>Right now</label><div style="flex:1">' +
-    (items.length
-      ? '<div class="savenote">' + items.length + " item" + (items.length === 1 ? "" : "s") +
-        " would be listed: " + esc(items.slice(0, 3).map(function (i) { return i.title; }).join("; ")) +
-        (items.length > 3 ? "; …" : "") + "</div>"
-      : '<div class="savenote" style="color:var(--good)">Nothing is coming up inside these windows.</div>') +
-    "</div></div>");
+  h.push('<div class="savenote" id="alertStatus">' + esc(alertMsg) + "</div></div></div>");
   h.push("</div></div>");
   return h.join("");
 }
@@ -7551,26 +7675,10 @@ function aiCardHTML() {
   if (!cloud.on) {
     h.push('<p class="edithint" style="margin:4px 0">Available on the live site (cloud copy) only.</p>');
   } else {
-    var keyRow = '<div style="display:flex;gap:8px;margin-top:6px">' +
-      '<input type="password" id="aiKeyInput" placeholder="paste the key here (owner only)" style="flex:1" autocomplete="off">' +
-      '<button class="btn" data-act="ai-savekey" type="button">Save key</button></div>' +
-      '<div class="savenote" style="margin-top:4px">Stored server-side in Firebase. No browser — not even the property manager’s — can read it back; only the AI Cloud Function uses it.</div>';
-    h.push('<div class="esrow"><label>API key</label><div style="flex:1">');
-    if (aiKeyState === "set") {
-      h.push('<div class="savenote" style="color:var(--good);font-weight:600">✓ A key is saved server-side — nothing to do here.' +
-        (aiShowKeyRow ? "" : ' <button class="btn ghost" data-act="ai-replacekey" type="button" style="margin-left:6px">Replace key…</button>') +
-        "</div>");
-      if (aiShowKeyRow) h.push(keyRow);
-    } else if (aiKeyState === "unset") {
-      h.push('<div class="savenote">No key saved yet — the owner pastes one below (from console.anthropic.com).</div>' + keyRow);
-    } else {
-      h.push('<div class="savenote">' +
-        (cloud.user ? "Checking whether a key is saved…" : "Sign in to check the key status and generate text.") +
-        "</div>");
-      if (aiShowKeyRow) h.push(keyRow);
-      else h.push('<div style="margin-top:4px"><button class="btn ghost" data-act="ai-replacekey" type="button">Set or replace key…</button></div>');
-    }
-    h.push("</div></div>");
+    /* the key itself is the owner's, in Settings; here it is only worth a
+       line when there is none, because then the button below cannot work */
+    if (aiKeyState === "unset")
+      h.push('<p class="edithint" style="margin:4px 0;font-size:13px">No key is saved yet, so the narrative cannot be written. The owner adds the key in Settings.</p>');
     h.push('<div class="esrow"><label></label><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">' +
       '<button class="btn primary" data-act="ai-generate" type="button">✨ Write narrative</button>' +
       (state.ai ? '<button class="btn danger" data-act="ai-remove" type="button">Remove from report</button>' : "") +
@@ -7782,6 +7890,13 @@ document.getElementById("editor").addEventListener("change", function (e) {
   if (dirf != null) {                                  /* contractor-directory field */
     var drow = dirState.list[+e.target.dataset.di];
     if (drow) { drow[dirf] = e.target.value; dirSave(); }
+    return;
+  }
+  /* the summary panel is not a job card: its one field belongs to the job it describes */
+  if (e.target.dataset.railf === "created") {
+    var rj = null;
+    state.jobs.forEach(function (x) { if (x.id === edSel) rj = x; });
+    if (rj) { rj.created = e.target.value; persist(); renderEditor(); renderReport(); }
     return;
   }
   var card = e.target.closest(".ecard"); if (!card) return;
@@ -8221,15 +8336,8 @@ function edWorkspaceAction(act, el, e) {
       if (t) t.click();
       return true;
     }
-    case "edpreview": setView("report"); return true;
     case "photo-pick": startPhotoUpload(); return true;
     case "photo-clear": clearPhoto(); return true;
-    case "edsave":
-      /* everything is already saved as it is typed — this is the reassurance
-         button, so it re-saves and stamps the header chip (no re-render, or
-         the timestamp would be wiped by the fresh markup) */
-      persist("Saved " + new Date().toLocaleTimeString());
-      edSaved = true; return true;
     case "edbucket": {
       var bk = el.closest("[data-bucket]");
       if (bk) { edBucket = bk.getAttribute("data-bucket"); renderEditor(); }
@@ -8286,16 +8394,16 @@ function edWorkspaceAction(act, el, e) {
       var pj = state.jobs[+pc.dataset.ji]; if (!pj) return true;
       var bi = +pr.dataset.bi, bd = pj.bids[bi];
       if (!bd || bidTotal(bd) == null) {
-        alert("That quote has no amount yet — enter the amount before carrying it in the totals.");
+        alert("That quote has no amount yet — enter the amount before counting it in the totals.");
         renderEditor(); return true;
       }
       /* picking the quote the rules would have chosen anyway = back to automatic */
       var auto = jobCalcAutoIndex(pj);
       delete pj.pickBy;                      /* chosen by hand: hers from here on */
-      if (auto === bi) { delete pj.pick; persist(null, ['Job ' + pj.no + ': carrying the lowest quote again'], pj.id); }
+      if (auto === bi) { delete pj.pick; persist(null, ['Job ' + pj.no + ': counting the lowest quote again'], pj.id); }
       else {
         pj.pick = bi;
-        persist(null, [jobLabel(pj) + ": carrying " +
+        persist(null, [jobLabel(pj) + ": counting " +
           ((bd.contractor || "").trim() || "a higher quote") + " " + money(bidTotal(bd)) +
           " instead of the lowest quote"], pj.id);
       }
@@ -8373,7 +8481,7 @@ function edWorkspaceAction(act, el, e) {
       if (!cbd || bidTotal(cbd) == null) return true;
       delete cj.pickBy;
       if (jobCalcAutoIndex(cj) === cbi) delete cj.pick; else cj.pick = cbi;
-      persist(null, [jobLabel(cj) + ": carrying " +
+      persist(null, [jobLabel(cj) + ": counting " +
         ((cbd.contractor || "").trim() || "another quote") + " " + money(bidTotal(cbd)) +
         " — the quotes are not for the same scope"], cj.id);
       renderEditor(); renderReport(); return true;
@@ -8382,7 +8490,7 @@ function edWorkspaceAction(act, el, e) {
       var ac = el.closest(".jcard"); if (!ac) return true;
       var aj = state.jobs[+ac.dataset.ji]; if (!aj) return true;
       delete aj.pick;
-      persist(null, ['Job ' + aj.no + ': carrying the lowest quote again'], aj.id);
+      persist(null, ['Job ' + aj.no + ': counting the lowest quote again'], aj.id);
       renderEditor(); renderReport(); return true;
     }
     /* --- summary-rail tools --- */
@@ -8435,9 +8543,23 @@ function edWorkspaceAction(act, el, e) {
     case "conadd": {
       /* no start date is guessed: a contract rarely begins the day it is filed,
          and a date sitting in the box would fight the one read off the document */
-      conState.list.push({ id: genId(), contractor: "", title: "", start: "", end: "",
-        renew: false, noticeDays: "", amount: "", period: "year", notes: "", files: [] });
+      var cnew = { id: genId(), contractor: "", title: "", start: "", end: "",
+        renew: false, noticeDays: "", amount: "", period: "year", notes: "", files: [] };
+      conState.list.push(cnew);
+      conOpen[cnew.id] = true;                   /* the one just added is the one being filled in */
       conSave(); renderEditor(); return true;
+    }
+    /* open or close one contract's form; the keyboard stays on its line */
+    case "contoggle": {
+      var ct = el.closest("[data-cid]"); if (!ct) return true;
+      var ctc = conById(ct.dataset.cid); if (!ctc) return true;
+      conOpen[ctc.id] = !conIsOpen(ctc);
+      renderEditor();
+      Array.prototype.forEach.call(document.querySelectorAll('#editor [data-act="contoggle"]'), function (b) {
+        var bc = b.closest("[data-cid]");
+        if (bc && bc.dataset.cid === ctc.id) b.focus();
+      });
+      return true;
     }
     case "conupclose": { conUpMsg = null; renderEditor(); return true; }
     case "condel": {
@@ -8604,7 +8726,22 @@ document.getElementById("editor").addEventListener("drop", function (e) {
   if (m) m.scrollIntoView({ block: "nearest" });
 });
 
-/* ---------- the manager's side of the register ---------- */
+/* ---------- the manager's side of the register ----------
+   Which contracts are open, by id. Kept in memory only, so it lasts while the
+   page is re-drawn and is forgotten on a reload. A contract with nothing in
+   it yet is open without being asked: it is there to be filled in. */
+var conOpen = {};
+function conIsOpen(c) {
+  /* a contract with something to say — an upload note, a reading under way or
+     finished, a reading that failed — is open, or the message is never seen */
+  if (conAiBusy === c.id || (conAiMsg && conAiMsg.cid === c.id) ||
+      (conAiPending && conAiPending.cid === c.id) || (conUpMsg && conUpMsg.cid === c.id)) return true;
+  if (conOpen[c.id] != null) return !!conOpen[c.id];
+  /* remembered once opened this way, so it does not shut the moment the
+     contractor is chosen and the form is drawn again */
+  if (!(c.contractor || "").trim() && !(c.title || "").trim()) conOpen[c.id] = true;
+  return !!conOpen[c.id];
+}
 function conCardHTML() {
   var h = ['<div class="ecard esettings"><div class="ehead"><strong>Contract register</strong>' +
     '<span class="spacer"></span><button class="edbtn prim" type="button" data-act="conadd">+ Add contract</button></div>' +
@@ -8622,11 +8759,25 @@ function conCardHTML() {
     var pOpts = CON_PERIODS.map(function (pp) {
       return '<option value="' + pp[0] + '"' + ((c.period || "year") === pp[0] ? " selected" : "") + ">" + pp[1] + "</option>";
     }).join("");
-    h.push('<div class="ecard" style="margin:0 0 12px" data-cid="' + esc(c.id) + '">' +
-      '<div class="jhead" style="cursor:default"><span class="jchip ' +
-        (k.state === "expired" ? "prio" : (k.state === "soon" ? "st-scheduled" : "st-approved")) + '">' + esc(k.label) + "</span>" +
-      '<strong style="flex:1 1 auto;min-width:0">' + esc((c.contractor || "New contract")) + "</strong>" +
-      '<button class="jdel" type="button" data-act="condel" title="Delete this contract">\u{1F5D1}</button></div>' +
+    var isOpen = conIsOpen(c);
+    /* the closed line: who, what for, until when, and how it stands */
+    /* the date is said once: left out where the label beside it already
+       carries it (no end date, expired, renews on…), and a renewal date that
+       has already gone by is not called a renewal */
+    var endDay = k.termEnd || c.end;
+    var endTxt = (!c.end || /^(Renews|Expired|No end date)/.test(k.label || "")) ? ""
+      : (c.renew && conDaysUntil(endDay) >= 0 ? "Renews " : "Ends ") + jdDate(endDay);
+    var line = '<div class="ecard" style="margin:0 0 12px" data-cid="' + esc(c.id) + '">' +
+      '<div class="conline"><button class="conlinebtn" type="button" data-act="contoggle" aria-expanded="' +
+        (isOpen ? "true" : "false") + '"><span class="concaret" aria-hidden="true">' + (isOpen ? "\u25BE" : "\u25B8") + "</span>" +
+      '<strong class="conlwho">' + esc((c.contractor || "New contract")) + "</strong>" +
+      '<span class="conlwhat">' + esc(c.title || "") + "</span>" +
+      '<span class="conlend">' + esc(endTxt) + "</span>" +
+      '<span class="jchip ' +
+        (k.state === "expired" ? "prio" : (k.state === "soon" ? "st-scheduled" : "st-approved")) + '">' + esc(k.label) + "</span></button>" +
+      '<button class="jdel" type="button" data-act="condel" title="Delete this contract">\u{1F5D1}</button></div>';
+    if (!isOpen) { h.push(line + "</div>"); return; }
+    h.push(line +
       '<div class="jbody"><div class="conedit">' +
       '<div class="f wide"><label>Contractor</label><select data-conf="contractor">' + opts + "</select></div>" +
       '<div class="f wide"><label>What it covers</label><input type="text" data-conf="title" value="' +
@@ -8638,18 +8789,19 @@ function conCardHTML() {
       '<div class="f"><label>Charged</label><select data-conf="period">' + pOpts + "</select></div>" +
       '<div class="f"><label>Yearly increase (%)</label><input type="text" inputmode="decimal" data-conf="escPct" value="' +
         esc(c.escPct === "" || c.escPct == null ? "" : c.escPct) + '" placeholder="none"></div>' +
+      '<div class="consub">Renewal terms</div>' +
       '<div class="f"><label>Renews automatically</label><label class="echk" style="margin:0;font-weight:400">' +
         '<input type="checkbox" data-conf="renew"' + (c.renew ? " checked" : "") + "> yes</label></div>" +
       (c.renew ? '<div class="f"><label>Each renewal (years)</label><input type="text" inputmode="numeric" data-conf="renewYears" value="' +
         esc(c.renewYears === "" || c.renewYears == null ? "" : c.renewYears) + '" placeholder="e.g. 3"></div>' : "") +
+      '<div class="f"><label>Notice needed (days)</label><input type="text" inputmode="numeric" data-conf="noticeDays" value="' +
+        esc(c.noticeDays === "" || c.noticeDays == null ? "" : c.noticeDays) + '" placeholder="60"></div>' +
       ((k.now && k.now.year > 1) || k.rolled
         ? '<p class="rephint wide" style="grid-column:1/-1;margin:0">' + [
             k.now && k.now.year > 1 ? "Now " + money(k.now.amount) + " " + conPeriodLabel(c.period) +
               " (contract year " + k.now.year + ", +" + conNum(c.escPct) + "% a year)" : "",
             k.rolled ? "Renewed automatically \u2014 current term ends " + jdDate(k.termEnd) : ""
           ].filter(Boolean).join(" \u00b7 ") + "</p>" : "") +
-      '<div class="f"><label>Notice needed (days)</label><input type="text" inputmode="numeric" data-conf="noticeDays" value="' +
-        esc(c.noticeDays === "" || c.noticeDays == null ? "" : c.noticeDays) + '" placeholder="60"></div>' +
       '<div class="f wide"><label>Notes for the board</label><input type="text" data-conf="notes" value="' +
         esc(c.notes || "") + '" placeholder="anything the board should know"></div>' +
       '<div class="f wide"><label>Summary for the board</label>' +
@@ -8907,7 +9059,7 @@ document.getElementById("editor").addEventListener("change", function (e) {
   c[f] = (f === "renew") ? e.target.checked : e.target.value;
   conSave();
   if (f === "end" || f === "renew" || f === "noticeDays" || f === "contractor" || f === "amount" ||
-      f === "period" || f === "escPct" || f === "renewYears" || f === "start") renderEditor();
+      f === "period" || f === "escPct" || f === "renewYears" || f === "start" || f === "title") renderEditor();
   renderReport();
 });
 document.getElementById("editor").addEventListener("input", function (e) {
@@ -9646,10 +9798,11 @@ function minDelete(el) {
    and because the passage, not the PDF, is what a director is shown. */
 var MIN_QUOTE_MAX = 700;
 
-function minJobLinksHTML(j) {
+function minJobLinksHTML(j, n) {
   var links = j.minutes || [];
-  var h = ['<div class="jsec"><div class="jsechead"><span class="n">3</span><h4>Board decisions on file</h4></div>'];
-  if (!links.length)
+  var h = ['<div class="jsec"><div class="jsechead"><span class="n">' + (n || 3) + '</span><h4>Board decisions on file</h4></div>'];
+  /* a job still at Quoted has no decision to point at yet: the button is enough */
+  if (!links.length && (j.status || "quoted") !== "quoted")
     h.push('<p class="updempty" style="margin:2px 0 8px">Nothing linked yet. When the board decides this job, ' +
       "point at the passage in the minutes that says so.</p>");
   links.forEach(function (l, li) {
@@ -10278,6 +10431,13 @@ function conDir(name) {
    link and the passcode to. The signed PDFs sit behind that same passcode. */
 function canSeeContracts() {
   return isEditor() || isBoardMember() || conState.list.length > 0;
+}
+/* Whether the report carries a Contracts section at all. A board member with
+   an empty register was shown a heading over "No contracts recorded yet" —
+   nothing to read and nothing they can do about it. The manager still gets
+   the empty section, because it says where to add the first one. */
+function conSecShown() {
+  return canSeeContracts() && (isEditor() || conState.list.length > 0);
 }
 
 /* ---------- the property manager's own record of the week ----------
@@ -14033,7 +14193,7 @@ function coStatusHTML(r) {
   var cls = st === "completed" ? "codone" : APPROVED_SET[st] ? "coaward"
     : DEAD_SET[st] ? "codead" : "cowait";
   var sub = (r.c && r.c.priced > 1)
-    ? (x.override ? "carried over the lowest" : "lowest quote") : "only quote";
+    ? (x.override ? "counted over the lowest" : "lowest quote") : "only quote";
   return '<span class="costat ' + cls + '">' +
     esc(st === "quoted" ? "Awaiting the board" : statusLabel(st)) + "</span>" +
     '<div class="cosub">' + sub + "</div>";
@@ -14073,7 +14233,7 @@ function openContractorOverlay(name, jobsList) {
   if (t) t.textContent = String(name).trim() + (allPeriods ? " — quotes (all periods)" : " — quotes");
   var h = [];
   h.push('<p class="histempty" style="margin:0 0 6px">' + rows.length + " quote" + (rows.length === 1 ? "" : "s") +
-    " on record · carried on " + jn(bk.n) + ". Every amount includes HST.</p>");
+    " on record · counted on " + jn(bk.n) + ". Every amount includes HST.</p>");
   if (bk.n || out.n) {
     h.push('<div class="cobuck">');
     SPEND_BUCKETS.forEach(function (b) {
@@ -15735,6 +15895,15 @@ function updateReportsButton() {
   if (vl) vl.textContent = votesCache.open > 0 ? "Votes (" + votesCache.open + " open)" : "Votes";
   /* ---- More ▾ menu: hide editor-only tools from viewers/board members ---- */
   var ed = isEditor(), cv = canVoteView();
+  /* While the editor is on screen its own header carries the actions, so the
+     bar keeps only the brand, the Report | Edit data switch, the save status
+     and Sign out. The buttons stay in the page: the editor's menu and the
+     Settings page press them by proxy. */
+  var editing = ed && document.body.dataset.view === "edit";
+  /* Backups and earlier versions are on the owner's Settings page. A manager
+     who is not the owner cannot open that page, so she keeps them here. */
+  var tools = ed && !isOwner();
+  if (vb && editing) vb.style.display = "none";
   var inArtifact = !!(window.claude && window.claude.downloads);
   function setDisp(id, show) { var el = document.getElementById(id); if (el) el.style.display = show ? "" : "none"; }
   setDisp("btnDash", ed);        /* totals across every period — editor only */
@@ -15743,15 +15912,15 @@ function updateReportsButton() {
   /* Decision log — only votes were ever written to it. With voting put away it
      stays reachable as a record of what happened, but only for the manager. */
   setDisp("btnDecLog", VOTING_ON ? cv : ed);
-  setDisp("btnBackup", ed);      /* Backup / Restore / Reset — editor only */
-  setDisp("btnRestore", ed);
-  setDisp("btnPortable", ed && !inArtifact);
-  setDisp("btnVersions", ed);
+  setDisp("btnBackup", tools);   /* Backup / Restore — editor only */
+  setDisp("btnRestore", tools);
+  setDisp("btnPortable", tools && !inArtifact);
+  setDisp("btnVersions", tools);
   /* Report | Edit data is the manager's switch. A reader sees no switch at
      all — only, while nobody is signed in, a small way in for the manager. */
   setDisp("viewSeg", ed);
   setDisp("btnMgrIn", !ed && !cloud.user && (!cloud.on || !!cloud.authKnown));
-  setDisp("btnMore", ed || (VOTING_ON && cv));   /* hidden when nothing inside is available */
+  setDisp("btnMore", !editing && (ed || (VOTING_ON && cv)));   /* hidden when nothing inside is available */
   var tsel = document.getElementById("tplSelect");
   if (tsel) tsel.value = (state.meta && state.meta.template) || "classic";
   var btn = document.getElementById("btnReports");
@@ -15759,8 +15928,8 @@ function updateReportsButton() {
   /* ---- slim top bar for the Board Packet: the period picker lives in the sidebar
      (Reports archive) and Print lives in the report header, so drop them here ---- */
   var packet = activeTemplate() === "packet";
-  setDisp("btnReports", !packet && ed);   /* past reports are the manager's */
-  setDisp("btnPrint", !packet);
+  setDisp("btnReports", !packet && ed && !editing);   /* past reports are the manager's */
+  setDisp("btnPrint", !packet && !editing);
   var cs = document.getElementById("cloudStatus"); if (cs) cs.style.display = packet ? "none" : "";
   var ab = document.querySelector(".appbar"); if (ab) ab.classList.toggle("slim", packet);
 }
@@ -16039,9 +16208,6 @@ function pkStageClick(stp) {
 document.getElementById("report").addEventListener("input", function (e) {
   if (!e.target.classList.contains("pk-prange")) return;
   var card = e.target.closest(".pk-progcard"), v = +e.target.value;
-  var doneN = +e.target.dataset.donen || 4;
-  var fill = card.querySelector(".pk-pfill");
-  if (fill) fill.style.width = Math.round(100 * (doneN + v / 100) / 6) + "%";
   var out = card.querySelector(".pk-prangeval"); if (out) out.textContent = v + "%";
 });
 document.getElementById("report").addEventListener("change", function (e) {
