@@ -228,7 +228,7 @@ html { scroll-behavior:smooth; }
    kept on the figure itself, and a third of the height. The hairlines are the
    grid's own 1px gaps showing the container through, so a row that wraps is
    ruled in both directions without any first-child arithmetic. */
-.tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(136px,1fr));
+.tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
   background:var(--card); border:1px solid var(--line); border-radius:9px;
   overflow:hidden; margin:16px 0 8px; }
 /* the rules are drawn by each cell rather than by gaps showing the container
@@ -240,8 +240,8 @@ html { scroll-behavior:smooth; }
 .card, .group, .tablewrap, .chart { box-shadow:0 1px 3px rgba(30,40,51,.06); transition:box-shadow .18s, transform .18s; }
 .card:hover, .group:hover, .tablewrap:hover { box-shadow:0 4px 14px rgba(30,40,51,.10); }
 tbody tr:not(.bidrow):not(.subtotal):hover td { background:rgba(45,86,127,.05); }
-.tile .v { font-size:17.5px; font-weight:650; font-variant-numeric:tabular-nums; letter-spacing:-.01em; line-height:1.25; }
-.tile .l { font-size:max(10.5px,var(--fmin)); color:var(--ink2); margin-top:2px; }
+.tile .v { font-size:24px; font-weight:650; font-variant-numeric:tabular-nums; letter-spacing:-.01em; line-height:1.25; }
+.tile .l { font-size:15px; color:var(--ink2); margin-top:2px; }
 .tile .s { font-size:max(11px,var(--fmin)); color:var(--ink2); line-height:1.35; margin-top:2px; }
 .tile.hp .v { color:var(--prio); } .tile.sv .v { color:var(--good); } .tile.pd .v { color:var(--amber); }
 .tile.ap .v { color:#137333; }
@@ -949,15 +949,15 @@ body:has(#report.tpl-packet) .wrap { max-width:1560px; }
 .tpl-packet .panel .tablewrap { border:none; box-shadow:none; border-radius:0; }
 
 /* stat-card grid shared shell */
-.statgrid { display:grid; grid-template-columns:repeat(6,1fr); gap:12px; }
-@media screen and (max-width:1080px){ .statgrid { grid-template-columns:repeat(3,1fr); } }
+.statgrid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+@media screen and (max-width:1080px){ .statgrid { grid-template-columns:repeat(2,1fr); } }
 @media screen and (max-width:560px){ .statgrid { grid-template-columns:repeat(2,1fr); } }
 .statcard { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:13px 14px;
   box-shadow:0 1px 3px rgba(30,40,51,.06); }
 .statcard .sv-body { min-width:0; }
 .statcard .sv-ic { font-size:17px; line-height:1; }
-.statcard .sv-v { font-size:20px; font-weight:700; font-variant-numeric:tabular-nums; letter-spacing:-.01em; margin-top:7px; }
-.statcard .sv-l { font-size:max(12.5px,var(--fmin)); color:var(--ink2); margin-top:2px; }
+.statcard .sv-v { font-size:26px; font-weight:700; font-variant-numeric:tabular-nums; letter-spacing:-.01em; margin-top:7px; }
+.statcard .sv-l { font-size:15px; color:var(--ink2); margin-top:2px; }
 .statcard .sv-s { font-size:13px; color:var(--ink2); margin-top:1px; }
 .statcard.hp .sv-v { color:var(--prio); } .statcard.hp { border-top:3px solid var(--prio); }
 .statcard.sd { border-top:3px solid var(--accent); }
@@ -965,6 +965,13 @@ body:has(#report.tpl-packet) .wrap { max-width:1560px; }
 .statcard.pd .sv-v { color:var(--amber); } .statcard.pd { border-top:3px solid var(--amber); }
 .statcard.ap .sv-v { color:var(--good); } .statcard.ap { border-top:3px solid var(--good); }
 .statcard.tt { border-top:3px solid var(--ink); }
+/* The figures that left the headline row sit in one quiet line under it. Each
+   is still pressed to open the same list of jobs it opened as a card. */
+.statmore { display:flex; flex-wrap:wrap; gap:4px 24px; margin-top:12px; font-size:14px; color:var(--ink2); }
+.statmini { cursor:pointer; }
+.statmini b { color:var(--ink); font-variant-numeric:tabular-nums; text-decoration:underline; text-underline-offset:3px; }
+.statmini:hover b { color:var(--accent); }
+.statmini:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 
 /* donut + legend */
 .ov-donut { display:flex; gap:18px; align-items:center; flex-wrap:wrap; }
@@ -1173,16 +1180,20 @@ body:has(#report.tpl-packet) .wrap { max-width:1560px; }
 @media screen and (max-width:1000px){ .tpl-packet .pk-top-photo { min-height:130px; } .tpl-packet .pk-top-photo::before, .tpl-packet .pk-top-photo::after { display:none; } }
 /* stat band: full-width below the header, borderless with thin vertical dividers */
 .tpl-packet .pk-stats { padding:8px 22px 18px; border-top:1px solid var(--line-soft); }
-.tpl-packet .pk-stats .statgrid { grid-template-columns:repeat(6,1fr); gap:0; }
-@media screen and (max-width:1000px){ .tpl-packet .pk-stats .statgrid { grid-template-columns:repeat(3,1fr); row-gap:10px; } }
+/* Four figures in large type need about 240px each. Beside the rail that is
+   only there on a wide window, so below it they sit two and two. */
+.tpl-packet .pk-stats .statgrid { grid-template-columns:repeat(4,1fr); gap:0; }
+@media screen and (max-width:1320px){ .tpl-packet .pk-stats .statgrid { grid-template-columns:repeat(2,1fr); row-gap:14px; } }
 @media screen and (max-width:520px){ .tpl-packet .pk-stats .statgrid { grid-template-columns:repeat(2,1fr); } }
 .tpl-packet .pk-stats .statgrid { align-items:start; }
-/* min-width:0 keeps the 6 equal columns inside the grid (otherwise the wide
+/* min-width:0 keeps the equal columns inside the grid (otherwise the wide
    $ values force the tracks wider than the container and the last card slides
    under the photo) */
 .tpl-packet .pk-stats .statcard { border:none; box-shadow:none; border-radius:0; border-left:1px solid var(--line-soft);
   display:flex; align-items:flex-start; gap:9px; padding:4px 11px; min-width:0; }
 .tpl-packet .pk-stats .statcard:first-child { border-left:none; padding-left:0; }
+/* two and two: the card that starts the second row has no divider either */
+@media screen and (max-width:1320px){ .tpl-packet .pk-stats .statcard:nth-child(odd) { border-left:none; padding-left:0; } }
 /* amount and description in their own rows so every amount aligns on one baseline */
 .tpl-packet .pk-stats .statcard .sv-ic { margin-top:1px; }
 .tpl-packet .pk-stats .statcard .sv-body { display:flex; flex-direction:column; }
@@ -1199,38 +1210,32 @@ body:has(#report.tpl-packet) .wrap { max-width:1560px; }
 .tpl-packet .statcard .sv-v, .tpl-packet .savecard .sc-amt {
   font-family:"Avenir Next","Avenir","Segoe UI","Helvetica Neue",Arial,sans-serif;
   font-weight:700; letter-spacing:-.015em; font-feature-settings:"tnum"; }
-.tpl-packet .statcard .sv-v { font-size:24px; margin:0; }
+.tpl-packet .statcard .sv-v { font-size:28px; margin:0; }
 .tpl-packet .statcard .sv-l { margin-top:1px; }
 /* value colours to match the mockup: green Total/Saved/Approved, navy Standard, dark Pending */
 .tpl-packet .statcard.tt .sv-v { color:var(--good); }
 .tpl-packet .statcard.sd .sv-v { color:var(--accent); }
 .tpl-packet .statcard.pd .sv-v { color:var(--ink); }
-/* dense 4-up + bottom 2-up */
-.tpl-packet .pk-grid4 { display:grid; grid-template-columns:1fr 1fr 1.5fr 1fr; gap:14px; align-items:start; }
-/* two of the four panels hold tables — below ~1400px a quarter of the width
-   is not enough for them and the columns start breaking words */
-@media screen and (max-width:1400px){ .tpl-packet .pk-grid4 { grid-template-columns:1fr 1fr; } }
-@media screen and (max-width:680px){ .tpl-packet .pk-grid4 { grid-template-columns:1fr; } }
+/* 2-up rows. The high-priority table stands alone above the first of them,
+   at full width, so its columns never have to break a word. */
 .tpl-packet .pk-grid2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:start; }
 @media screen and (max-width:860px){ .tpl-packet .pk-grid2 { grid-template-columns:1fr; } }
 /* grid items must be allowed to shrink so their content wraps instead of
    overflowing (pk-shell clips overflow to keep the rounded corners) */
-.tpl-packet .pk-grid4 > *, .tpl-packet .pk-grid2 > *, .tpl-packet .pk-detail > * { min-width:0; }
+.tpl-packet .pk-grid2 > *, .tpl-packet .pk-detail > * { min-width:0; }
 .tpl-packet .brow { gap:0 8px; padding:5px 0; }
 .tpl-packet .blabel { font-size:13px; } .tpl-packet .bval { font-size:13px; }
 .tpl-packet .btrack { height:9px; margin-top:3px; }
 .tpl-packet .bjobs { display:none; }               /* drop the "· N" job count to save width */
 .tpl-packet .bsplit { font-size:max(10.5px,var(--fmin)); margin:3px 0 0; }
 .tpl-packet .bar { background:var(--pkg); }
-.tpl-packet .ov-donut { flex-direction:column; gap:10px; align-items:center; text-align:center; }
-.tpl-packet .ov-legend { align-self:stretch; }
 .tpl-packet .pk-note { margin-top:12px; background:var(--amber-soft); border:1px solid #ecd9b3; border-radius:8px;
   padding:9px 11px; font-size:max(11.5px,var(--fmin)); color:#7a5a12; line-height:1.4; }
-/* compact high-priority table — fixed layout so every column stays visible */
-.tpl-packet .pk-hptable table { font-size:13.5px; table-layout:fixed; width:100%; }
-.tpl-packet .pk-hptable th { letter-spacing:0; font-size:max(12px,var(--fmin)); padding:6px 5px 5px; }
+/* high-priority table — fixed layout so every column stays visible */
+.tpl-packet .pk-hptable table { font-size:15px; table-layout:fixed; width:100%; }
+.tpl-packet .pk-hptable th { letter-spacing:0; font-size:max(12px,var(--fmin)); padding:7px 8px 6px; }
 .tpl-packet .pk-hptable th, .tpl-packet .pk-hptable td { vertical-align:top; overflow-wrap:anywhere; }
-.tpl-packet .pk-hptable td { padding:5px 5px; }
+.tpl-packet .pk-hptable td { padding:8px 8px; }
 .tpl-packet .pk-hptable td.ctr, .tpl-packet .pk-hptable th.ctr { text-align:center; }
 .tpl-packet .pk-hptable td.money, .tpl-packet .pk-hptable th.money { white-space:normal; }
 .tpl-packet .hi-flag { color:var(--prio); font-weight:700; font-size:max(11px,var(--fmin)); }
@@ -1430,10 +1435,6 @@ body:has(#report.tpl-packet) .wrap { max-width:1560px; }
 .tpl-packet .pk-ssub { font-size:max(11px,var(--fmin)); color:var(--muted); font-variant-numeric:tabular-nums; }
 .tpl-packet .pk-sbar { flex:1 1 0; height:3px; margin-top:11px; background:#d7e2db; min-width:6px; border-radius:2px; }
 .tpl-packet .pk-sbar.done { background:var(--pkg); }
-/* % complete bar */
-.tpl-packet .pk-pbar { height:9px; border-radius:99px; background:#e4ece7; overflow:hidden; margin:10px 0 3px; }
-.tpl-packet .pk-pfill { display:block; height:100%; border-radius:99px; background:var(--pkg); }
-.tpl-packet .pk-plbl { font-size:max(12.5px,var(--fmin)); color:var(--muted); }
 /* dated update log */
 .tpl-packet .pk-upds { border-top:1px solid var(--line-soft); margin-top:11px; padding-top:9px; }
 .tpl-packet .pk-updhead { font-size:max(11px,var(--fmin)); font-weight:700; color:var(--ink2); margin-bottom:4px; }
@@ -1443,7 +1444,7 @@ body:has(#report.tpl-packet) .wrap { max-width:1560px; }
 .tpl-packet .pk-updt { min-width:0; color:var(--ink2); line-height:1.45; }
 .tpl-packet .pk-updmore { display:inline-block; margin-top:6px; font-size:max(12.5px,var(--fmin)); font-weight:700; color:var(--pkg); cursor:pointer; }
 .tpl-packet .pk-updmore:hover { text-decoration:underline; }
-/* update-row extras: photos/videos, internal + issue flags, job-health chip */
+/* update-row extras: photos/videos, internal + issue flags, the issue warning */
 .tpl-packet .pk-updmedia { display:flex; flex-wrap:wrap; gap:7px; margin-top:6px; }
 .tpl-packet .pk-updmedia .mtile { width:88px; height:66px; border-radius:7px; }
 /* An update row is already indented by its date on a phone, so the packet's
@@ -1466,7 +1467,6 @@ body:has(#report.tpl-packet) .wrap { max-width:1560px; }
   text-decoration:underline dotted; text-underline-offset:2px; }
 .tpl-packet .pk-updd .pk-updby.claim:hover { text-decoration:underline; }
 .tpl-packet .pk-health { display:inline-block; font-size:max(10.5px,var(--fmin)); font-weight:700; border-radius:99px; padding:2px 10px; vertical-align:middle; }
-.tpl-packet .pk-health.ok { background:#e3f2e9; color:#1e7a46; }
 .tpl-packet .pk-health.warn { background:#f6e3c0; color:#8a5a10; }
 /* property-manager quick controls on the progress card */
 .tpl-packet .pk-step[data-stage] { cursor:pointer; border-radius:8px; }
@@ -1515,11 +1515,11 @@ body:has(#report.tpl-packet) .wrap { max-width:1560px; }
    its own line; neither is readable. Each row becomes a block instead: number
    and job name, the contractor under it, the amount last and large. */
 @media screen and (max-width:600px) {
-  /* six figures stacked one per screen is a lot of thumb; two across fits
+  /* four figures stacked one per screen is a lot of thumb; two across fits
      a phone and still reads at a glance */
   .tpl-classic .tiles { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .tpl-classic .tile { padding:9px 11px; }
-  .tpl-classic .tile .v { font-size:18px; }
+  .tpl-classic .tile .v { font-size:20px; }
   /* spend bars: a 120px name column left the bar about 30px wide and cut the
      contractor's name in half. Name and amount on one line, bar underneath. */
   .tpl-classic .brow { grid-template-columns:minmax(0,1fr) auto; row-gap:5px;
@@ -1626,6 +1626,9 @@ body:has(#report.tpl-packet) .wrap { max-width:1560px; }
   .tpl-packet .pk-step.cur .pk-sdot { font-size:8px; }
   .tpl-packet .pk-slbl { padding:0 2px; }
   .tpl-packet .pk-ssub { display:none; }
+  /* …except under the step the job is at: that line is the only place the
+     percent of site work is said */
+  .tpl-packet .pk-step.cur .pk-ssub { display:block; }
   .tpl-packet .pk-sbar { display:none; }
   .tpl-packet .pk-updd { width:74px; font-size:max(12px,var(--fmin)); }
   .tpl-packet .pk-updrow { font-size:13.5px; }
@@ -2524,7 +2527,10 @@ body[data-view="edit"] .wrap { max-width:none; }
   .tpl-classic .hero h1 { color:var(--ink); text-shadow:none; }
   .tpl-classic .herokick { color:var(--accent-ink); }
   .tpl-classic .herometa { color:var(--ink2); }
-  .tpl-classic .tiles { grid-template-columns:repeat(3,1fr); }
+  .tpl-classic .tiles { grid-template-columns:repeat(4,1fr); }
+  .tpl-classic .tile .v { font-size:19px; }
+  .statmore { font-size:12px; margin-top:8px; }
+  .statmini b { text-decoration:none; }
   .tpl-classic .statgrid { grid-template-columns:repeat(3,1fr); }
 
   /* ---------- board packet ---------- */
@@ -2555,19 +2561,23 @@ body[data-view="edit"] .wrap { max-width:none; }
   /* the big lettered sections flow like the page does on screen — they are
      taller than a sheet, so they page-break internally between cards */
   .tpl-packet .pk-detailcard { break-inside:auto; }
-  .tpl-packet .pk-grid4, .tpl-packet .pk-grid2 { break-inside:auto; }
+  .tpl-packet .pk-grid2 { break-inside:auto; }
 
   /* --- every grid stated for a 7.7in column (no breakpoints on paper) --- */
-  /* six stat tiles across a 1560px screen become two rows of three */
+  /* the four headline figures print as two rows of two, so the large type
+     never clips; the smaller figures are one line of plain text under them */
   .tpl-packet .pk-stats { padding:6px 17px 14px; }
-  .tpl-packet .pk-stats .statgrid { grid-template-columns:repeat(3,1fr); row-gap:9px; }
-  .tpl-packet .statcard .sv-v { font-size:19px; }
-  /* 4-up row prints as: spend | donut, then high-priority, then savings —
-     the two table panels need the full width or their columns hyphenate */
-  .tpl-packet .pk-grid4 { grid-template-columns:1fr 1fr; }
-  .tpl-packet .pk-grid4 > #secA, .tpl-packet .pk-grid4 > :last-child { grid-column:1 / -1; }
+  .tpl-packet .pk-stats .statgrid { grid-template-columns:repeat(2,1fr); row-gap:9px; }
+  .tpl-packet .pk-stats .statcard:nth-child(odd) { border-left:none; padding-left:0; }
+  .tpl-packet .statcard .sv-v { font-size:22px; }
+  /* the high-priority table prints first, the full width of the column */
+  .tpl-packet .pk-hptable table { font-size:13.5px; }
+  .tpl-packet .pk-hptable th, .tpl-packet .pk-hptable td { padding:5px 5px; }
   /* the two detail sections and the closing pair stack, full width each */
   .tpl-packet .pk-detail2, .tpl-packet .pk-grid2 { grid-template-columns:1fr; }
+  /* …but spend and savings, under the high-priority table, share a row: half
+     the column is enough for the bars and for the savings list */
+  .tpl-packet .pk-grid2.pk-toppair { grid-template-columns:1fr 1fr; }
   .tpl-packet .savegrid { grid-template-columns:repeat(2,1fr); }
   /* the names print in full because they are no longer cut anywhere */
   .tpl-packet .blabel { font-size:12px; }
@@ -4714,6 +4724,21 @@ function approvedSub(d) {
   var parts = [since, d.completedCount ? "incl. completed" : ""].filter(Boolean);
   return parts.length ? parts.join(" \u00b7 ") : "approved spend";
 }
+/* The figures that left the headline row, as one quiet line under it. Each
+   still opens the list of jobs it opened as a card. The savings figure is here
+   only when the fourth card is the contracts one. */
+function statMoreLine(d, withSaved) {
+  var bits = [
+    ["hp", "High priority", money(d.hpWTotal), d.hpW.length + " awaiting decision"],
+    ["std", "Standard priority", money(d.nhpWTotal), d.nhpW.length + " awaiting decision"],
+    ["pending", "Quotes pending", String(d.pendingCount), "not yet received"]
+  ];
+  if (withSaved) bits.push(["saved", "Saved by comparing quotes", money(d.savings), "vs. highest quotes"]);
+  return '<div class="statmore">' + bits.map(function (b) {
+    return '<span class="statmini" data-stat="' + b[0] + '" role="button" tabindex="0" ' +
+      'title="See the jobs behind this figure">' + b[1] + " <b>" + b[2] + "</b> · " + b[3] + "</span>";
+  }).join("") + "</div>";
+}
 function statCards(d) {
   /* What this number is, said on the card. It is one quote per job added up —
      the lowest priced one, unless the property manager carried a different
@@ -4721,34 +4746,34 @@ function statCards(d) {
   var carriedNote = d.wait.some(function (x) {
     return x.c.carriedBids.some(function (b) { return b.override; });
   }) ? "lowest each, bar carried ⚑" : "lowest quote per job";
-  var awaiting = function (n) { return n + " awaiting decision"; };
+  /* the contracts figure only means something once there is a register to
+     count, and only for a reader allowed to see it. It is always the money:
+     what is committed under contract each year. (It turned into a count of
+     contracts needing attention whenever there was one; the board asked for
+     the total back — the renewals have their own list.) */
+  var showCon = canSeeContracts() && conState.list.length;
+  /* Four figures, in the order the board asks about them: what is waiting for
+     us, what we have said yes to, what is finished, what we are tied into.
+     A reader with no contracts to see gets the savings as the fourth. */
   var cards = [
-    { k: "total", c: "tt", ic: "💵", v: money(d.waitTotal), l: "Total before the board", s: carriedNote },
-    { k: "hp", c: "hp", ic: "🚩", v: money(d.hpWTotal), l: "High priority", s: awaiting(d.hpW.length) },
-    { k: "std", c: "sd", ic: "📁", v: money(d.nhpWTotal), l: "Standard priority", s: awaiting(d.nhpW.length) },
-    { k: "saved", c: "sv", ic: "📈", v: money(d.savings), l: "Saved via quotes", s: "vs. highest quotes" },
-    { k: "pending", c: "pd", ic: "⏳", v: String(d.pendingCount), l: "Quotes pending", s: "not yet received" },
-    { k: "approved", c: "ap", ic: "✅", v: money(d.approvedTotal), l: "Board approved", s: approvedSub(d) },
+    { k: "total", c: "tt", ic: "💵", v: money(d.waitTotal), l: "Waiting for a decision",
+      s: d.wait.length + " job" + (d.wait.length === 1 ? "" : "s") + " · " + carriedNote },
+    { k: "approved", c: "ap", ic: "✅", v: money(d.approvedTotal), l: "Approved", s: approvedSub(d) },
     { k: "completed", c: "ap", ic: "🏁", v: money(d.completedTotal), l: "Completed",
-      s: d.completedCount + " job" + (d.completedCount === 1 ? "" : "s") + " finished" }
+      s: d.completedCount + " job" + (d.completedCount === 1 ? "" : "s") + " finished" },
+    showCon
+      ? { k: "contracts", c: "tt", ic: "📄", v: money(conTotalAnnual()), l: "Under contract", s: "committed each year" }
+      : { k: "saved", c: "sv", ic: "📈", v: money(d.savings), l: "Saved by comparing quotes", s: "vs. highest quotes" }
   ];
-  /* the figure only means something once there is a register to count */
-  /* always the money: what is committed under contract each year. (It turned
-     into a count of contracts needing attention whenever there was one; the
-     board asked for the total back — the renewals have their own list.) */
-  if (canSeeContracts() && conState.list.length) {
-    cards.push({ k: "contracts", c: "tt", ic: "📄", v: money(conTotalAnnual()),
-      l: "Under contract", s: "committed each year" });
-  }
   return '<div class="statgrid">' + cards.map(function (k) {
     return '<div class="statcard statlink ' + k.c + '" data-stat="' + k.k +
       '" role="button" tabindex="0" title="' + (k.k === "contracts" ? "Go to the contracts" : "See the jobs behind this figure") + '"><div class="sv-ic">' + k.ic + '</div><div class="sv-body">' +
       '<div class="sv-v">' + k.v + '</div><div class="sv-l">' + k.l + '</div>' +
       (k.s ? '<div class="sv-s">' + k.s + '</div>' : '') + '</div></div>';
-  }).join("") + '</div>';
+  }).join("") + '</div>' + statMoreLine(d, showCon);
 }
-/* compact high-priority table rows for the board-packet 4-up panel
-   (#/Job/Contractor/Bids/Lowest/Status). Single-bid cells stay inline-editable. */
+/* high-priority table rows for the board packet
+   (#/Job/Contractor/Quotes/Price/Status). Single-bid cells stay inline-editable. */
 function hpCompactRows(d, ctx) {
   var h = [];
   d.hpW.forEach(function (x, i) {
@@ -4800,31 +4825,6 @@ function topSavingsList(d, ov) {
     money(d.savings) + '</div><div class="sc-sub">vs. highest quotes</div></div>');
   h.push("</div>");
   return h.join("");
-}
-/* jobs-by-priority donut panel (donut + legend).
-   Mutually-exclusive partition of all jobs so the slices sum to the total:
-   high-priority (quoted) · standard (quoted) · awaiting quotes (any, unpriced). */
-function priorityDonut(d, ov) {
-  /* This chart sits beside the approval table, so it counts what that table
-     counts: the jobs still waiting for the board. A job the board has already
-     approved or deferred is not something it is being asked about, and putting
-     it in the ring made the figure in the middle disagree with every list on
-     the page. How many were decided is said under the legend instead. */
-  var pend = d.wait.filter(function (x) { return x.c.priced === 0; }).length;
-  var high = d.hpW.filter(function (x) { return x.c.priced > 0; }).length;
-  var std = d.nhpW.filter(function (x) { return x.c.priced > 0; }).length;
-  var slices = [
-    { label: "High priority", value: high, color: "#A03636" },
-    { label: "Standard priority", value: std, color: "#2D567F" }
-  ];
-  if (pend) slices.push({ label: "Open / pending", value: pend, color: "#E0A422" });
-  var leg = slices.map(function (s) {
-    return '<li><span class="sw" style="background:' + s.color + '"></span>' + esc(s.label) + ' <b>(' + s.value + ')</b></li>';
-  }).join("");
-  if (d.decided.length)
-    leg += '<li class="ov-legfoot">' + d.decided.length + " already decided — not counted here</li>";
-  return '<div class="ov-donut">' + donutSVG(slices, String(d.wait.length), "Awaiting board") +
-    '<ul class="ov-legend">' + leg + "</ul></div>";
 }
 /* top-savings cards + total */
 function topSavings(d, ov) {
@@ -5054,13 +5054,18 @@ function packetProgress(d, ctx) {
     /* viewers: hide blank drafts and internal-only notes */
     if (!ctx.ED) upds = upds.filter(function (u) {
       return !u.internal && ((u.t || "").trim() || (u.media && u.media.length)); });
-    /* job health — from the newest board-visible update: ⚠ if it reported an issue */
+    /* the one warning the step line cannot give: the newest board-visible
+       update reported an issue. ("On schedule" used to sit here otherwise; it
+       was said of every job nobody had complained about, so it said nothing.) */
     var visUpds = upds.filter(function (u) { return !u.internal; });
-    var health = "";
-    if (!sg.doneJob && !sg.stopped) {
-      if (visUpds.length && visUpds[0].issue) health = ' <span class="pk-health warn">⚠ Issue reported</span>';
-      else if (j.status === "inprogress" || j.status === "scheduled") health = ' <span class="pk-health ok">On schedule</span>';
-    }
+    var health = (!sg.doneJob && !sg.stopped && visUpds.length && visUpds[0].issue)
+      ? ' <span class="pk-health warn">⚠ Issue reported</span>' : "";
+    /* the status chip is dropped where the step line already says it; it stays
+       for a status the six steps have no place for, such as Scheduled, or an
+       award with no contractor named yet */
+    var st = j.status || "quoted";
+    var chip = (st === "approved" || st === "inprogress" || st === "completed" ||
+      (st === "awarded" && sg.steps[3].done)) ? "" : stChip(j);
     var uh = "";
     var addBtn = ctx.ED ? '<a class="pk-addupd" role="button" tabindex="0" title="Add a dated progress note (with photos or videos)">+ Add update</a>' : "";
     if (upds.length) {
@@ -5101,24 +5106,20 @@ function packetProgress(d, ctx) {
     } else if (ctx.ED) {
       uh = '<div class="pk-upds">' + addBtn + '</div>';
     }
-    /* automatic progress bar — fills from the pipeline stages by itself; a
-       manually entered % only refines the "In progress" portion. No caption:
-       the bar speaks for itself on the board-facing report. */
-    var bar = (sg.overall != null)
-      ? '<div class="pk-pbar" title="' + sg.overall + '% complete"><span class="pk-pfill" style="width:' + sg.overall + '%"></span></div>'
-      : "";
+    /* No bar under the steps: it was the same six steps drawn a second time.
+       The percent of site work is said under the "In progress" step. */
+    var bar = "";
     /* property manager only: drag to set how far the site work is (in-progress jobs) */
     if (ctx.ED && j.status === "inprogress" && sg.overall != null) {
-      var doneN = 0; sg.steps.forEach(function (s) { if (s.done) doneN++; });
-      bar += '<div class="pk-prow"><span class="pk-prowlbl">Site work</span>' +
+      bar = '<div class="pk-prow"><span class="pk-prowlbl">Site work</span>' +
         '<input type="range" class="pk-prange" min="0" max="100" step="5" value="' + (sg.pct == null ? 50 : sg.pct) +
-        '" data-donen="' + doneN + '" title="Drag to set how far the site work is">' +
+        '" title="Drag to set how far the site work is">' +
         '<span class="pk-prangeval">' + (sg.pct == null ? "—" : sg.pct + "%") + '</span></div>';
     }
     cards.push('<div class="pk-progcard" data-jid="' + esc(j.id) + '"><div class="pk-proghead jrow"' + jdData(j) + '>' +
       '<div class="pk-progjob"><span class="pk-cmpno">' + esc(j.no) + '</span> ' +
       tEdit("job:" + j.id + ":desc", j.desc, "Job description") +
-      (j.priority ? ' <span class="pk-prio">High priority</span>' : "") + stChip(j) + health + '</div>' +
+      (j.priority ? ' <span class="pk-prio">High priority</span>' : "") + chip + health + '</div>' +
       '<div class="pk-progamt">' + (x.c.cost ? money(x.c.cost) : '<span class="pendchip">Pending</span>') + '</div></div>' +
       (winner ? '<div class="pk-progaward">' + pkAvatar(winner) +
         (isAwarded
@@ -5192,17 +5193,15 @@ function renderPacketReport() {
     '<section id="secSum" class="pk-stats">' + statCards(d) + '</section></div>');
   h.push(alertPanelHTML());
   h.push(tplBanners(ctx.ED));
-  /* dense 4-up: spend | donut | high-priority | top savings */
-  h.push('<div class="pk-grid4">');
-  h.push('<section id="secD" class="panel pk-spendtable"><h3>Spend by contractor</h3>' +
-    spendBars(d) + "</section>");
-  h.push('<section class="panel"><h3>Jobs by priority</h3>' + priorityDonut(d, ov) +
-    '<div class="pk-note">🔒 High-priority jobs require board approval. The lowest received quote for each is shown in the High Priority Jobs table.</div></section>');
+  /* What the board is being asked comes first: the high-priority jobs, the
+     full width of the page. (A ring chart of jobs by priority stood beside it;
+     it counted the same jobs this table lists and the line under the headline
+     figures totals, so it went.) */
   h.push('<section id="secA" class="panel pk-hptable"><h3>High priority jobs — approval requested</h3>' +
-    '<div class="tablewrap"><table><colgroup><col style="width:30px"><col><col style="width:82px">' +
-    '<col style="width:56px"><col style="width:76px"><col style="width:52px"></colgroup>' +
+    '<div class="tablewrap"><table><colgroup><col style="width:40px"><col><col style="width:24%">' +
+    '<col style="width:68px"><col style="width:120px"><col style="width:72px"></colgroup>' +
     '<thead><tr><th>#</th><th>Job</th><th>Contractor</th><th class="ctr">Quotes</th>' +
-    '<th class="money">Lowest</th><th>Status</th></tr></thead><tbody>' + hpCompactRows(d, ctx) +
+    '<th class="money">Price</th><th>Status</th></tr></thead><tbody>' + hpCompactRows(d, ctx) +
     '<tr class="subtotal"><td></td><td class="pk-hp-job">High-priority subtotal</td><td class="pk-hp-con"></td><td class="ctr"></td>' +
     '<td class="money">' + money(d.hpWTotal) + '</td><td class="pk-hp-stat"></td></tr></tbody></table></div>' +
     decidedNote(d, "hp") +
@@ -5210,7 +5209,12 @@ function renderPacketReport() {
        button has to be those too — offering to show eleven and then revealing
        nothing was the count of a list this table no longer draws */
     (d.hpW.length > 5 ? '<a class="pk-viewall" data-hpmore="' + d.hpW.length + '">View all ' + d.hpW.length + ' high-priority jobs ↓</a>' : '') +
+    '<div class="pk-note">🔒 High-priority jobs need board approval. The price shown for each is the lowest quote received.</div>' +
     '</section>');
+  /* under it, side by side: who the money goes to, and what comparing saved */
+  h.push('<div class="pk-grid2 pk-toppair">');
+  h.push('<section id="secD" class="panel pk-spendtable"><h3>Spend by contractor</h3>' +
+    spendBars(d) + "</section>");
   h.push('<section class="panel"><h3>Top savings from competing quotes</h3>' + topSavingsList(d, ov) + '</section>');
   h.push('</div>');
   /* detail: competitive bid comparisons (B) + standard-priority schedule (C), side by side */
@@ -5439,18 +5443,17 @@ function renderClassicReport() {
       (vstyle || "") + ">" + val + '</div><div class="l">' + esc(label) + "</div>" +
       (sub ? '<div class="s">' + sub + "</div>" : "") + "</div>");
   }
-  /* the same three figures the tables below them subtotal — see statCards */
-  tile("total", "", money(d.waitTotal), "Total before the board", carriedNote);
-  tile("hp", "hp", money(d.hpWTotal), "High priority", d.hpW.length + " awaiting decision");
-  tile("std", "", money(d.nhpWTotal), "Standard", d.nhpW.length + " awaiting decision");
-  tile("saved", "sv", money(d.savings), "Saved via quotes", "vs. highest quotes");
-  tile("approved", "ap", money(d.approvedTotal), "Board approved", esc(approvedSub(d)));
+  /* the same four figures, in the same order, as the packet — see statCards */
+  var showCon = canSeeContracts() && conState.list.length;
+  tile("total", "", money(d.waitTotal), "Waiting for a decision",
+    d.wait.length + " job" + (d.wait.length === 1 ? "" : "s") + " \u00b7 " + carriedNote);
+  tile("approved", "ap", money(d.approvedTotal), "Approved", esc(approvedSub(d)));
   tile("completed", "ap", money(d.completedTotal), "Completed",
     d.completedCount + " job" + (d.completedCount === 1 ? "" : "s") + " finished");
-  tile("pending", "pd", String(d.pendingCount), "Quotes pending", "not yet received");
-  if (canSeeContracts() && conState.list.length)
-    tile("contracts", "", money(conTotalAnnual()), "Under contract", "committed each year");
+  if (showCon) tile("contracts", "", money(conTotalAnnual()), "Under contract", "committed each year");
+  else tile("saved", "sv", money(d.savings), "Saved by comparing quotes", "vs. highest quotes");
   h.push("</div>");
+  h.push(statMoreLine(d, showCon));
   /* pipeline: where every job sits in the lifecycle */
   var pl = [];
   STATUSES.forEach(function (st) {
@@ -16039,9 +16042,6 @@ function pkStageClick(stp) {
 document.getElementById("report").addEventListener("input", function (e) {
   if (!e.target.classList.contains("pk-prange")) return;
   var card = e.target.closest(".pk-progcard"), v = +e.target.value;
-  var doneN = +e.target.dataset.donen || 4;
-  var fill = card.querySelector(".pk-pfill");
-  if (fill) fill.style.width = Math.round(100 * (doneN + v / 100) / 6) + "%";
   var out = card.querySelector(".pk-prangeval"); if (out) out.textContent = v + "%";
 });
 document.getElementById("report").addEventListener("change", function (e) {
