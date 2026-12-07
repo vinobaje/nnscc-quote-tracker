@@ -2674,7 +2674,7 @@ body[data-view="edit"] .wrap { max-width:none; }
   <div class="menu" id="moreMenu">
     <button class="btn" id="btnMore" type="button" style="display:none">More ▾</button>
     <div class="dropdown">
-      <button id="btnDash" type="button" style="display:none" title="Totals across all report periods">📊 Dashboard</button>
+      <button id="btnDash" type="button" style="display:none" title="Totals across all report periods">📊 Year so far</button>
       <button id="btnHistory" type="button" style="display:none">🕘 Change history</button>
       <button id="btnMemo" type="button" style="display:none">✨ AI board memo</button>
       <button id="btnDecLog" type="button" style="display:none">📜 Decision log</button>
@@ -5660,7 +5660,7 @@ function updateLastUpd() {
    the report at all, so it lives in Settings either way. */
 var VOTING_ON = false;
 
-var edNav = "jobs";           /* jobs | overview | contractors | board | settings */
+var edNav = "jobs";           /* jobs | overview (shown as "Report details") | contractors | board | settings */
 var edOpen = {};              /* jobId -> expanded */
 var edSel = null;             /* jobId shown in the summary rail */
 var edQOpen = {};             /* "jobId:bidIndex" -> quote detail row open */
@@ -5698,7 +5698,7 @@ var edSaved = true;           /* false while an edit is on its way to the cloud 
    important; grouped, the eye lands in the right third of the list first.
    Settings is not in a group — it sits on its own at the foot. */
 var ED_GROUPS = [
-  ["Work", [["jobs", "💼", "Jobs &amp; Quotes"], ["overview", "📊", "Overview"]]],
+  ["Work", [["jobs", "💼", "Jobs &amp; Quotes"], ["overview", "📊", "Report details"]]],
   ["Who we use", [["contractors", "👷", "Contractors"], ["contracts", "📄", "Contracts"]]],
   ["For the board", [["activity", "📝", "Activity"], ["weekly", "📰", "Board report"],
                      ["agenda", "🗒", "Agenda"], ["minutes", "⚖️", "Minutes"]]]
@@ -5756,6 +5756,9 @@ function renderEditor() {
   else h.push(edJobsHTML());
   h.push("</div></div></div>");
   document.getElementById("editor").innerHTML = h.join("");
+  /* the app bar drops its own buttons while the editor is on screen, and the
+     editor's sticky header sits under whatever height that leaves */
+  updateReportsButton(); measureAppbar();
   aiCheckKey();
   alertCheckKey();
   viewPassCheck();
@@ -6666,7 +6669,7 @@ function edSideHTML(M) {
   var who = (cloud.user && cloud.user.email) || "";
   h.push('<div class="ed-sidefoot"><div class="ed-help"><b>Everything saves itself</b>' +
     "Each change is written as you make it — to this browser, and to the cloud when you’re signed in. " +
-    "Use <strong>Preview report</strong> to see what the board sees.<br><br>" +
+    "Press <strong>Report</strong> at the top to see what the board sees.<br><br>" +
     "Job numbers follow the order of the list: high-priority jobs first. Drag a card by its <strong>⠿</strong> " +
     "handle to move it.</div>");
   h.push('<div class="ed-who"><span class="av">PM</span><span><b>Property manager</b><small>' +
@@ -6678,20 +6681,28 @@ function edTopHTML(M) {
   h.push('<span class="ed-saved' + (edSaved ? "" : " dirty") + '">' + (edSaved ? "✓ Saved" : "Saving…") + "</span></div>");
   h.push('<div class="ed-meta"><span>🏢 ' + esc(M.condoName) + "</span><span>📄 " + esc(M.regNo) +
     "</span><span>🏗 " + esc(M.buildings) + "</span><span>🗂 " + esc(activeReportName()) + "</span></div></div>");
+  /* One "More" for the manager. The app bar's own buttons are put away while
+     the editor is open, so everything that was in either menu is here once.
+     There is no Save button, because every change saves itself and the chip
+     beside the title says so; and no Preview button, because "Report" in the
+     bar above is the one way to see the report.
+     Backups and earlier versions are the owner's tools and sit on his Settings
+     page. A manager who is not the owner cannot open that page and could
+     always reach them from this menu, so for her they stay, under a divider. */
   h.push('<div class="ed-acts">' +
-    '<button class="edbtn" type="button" data-act="edpreview">👁 Preview report</button>' +
     '<div class="ed-menu" id="edMenu"><button class="edbtn" type="button" data-act="edmore">More ▾</button>' +
     '<div class="ed-drop">' +
+    '<button type="button" data-act="edproxy" data-target="btnDash">📊 Year so far</button>' +
     '<button type="button" data-act="edproxy" data-target="btnHistory">🕘 Change history</button>' +
-    '<button type="button" data-act="edproxy" data-target="btnDecLog">📜 Decision log</button>' +
     '<button type="button" data-act="edproxy" data-target="btnMemo">✨ AI board memo</button>' +
-    '<button type="button" data-act="edproxy" data-target="btnReports">🗂 Reports archive</button><hr>' +
+    '<button type="button" data-act="edproxy" data-target="btnDecLog">📜 Decision log</button>' +
+    '<button type="button" data-act="edproxy" data-target="btnReports">🗂 Reports archive</button>' +
+    (isOwner() ? "" : "<hr>" +
     '<button type="button" data-act="edproxy" data-target="btnVersions">🕓 Earlier versions…</button>' +
     '<button type="button" data-act="edproxy" data-target="btnBackup">⬇ Backup data (JSON)</button>' +
     '<button type="button" data-act="edproxy" data-target="btnRestore">⬆ Restore a backup…</button>' +
-    '<button type="button" data-act="edproxy" data-target="btnPortable">📦 Download portable copy</button><hr>' +
+    '<button type="button" data-act="edproxy" data-target="btnPortable">📦 Download portable copy</button>') +
     "</div></div>" +
-    '<button class="edbtn dark" type="button" data-act="edsave">💾 Save</button>' +
     '<button class="edbtn prim" type="button" id="btnAddJob">+ Add job</button></div></div>');
   return h.join("");
 }
@@ -7094,7 +7105,10 @@ function edRailHTML() {
 
 /* ---------- other sections ---------- */
 function edOverviewHTML(M) {
-  var h = [edSecHead("Overview", "The names on the report’s letterhead, the annual budget line, and the AI narrative.")];
+  /* What a manager changes about the report itself. The keys, the model
+     pickers and the sending address are set up once by the owner, so they are
+     on his Settings page and not here. */
+  var h = [edSecHead("Report details", "The names on the report’s letterhead, the annual budget line, the AI narrative and the alerts.")];
   h.push('<div class="ecard esettings"><div class="ehead"><strong>Report settings</strong>' +
     '<span style="font-size:13px;color:var(--ink2)">— shown on the report header and footer</span></div><div class="ebids">');
   [["title", "Report title"], ["condoName", "Condominium name"], ["regNo", "Registration number"],
@@ -7112,9 +7126,8 @@ function edOverviewHTML(M) {
       "The stock photo is in use \u2014 upload a picture of the building to replace it.") +
     '</span></div></div></div>');
   h.push('<p class="edithint" style="margin:6px 0 0;font-size:13px">Section headings are edited in the report itself — ' +
-    "open <strong>Preview report</strong> and click any heading to rename it.</p></div></div>");
+    "press <strong>Report</strong> at the top and click any heading to rename it.</p></div></div>");
   h.push(aiCardHTML());
-  h.push(qcEngineCardHTML());
   h.push(alertCardHTML());
   h.push(intakeCardHTML());
   return h.join("");
@@ -7131,7 +7144,7 @@ function edVotingHTML() {
 }
 function edSettingsHTML(M) {
   var tpl = M.template === "classic" ? "classic" : "packet";
-  var h = [edSecHead("Settings", "Who can open the report, how it looks, and the data tools.")];
+  var h = [edSecHead("Settings", "Who can open the report, how it looks, the data tools, and the keys and models behind the AI and the email.")];
   h.push('<div class="ecard esettings"><div class="ehead"><strong>Report design</strong>' +
     '<span style="font-size:13px;color:var(--ink2)">— the layout every reader sees</span></div><div class="ebids">');
   h.push('<div class="esrow"><label>Design</label><select data-mf="template">' +
@@ -7150,6 +7163,10 @@ function edSettingsHTML(M) {
     '<p class="rephint" style="margin:10px 0 0">A copy of the whole report is kept every day it changes, and the ' +
     'database itself is backed up nightly and weekly by Firebase. Nothing here can be lost by one wrong click.</p>' +
     "</div></div>");
+  /* set up once and then left alone: which model reads the quotes, the keys,
+     and the address the alerts are sent from */
+  h.push(qcEngineCardHTML());
+  h.push(plumbCardHTML());
   return h.join("");
 }
 
@@ -7495,15 +7512,62 @@ function alertCardHTML() {
     '" placeholder="sarah@example.com, someone@example.com">' +
     '<div class="savenote">Separate addresses with a comma. ' + esc(LOG_EXEMPT[0]) +
     ' is always included. Board members are not emailed — they see the same list at the top of the report.</div></div></div>');
-  h.push('<div class="esrow"><label>Sent from</label><div style="flex:1">' +
-    '<input type="text" data-alf="from" value="' + esc(cfg.from) + '">' +
-    '<div class="savenote">Resend only delivers to your own address until a domain is verified with them — ' +
-    'verify one and put an address at that domain here to reach anyone else.</div></div></div>');
   h.push('<div class="esrow"><label>Daily message</label><div style="flex:1">' +
     '<label class="echk" style="font-weight:400"><input type="checkbox" data-alf="enabled"' +
     (cfg.enabled ? " checked" : "") + "> send it</label>" +
     '<div class="savenote">Checked at 8am. A date is announced the day it comes into range, and again in ' +
-    'Monday\u2019s summary if it is still open — never the same thing every morning.</div></div></div>');
+    'Monday\u2019s summary if it is still open — never the same thing every morning.</div>' +
+    (alertKeyState === "unset" ? '<div class="savenote">No email key is saved yet, so nothing is emailed — ' +
+      'the list still shows on the report. The owner adds the key in Settings.</div>' : "") +
+    "</div></div>");
+  h.push('<div class="esrow"><label></label><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">' +
+    '<button class="btn primary" data-act="alert-send" type="button">\u{1F4E8} Send it to me now</button>' +
+    '<span class="savenote" id="alertStatus">' + esc(alertMsg) + "</span></div></div>");
+  h.push('<div class="esrow"><label>Right now</label><div style="flex:1">' +
+    (items.length
+      ? '<div class="savenote">' + items.length + " item" + (items.length === 1 ? "" : "s") +
+        " would be listed: " + esc(items.slice(0, 3).map(function (i) { return i.title; }).join("; ")) +
+        (items.length > 3 ? "; …" : "") + "</div>"
+      : '<div class="savenote" style="color:var(--good)">Nothing is coming up inside these windows.</div>') +
+    "</div></div>");
+  h.push("</div></div>");
+  return h.join("");
+}
+/* The owner's side of the same two features, shown on his Settings page: the
+   Claude key the narrative is written with, the address the alerts are sent
+   from, and the key that sends them. The fields, their ids and their handlers
+   are the ones that used to sit in the two cards above — only the place moved.
+   A key goes in through a password field and is never shown again. */
+function plumbCardHTML() {
+  var h = ['<div class="ecard esettings" id="plumbCard"><div class="ehead"><strong>Keys and sending address</strong>' +
+    '<span style="font-size:13px;color:var(--ink2)">— what the AI narrative and the alert emails run on</span></div><div class="ebids">'];
+  if (!cloud.on) {
+    h.push('<p class="edithint" style="margin:4px 0">Available on the live site (cloud copy) only.</p></div></div>');
+    return h.join("");
+  }
+  var aiRow = '<div style="display:flex;gap:8px;margin-top:6px">' +
+    '<input type="password" id="aiKeyInput" placeholder="paste the key here (owner only)" style="flex:1" autocomplete="off">' +
+    '<button class="btn" data-act="ai-savekey" type="button">Save key</button></div>' +
+    '<div class="savenote" style="margin-top:4px">Stored server-side in Firebase. No browser — not even the property manager’s — can read it back; only the AI Cloud Function uses it.</div>';
+  h.push('<div class="esrow"><label>Narrative key</label><div style="flex:1">');
+  if (aiKeyState === "set") {
+    h.push('<div class="savenote" style="color:var(--good);font-weight:600">✓ A key is saved server-side — nothing to do here.' +
+      (aiShowKeyRow ? "" : ' <button class="btn ghost" data-act="ai-replacekey" type="button" style="margin-left:6px">Replace key…</button>') +
+      "</div>");
+    if (aiShowKeyRow) h.push(aiRow);
+  } else if (aiKeyState === "unset") {
+    h.push('<div class="savenote">No key saved yet — paste one below (from console.anthropic.com).</div>' + aiRow);
+  } else {
+    h.push('<div class="savenote">Checking whether a key is saved…</div>');
+    if (aiShowKeyRow) h.push(aiRow);
+    else h.push('<div style="margin-top:4px"><button class="btn ghost" data-act="ai-replacekey" type="button">Set or replace key…</button></div>');
+  }
+  h.push('<div class="savenote" id="aiStatus"></div></div></div>');
+  var cfg = alertCfg();
+  h.push('<div class="esrow"><label>Alerts sent from</label><div style="flex:1">' +
+    '<input type="text" data-alf="from" value="' + esc(cfg.from) + '">' +
+    '<div class="savenote">Resend only delivers to your own address until a domain is verified with them — ' +
+    'verify one and put an address at that domain here to reach anyone else.</div></div></div>');
   var keyRow = '<div style="display:flex;gap:8px;margin-top:6px">' +
     '<input type="password" id="alertKeyInput" placeholder="paste the Resend API key (owner only)" style="flex:1" autocomplete="off">' +
     '<button class="btn" data-act="alert-savekey" type="button">Save key</button></div>' +
@@ -7519,17 +7583,7 @@ function alertCardHTML() {
     h.push('<div class="savenote">Checking…</div>');
     if (alertShowKeyRow) h.push(keyRow);
   }
-  h.push("</div></div>");
-  h.push('<div class="esrow"><label></label><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">' +
-    '<button class="btn primary" data-act="alert-send" type="button">\u{1F4E8} Send it to me now</button>' +
-    '<span class="savenote" id="alertStatus">' + esc(alertMsg) + "</span></div></div>");
-  h.push('<div class="esrow"><label>Right now</label><div style="flex:1">' +
-    (items.length
-      ? '<div class="savenote">' + items.length + " item" + (items.length === 1 ? "" : "s") +
-        " would be listed: " + esc(items.slice(0, 3).map(function (i) { return i.title; }).join("; ")) +
-        (items.length > 3 ? "; …" : "") + "</div>"
-      : '<div class="savenote" style="color:var(--good)">Nothing is coming up inside these windows.</div>') +
-    "</div></div>");
+  h.push('<div class="savenote" id="alertStatus">' + esc(alertMsg) + "</div></div></div>");
   h.push("</div></div>");
   return h.join("");
 }
@@ -7554,26 +7608,10 @@ function aiCardHTML() {
   if (!cloud.on) {
     h.push('<p class="edithint" style="margin:4px 0">Available on the live site (cloud copy) only.</p>');
   } else {
-    var keyRow = '<div style="display:flex;gap:8px;margin-top:6px">' +
-      '<input type="password" id="aiKeyInput" placeholder="paste the key here (owner only)" style="flex:1" autocomplete="off">' +
-      '<button class="btn" data-act="ai-savekey" type="button">Save key</button></div>' +
-      '<div class="savenote" style="margin-top:4px">Stored server-side in Firebase. No browser — not even the property manager’s — can read it back; only the AI Cloud Function uses it.</div>';
-    h.push('<div class="esrow"><label>API key</label><div style="flex:1">');
-    if (aiKeyState === "set") {
-      h.push('<div class="savenote" style="color:var(--good);font-weight:600">✓ A key is saved server-side — nothing to do here.' +
-        (aiShowKeyRow ? "" : ' <button class="btn ghost" data-act="ai-replacekey" type="button" style="margin-left:6px">Replace key…</button>') +
-        "</div>");
-      if (aiShowKeyRow) h.push(keyRow);
-    } else if (aiKeyState === "unset") {
-      h.push('<div class="savenote">No key saved yet — the owner pastes one below (from console.anthropic.com).</div>' + keyRow);
-    } else {
-      h.push('<div class="savenote">' +
-        (cloud.user ? "Checking whether a key is saved…" : "Sign in to check the key status and generate text.") +
-        "</div>");
-      if (aiShowKeyRow) h.push(keyRow);
-      else h.push('<div style="margin-top:4px"><button class="btn ghost" data-act="ai-replacekey" type="button">Set or replace key…</button></div>');
-    }
-    h.push("</div></div>");
+    /* the key itself is the owner's, in Settings; here it is only worth a
+       line when there is none, because then the button below cannot work */
+    if (aiKeyState === "unset")
+      h.push('<p class="edithint" style="margin:4px 0;font-size:13px">No key is saved yet, so the narrative cannot be written. The owner adds the key in Settings.</p>');
     h.push('<div class="esrow"><label></label><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">' +
       '<button class="btn primary" data-act="ai-generate" type="button">✨ Write narrative</button>' +
       (state.ai ? '<button class="btn danger" data-act="ai-remove" type="button">Remove from report</button>' : "") +
@@ -8224,15 +8262,8 @@ function edWorkspaceAction(act, el, e) {
       if (t) t.click();
       return true;
     }
-    case "edpreview": setView("report"); return true;
     case "photo-pick": startPhotoUpload(); return true;
     case "photo-clear": clearPhoto(); return true;
-    case "edsave":
-      /* everything is already saved as it is typed — this is the reassurance
-         button, so it re-saves and stamps the header chip (no re-render, or
-         the timestamp would be wiped by the fresh markup) */
-      persist("Saved " + new Date().toLocaleTimeString());
-      edSaved = true; return true;
     case "edbucket": {
       var bk = el.closest("[data-bucket]");
       if (bk) { edBucket = bk.getAttribute("data-bucket"); renderEditor(); }
@@ -15738,6 +15769,15 @@ function updateReportsButton() {
   if (vl) vl.textContent = votesCache.open > 0 ? "Votes (" + votesCache.open + " open)" : "Votes";
   /* ---- More ▾ menu: hide editor-only tools from viewers/board members ---- */
   var ed = isEditor(), cv = canVoteView();
+  /* While the editor is on screen its own header carries the actions, so the
+     bar keeps only the brand, the Report | Edit data switch, the save status
+     and Sign out. The buttons stay in the page: the editor's menu and the
+     Settings page press them by proxy. */
+  var editing = ed && document.body.dataset.view === "edit";
+  /* Backups and earlier versions are on the owner's Settings page. A manager
+     who is not the owner cannot open that page, so she keeps them here. */
+  var tools = ed && !isOwner();
+  if (vb && editing) vb.style.display = "none";
   var inArtifact = !!(window.claude && window.claude.downloads);
   function setDisp(id, show) { var el = document.getElementById(id); if (el) el.style.display = show ? "" : "none"; }
   setDisp("btnDash", ed);        /* totals across every period — editor only */
@@ -15746,15 +15786,15 @@ function updateReportsButton() {
   /* Decision log — only votes were ever written to it. With voting put away it
      stays reachable as a record of what happened, but only for the manager. */
   setDisp("btnDecLog", VOTING_ON ? cv : ed);
-  setDisp("btnBackup", ed);      /* Backup / Restore / Reset — editor only */
-  setDisp("btnRestore", ed);
-  setDisp("btnPortable", ed && !inArtifact);
-  setDisp("btnVersions", ed);
+  setDisp("btnBackup", tools);   /* Backup / Restore — editor only */
+  setDisp("btnRestore", tools);
+  setDisp("btnPortable", tools && !inArtifact);
+  setDisp("btnVersions", tools);
   /* Report | Edit data is the manager's switch. A reader sees no switch at
      all — only, while nobody is signed in, a small way in for the manager. */
   setDisp("viewSeg", ed);
   setDisp("btnMgrIn", !ed && !cloud.user && (!cloud.on || !!cloud.authKnown));
-  setDisp("btnMore", ed || (VOTING_ON && cv));   /* hidden when nothing inside is available */
+  setDisp("btnMore", !editing && (ed || (VOTING_ON && cv)));   /* hidden when nothing inside is available */
   var tsel = document.getElementById("tplSelect");
   if (tsel) tsel.value = (state.meta && state.meta.template) || "classic";
   var btn = document.getElementById("btnReports");
@@ -15762,8 +15802,8 @@ function updateReportsButton() {
   /* ---- slim top bar for the Board Packet: the period picker lives in the sidebar
      (Reports archive) and Print lives in the report header, so drop them here ---- */
   var packet = activeTemplate() === "packet";
-  setDisp("btnReports", !packet && ed);   /* past reports are the manager's */
-  setDisp("btnPrint", !packet);
+  setDisp("btnReports", !packet && ed && !editing);   /* past reports are the manager's */
+  setDisp("btnPrint", !packet && !editing);
   var cs = document.getElementById("cloudStatus"); if (cs) cs.style.display = packet ? "none" : "";
   var ab = document.querySelector(".appbar"); if (ab) ab.classList.toggle("slim", packet);
 }
