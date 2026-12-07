@@ -965,7 +965,7 @@ exports.nnsccTrackerAi = onCall(
       const engKey = cfg[eng.keyField];
       if (!engKey) {
         throw new HttpsError("failed-precondition",
-          "No API key has been saved for " + eng.label + " — the owner saves it under Overview.");
+          "No API key has been saved for " + eng.label + " — the owner saves it on the Settings page, under “Keys and sending address”.");
       }
       const engModel = String(request.data.model || "").trim() || eng.model;
       const job = request.data.job || {};
