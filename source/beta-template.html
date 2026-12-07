@@ -1803,8 +1803,9 @@ body[data-view="edit"] .wrap { max-width:none; }
 .jctl label { display:block; font-size:max(11px,var(--fmin)); font-weight:700;
   color:var(--ink2); margin-bottom:5px; }
 .jctl .f { min-width:0; }
-.jctl select, .jctl input[type=date], .jctl input[type=text] { font:inherit; font-size:13px; padding:7px 9px;
-  border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink); max-width:100%; }
+.jctl select, .jctl input[type=date], .jctl input[type=text] { font:inherit; font-size:15px; padding:7px 9px;
+  border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink); max-width:100%;
+  box-sizing:border-box; }
 /* the one thing the old "Board actions" strip said that nothing else did:
    approved work with nobody recorded against it. It belongs on the field that
    is empty, not in a section of its own three headings further down. */
@@ -1816,11 +1817,11 @@ body[data-view="edit"] .wrap { max-width:none; }
 .jsec { padding:14px 0 0; }
 .jsec + .jsec { border-top:1px solid var(--line-soft); margin-top:14px; }
 .jsechead { display:flex; align-items:center; gap:9px; margin-bottom:10px; }
-.jsechead .n { flex:none; width:21px; height:21px; border-radius:50%; background:#16283b; color:#fff;
-  font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center; }
-.jsechead h4 { font:inherit; font-size:13.5px; font-weight:700; color:var(--ink); margin:0; }
+.jsechead .n { flex:none; width:24px; height:24px; border-radius:50%; background:#16283b; color:#fff;
+  font-size:13px; font-weight:700; display:flex; align-items:center; justify-content:center; }
+.jsechead h4 { font:inherit; font-size:15px; font-weight:700; color:var(--ink); margin:0; }
 .jsechead .spacer { flex:1; }
-.jsechead .edbtn { font-size:max(12px,var(--fmin)); padding:5px 10px; }
+.jsechead .edbtn { font-size:13px; padding:5px 10px; min-height:34px; }
 
 /* updates list */
 .updlist { border:1px solid var(--line-soft); border-radius:9px; overflow:hidden; }
@@ -1957,29 +1958,40 @@ body[data-view="edit"] .wrap { max-width:none; }
 .qstbtn { cursor:pointer; border:1px solid currentColor; font:inherit; font-size:max(11.5px,var(--fmin));
   font-weight:650; line-height:1.3; }
 .qstbtn:hover { background:var(--amber); color:#fff; border-color:var(--amber); }
-.qtable { width:100%; border-collapse:collapse; font-size:13px; }
-.qtable th { font-size:max(10.5px,var(--fmin)); font-weight:700; color:var(--ink2);
-  text-align:left; padding:8px 9px; background:var(--paper); border-bottom:1px solid var(--line-soft); white-space:nowrap; }
-.qtable td { padding:5px 9px; border-bottom:1px solid var(--line-soft); vertical-align:middle; }
+/* Six columns, not nine. At 15px a contractor's whole name needs a third of
+   the card, so the quotation's files and its status sit on a line under the
+   name they belong to, and the quote number is behind "More".
+   Below 680px the table scrolls sideways rather than squeeze a column shut. */
+.qtable { width:100%; min-width:680px; border-collapse:collapse; font-size:15px; }
+.qtable th { font-size:13px; font-weight:700; color:var(--ink2);
+  text-align:left; padding:8px; background:var(--paper); border-bottom:1px solid var(--line-soft); white-space:nowrap; }
+.qtable td { padding:8px; border-bottom:1px solid var(--line-soft); vertical-align:top; }
 .qtable tr:last-child td { border-bottom:0; }
 .qtable tr.picked td { background:var(--good-soft); }
 /* an option row under its quotation's first row: one quotation, two prices */
 .qtable tr.qsame td { border-top:1px dashed var(--line-soft); }
-.qtable td.c-same span { display:block; padding:6px 8px; font-size:13px; color:var(--muted); white-space:nowrap;
+.qtable td.c-same > span { display:block; padding:6px 8px; font-size:15px; color:var(--muted); white-space:nowrap;
   overflow:hidden; text-overflow:ellipsis; }
 @media (max-width:600px) { .qtable tr.qsame td { border-top:none; } }
+.qtable .qsub { display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; justify-content:space-between; margin-top:6px; }
 .qtable .qatt .fx { cursor:pointer; color:var(--muted); font-size:max(11px,var(--fmin)); margin:0 4px 0 -2px; }
 .qtable .qatt .fx:hover { color:var(--bad, #b42318); }
-.qtable input[type=text], .qtable input[type=number], .qtable select { font:inherit; font-size:13px; width:100%;
-  min-width:0; padding:5px 7px; border:1px solid transparent; border-radius:6px; background:none; color:var(--ink); }
-.qtable input:hover, .qtable select:hover { border-color:var(--line); }
+/* the border is always there: a box that only appears under the mouse does
+   not look like somewhere to type */
+.qtable input[type=text], .qtable input[type=number], .qtable select { font:inherit; font-size:15px; width:100%;
+  min-width:0; min-height:34px; box-sizing:border-box; margin:0; padding:5px 7px; border:1px solid var(--line); border-radius:6px;
+  background:var(--card); color:var(--ink); }
+.qtable input:hover, .qtable select:hover { border-color:var(--muted); }
 .qtable input:focus, .qtable select:focus { border-color:var(--accent); background:var(--card); outline:none; }
-.qtable td.c-pick { width:34px; text-align:center; }
+.qtable td.c-pick { width:18px; text-align:center; padding-top:15px; }
+.qtable td.c-pick input { width:18px; height:18px; margin:0; }
 .qtable td.c-amt input { text-align:right; font-variant-numeric:tabular-nums; font-weight:600; }
-.qtable td.c-act { width:34px; text-align:right; }
-.qtable .qmore { background:none; border:0; color:var(--muted); font-size:15px; cursor:pointer;
-  padding:3px 6px; border-radius:6px; line-height:1; }
-.qtable .qmore:hover { background:var(--paper); color:var(--ink); }
+.qtable td.c-act { width:52px; text-align:right; white-space:nowrap; }
+.qtable .qmore { font:inherit; font-size:13px; font-weight:600; color:var(--ink); background:var(--card);
+  border:1px solid var(--line); border-radius:6px; cursor:pointer; padding:5px 9px; }
+.qtable .qmore:hover { background:var(--paper); border-color:var(--muted); }
+/* nothing to press in the table is shorter than a fingertip */
+.qtable .qmore, .qtable .qadd, .qtable .qstbtn, .qtable .edbtn { min-height:34px; }
 .qst { font-size:max(11px,var(--fmin)); font-weight:700; border-radius:99px; padding:2px 9px; white-space:nowrap; }
 .qst.sel { color:var(--good); background:var(--good-soft); }
 .qst.over { color:var(--amber); background:var(--amber-soft); }
@@ -1992,6 +2004,7 @@ body[data-view="edit"] .wrap { max-width:none; }
 .qxtra label { font-size:max(12px,var(--fmin)); color:var(--ink2); display:flex; align-items:center; gap:6px; }
 .qxtra input[type=date], .qxtra input[type=number] { font:inherit; font-size:max(12.5px,var(--fmin)); padding:4px 7px;
   border:1px solid var(--line); border-radius:6px; background:var(--card); width:auto; }
+.qxtra input[type=text] { width:150px; }
 .qatt { display:flex; gap:5px; flex-wrap:wrap; align-items:center; }
 .qatt .attlink { font-size:max(12px,var(--fmin)); }
 .qnone { color:var(--muted); }
@@ -2013,6 +2026,8 @@ body[data-view="edit"] .wrap { max-width:none; }
 .ed-rail .rrow { display:flex; justify-content:space-between; gap:12px; padding:6px 0; font-size:max(12.5px,var(--fmin)); }
 .ed-rail .rrow .k { color:var(--ink2); flex:none; }
 .ed-rail .rrow .v { color:var(--ink); font-weight:600; text-align:right; min-width:0; }
+.ed-rail .rrow input[type=date] { font:inherit; font-size:13px; padding:5px 7px; border:1px solid var(--line);
+  border-radius:8px; background:var(--card); color:var(--ink); max-width:100%; }
 .ed-rail .rsep { border-top:1px solid var(--line-soft); margin:9px 0; }
 .ed-rail .money { font-variant-numeric:tabular-nums; }
 .ed-rail .good { color:var(--good); }
@@ -2342,27 +2357,33 @@ body[data-view="edit"] .wrap { max-width:none; }
   .ed-acts .edbtn { flex:1 1 auto; text-align:center; }
   .ed-rail { padding:13px 14px; }
   .esrow { grid-template-columns:1fr; }
-  /* quotes: a 9-column table cannot be read on a phone, so each quote
+  /* quotes: a table of boxes cannot be read on a phone, so each quote
      becomes a card with its fields labelled */
   .qwrap { overflow:visible; border:none; }
-  .qtable, .qtable tbody, .qtable tr, .qtable td { display:block; width:auto; }
+  .qtable, .qtable tbody, .qtable tr, .qtable td { display:block; width:auto; min-width:0; }
   .qtable thead, .qtable colgroup { display:none; }
   .qtable tr.qrow { position:relative; border:1px solid var(--line); border-radius:9px;
     padding:10px 40px 10px 11px; margin-bottom:9px; }
   .qtable tr.picked td { background:none; }
   .qtable tr.picked { background:var(--good-soft); border-color:#bfe0cd; }
   .qtable td { border:none; padding:5px 0 0; }
-  .qtable td::before { content:attr(data-l); display:block; font-size:max(9.5px,var(--fmin)); font-weight:700; color:var(--ink2); margin-bottom:1px; }
-  .qtable td.c-pick, .qtable td.c-act { position:absolute; right:8px; width:auto; padding:0; }
-  .qtable td.c-pick { top:11px; }
-  .qtable td.c-act { top:34px; }
+  .qtable td::before, .qtable .qatt::before, .qtable .qstat::before { content:attr(data-l); display:block;
+    font-size:max(9.5px,var(--fmin)); font-weight:700; color:var(--ink2); margin-bottom:1px; }
+  /* the files and the status sit inside another field's cell, under their own label */
+  .qtable .qatt::before { flex:0 0 100%; }
+  .qtable .qsub { display:block; }
+  .qtable .qstat { margin-top:5px; }
+  .qtable td.c-pick { position:absolute; right:8px; top:11px; width:auto; padding:0; }
+  /* "More" is a word now and no longer fits beside the radio: it closes the card */
+  .qtable td.c-act { width:auto; text-align:left; padding-top:9px; }
   .qtable td.c-pick::before, .qtable td.c-act::before { content:none; }
-  .qtable input, .qtable select { border-color:var(--line); background:var(--card); }
   .qtable td.c-amt input { text-align:left; }
   .qxtra td { background:none; }
   .qtable tr.qxtra { padding:0 11px 10px; margin-top:-9px; border-top:none; border-radius:0 0 9px 9px; }
   .qtable tr.qrow.qsame { margin-top:-9px; border-top:1px dashed var(--line); border-radius:0 0 9px 9px; }
-  .qtable td.c-same { display:none; }
+  /* an option row does not say the contractor again, but keeps its own files */
+  .qtable td.c-same::before, .qtable td.c-same > span { display:none; }
+  .qtable td.c-same .qsub { margin-top:0; }
   .photoprev { width:100%; height:120px; }
 }
 @media screen and (max-width:900px){
@@ -2945,7 +2966,7 @@ var META_DEFAULTS = { title: "Contractor Quote Report", condoName: "Waterview Co
   ledeA: "Jobs flagged high priority. Where a job carries a “quotes” badge, more than one contractor quoted; the lowest amount is shown here.",
   ledeB: "Jobs where more than one contractor was invited to quote. The lowest quote received is flagged; invited contractors who have not yet returned a quote show as pending.",
   ledeC: "All standard-priority jobs, in the board’s chosen order. The total for each contractor is further down.",
-  ledeD: "Value of carried quotes per contractor, split by what the board has decided: " +
+  ledeD: "Value of counted quotes per contractor, split by what the board has decided: " +
     "completed, awarded, or still awaiting a decision.",
   ledeE: "" };
 /* What a section is called in the jump strip, as against on the page. A heading
@@ -2955,7 +2976,7 @@ var META_DEFAULTS = { title: "Contractor Quote Report", condoName: "Waterview Co
    shortening whatever it now says, so her wording is never overridden. */
 var META_SUPERSEDED = {
   headB: "Competitive bid comparisons",
-  ledeA: "Jobs flagged high priority. Where a job carries a “bids” badge, competing quotes were obtained — see Section B; the carried (lowest) amount is shown here.",
+  ledeA: "Jobs flagged high priority. Where a job carries a “bids” badge, competing quotes were obtained — see Section B; the counted (lowest) amount is shown here.",
   ledeB: "Jobs where more than one contractor was invited to quote. The lowest received bid is flagged; invited contractors who have not yet returned a quote show as pending.",
   ledeC: "All standard-priority jobs, in the board’s chosen order. Per-contractor totals are in Section D."
 };
@@ -2981,6 +3002,10 @@ function shortLabel(s) {
 var STATUSES = [["quoted","Quoted"],["approved","Approved"],["awarded","Awarded"],["rejected","Rejected"],
                 ["cancelled","Cancelled"],
                 ["deferred","Deferred"],["scheduled","Scheduled"],["inprogress","In progress"],["completed","Completed"]];
+/* The order the job card's Status menu lists them in: the way a job moves,
+   with the two ways it stops last. STATUSES keeps its own order, because the
+   filter and the files screen read it. */
+var STATUS_MENU = ["quoted", "deferred", "approved", "awarded", "scheduled", "inprogress", "completed", "rejected", "cancelled"];
 var APPROVED_SET = { approved:1, awarded:1, scheduled:1, inprogress:1, completed:1 };   /* counts as board-approved spend */
 /* the job is not going ahead: the progress stepper stops rather than completes,
    and the timeline marks the day it stopped. Cancelled differs from rejected in
@@ -3836,7 +3861,7 @@ function openStatBreakdown(kind) {
   } else if (kind === "completed") {
     var done = d.spend.filter(function (x) { return x.j.status === "completed"; });
     title = "Completed work";
-    lede = "Jobs finished, each at the quote carried in the report totals. This is part of the board-approved spend.";
+    lede = "Jobs finished, each at the quote counted in the report totals. This is part of the board-approved spend.";
     rows = done.map(jobRow).sort(function (a, b) { return b.amt - a.amt; });
     total = rows.reduce(function (t, r) { return t + r.amt; }, 0);
   } else if (kind === "approved") {
@@ -3847,8 +3872,8 @@ function openStatBreakdown(kind) {
     total = rows.reduce(function (t, r) { return t + r.amt; }, 0);
   } else if (kind === "saved") {
     title = "Saved via competing quotes";
-    lede = "The difference between the quote carried in the totals and the next-lowest quote received for the same job.";
-    cols = ["Job", "Carried quote", "Saving"];
+    lede = "The difference between the quote counted in the totals and the next-lowest quote received for the same job.";
+    cols = ["Job", "Counted quote", "Saving"];
     d.spend.forEach(function (x) {
       if (!(x.c.saving > 0)) return;
       var carried = x.c.carriedBids[0];
@@ -4160,7 +4185,7 @@ function jdQuotesHTML(j, c) {
     var note;
     /* "counted in the totals" is bookkeeping, not a decision — the board may
        not have approved the job at all, so never word it like an award */
-    if (x.carried) note = x.override ? "Counted in totals — carried over the lowest price"
+    if (x.carried) note = x.override ? "Counted in totals — instead of the lowest price"
       : (c.priced > 1 ? "Lowest price — counted in totals" : "Only quote in — counted in totals");
     else if (x.unpriced) note = "Quote received \u2014 amount not entered yet";
     else if (x.pending) note = "Awaiting quote";
@@ -4745,7 +4770,7 @@ function statCards(d) {
      quote there — and never the sum of every quote received. */
   var carriedNote = d.wait.some(function (x) {
     return x.c.carriedBids.some(function (b) { return b.override; });
-  }) ? "lowest each, bar carried ⚑" : "lowest quote per job";
+  }) ? "lowest each, bar counted ⚑" : "lowest quote per job";
   /* the contracts figure only means something once there is a register to
      count, and only for a reader allowed to see it. It is always the money:
      what is committed under contract each year. (It turned into a count of
@@ -5434,7 +5459,7 @@ function renderClassicReport() {
   h.push('<div class="tiles">');
   var carriedNote = d.wait.some(function (x) {
     return x.c.carriedBids.some(function (b) { return b.override; });
-  }) ? "lowest each, bar carried ⚑" : "lowest quote per job";
+  }) ? "lowest each, bar counted ⚑" : "lowest quote per job";
   /* the figure, then what it is called, then what it counts — the third line is
      where the qualifiers go, so no label has to wrap to carry one */
   function tile(stat, cls, val, label, sub, style, vstyle) {
@@ -6844,8 +6869,8 @@ function edJobCardHTML(j, ji) {
   if (!open) return h.join("") + "</div>";
 
   /* ---- controls ---- */
-  var sopts = STATUSES.map(function (st) {
-    return '<option value="' + st[0] + '"' + ((j.status || "quoted") === st[0] ? " selected" : "") + ">" + st[1] + "</option>";
+  var sopts = STATUS_MENU.map(function (k) {
+    return '<option value="' + k + '"' + ((j.status || "quoted") === k ? " selected" : "") + ">" + statusLabel(k) + "</option>";
   }).join("");
   var awNames = [];
   j.bids.forEach(function (b) { var nm = (b.contractor || "").trim(); if (nm && awNames.indexOf(nm) < 0) awNames.push(nm); });
@@ -6875,11 +6900,9 @@ function edJobCardHTML(j, ji) {
   var showDec = st0 !== "quoted" || !!j.statusDate;
   var showAw = !!APPROVED_SET[st0] || !!j.awardedTo || !!j.awardDate;
   var showPct = st0 === "scheduled" || st0 === "inprogress" || (st0 !== "completed" && j.pct != null && j.pct > 0);
+  /* "Date added" is in the summary panel beside the card: it is set once, when
+     the job is created, and was the first box on every card. */
   h.push('<div class="jbody"><div class="jctl">' +
-    /* set to today when the job is created; the manager can correct it to when
-       the work was actually raised */
-    '<div class="f"><label>Date added</label><input type="date" value="' + esc(j.created || "") +
-    '" data-f="created" title="When this job was raised"></div>' +
     '<div class="f"><label>Status</label><select data-f="status">' + sopts + "</select></div>" +
     (showDec ? '<div class="f"><label>' + (j.status === "completed" ? "Completed on" : "Decision date") +
       '</label><input type="date" value="' + esc(j.statusDate || "") + '" data-f="statusDate"></div>' : "") +
@@ -6900,16 +6923,24 @@ function edJobCardHTML(j, ji) {
     (!showPct ? "" : '<div class="f" style="flex:1;min-width:210px"><label>Site progress</label><div class="pgrp">' +
       '<input type="range" min="0" max="100" step="5" value="' + pv + '" data-f="pct" data-live="1">' +
       '<span class="pval">' + pv + "%</span></div></div>") +
-    '<div class="f" style="flex:1;min-width:200px"><label>Decision note (open items)</label>' +
+    '<div class="f" style="flex:1;min-width:200px"><label>Note</label>' +
     '<input type="text" style="width:100%" value="' + esc(j.statusNote || "") + '" data-f="statusNote" placeholder="why it was deferred, what’s outstanding…"></div>' +
     "</div>");
 
-  /* ---- 1. progress updates ---- */
-  h.push('<div class="jsec"><div class="jsechead"><span class="n">1</span><h4>Progress updates</h4>' +
-    '<span class="spacer"></span><button class="edbtn" type="button" data-act="addupd">+ Add update</button></div>');
+  /* ---- progress updates ----
+     Quotes come first on a job that is still being priced: there is no site to
+     report from yet. Once the work is booked or under way, or as soon as there
+     is an update, this section leads the card; until then it is one button
+     under the board decisions. */
   var upds = j.updates || [];
-  if (!upds.length) h.push('<p class="updempty">No site updates yet. Dated notes here appear on the board’s Work-in-progress card.</p>');
-  else {
+  var updFirst = st0 === "scheduled" || st0 === "inprogress" || st0 === "completed" || upds.length > 0;
+  var body = h;                 /* the card so far; the section is built apart and placed below */
+  h = [];
+  h.push('<div class="jsec"><div class="jsechead"><span class="n">' + (updFirst ? 1 : 3) + '</span><h4>Progress updates</h4>' +
+    '<span class="spacer"></span><button class="edbtn" type="button" data-act="addupd">+ Add update</button></div>');
+  if (!upds.length) {
+    if (updFirst) h.push('<p class="updempty">No site updates yet. Dated notes here appear on the board’s Work-in-progress card.</p>');
+  } else {
     h.push('<div class="updlist">');
     upds.forEach(function (u, ui) {
       h.push('<div class="updrow" data-ui="' + ui + '"><input type="date" value="' + esc(u.d || "") + '" data-f="upd-d">' +
@@ -6932,33 +6963,38 @@ function edJobCardHTML(j, ji) {
     h.push("</div>");
   }
   h.push("</div>");
+  var updSec = h.join("");
+  h = body;
+  if (updFirst) h.push(updSec);
 
-  /* ---- 2. quotes ---- */
-  h.push('<div class="jsec"><div class="jsechead"><span class="n">2</span><h4>Quotes</h4>' +
+  /* ---- quotes ---- */
+  h.push('<div class="jsec"><div class="jsechead"><span class="n">' + (updFirst ? 2 : 1) + '</span><h4>Quotes</h4>' +
     '<span class="spacer"></span>' +
     '<button class="edbtn" type="button" data-act="addbidfile" title="Pick the contractor\u2019s PDF \u2014 ' +
     'Claude reads it and fills the row in">\u{1F4CE} Upload a quote</button>' +
     '<button class="edbtn" type="button" data-act="addbid" title="A contractor still to quote, or a price ' +
     'typed in without a PDF">+ Add by hand</button></div>');
-  h.push('<div class="qwrap"><table class="qtable"><colgroup><col style="width:34px"><col style="width:20%">' +
-    '<col style="width:9%"><col style="width:13%"><col style="width:9%"><col style="width:20%">' +
-    '<col style="width:14%"><col style="width:10%"><col style="width:34px"></colgroup>' +
-    '<thead><tr><th></th><th>Contractor</th><th>Quote #</th>' +
-    '<th style="text-align:right">Amount (CAD)</th><th>HST</th><th>Notes</th><th>Attachments</th><th>Status</th><th></th></tr></thead><tbody>');
+  h.push('<div class="qwrap"><table class="qtable"><colgroup><col style="width:34px"><col style="width:34%">' +
+    '<col style="width:124px"><col style="width:120px"><col><col style="width:68px"></colgroup>' +
+    '<thead><tr><th></th><th>Contractor</th>' +
+    '<th style="text-align:right">Amount (CAD)</th><th>HST</th><th>Notes</th><th></th></tr></thead><tbody>');
   bidShowOrder(j, c).forEach(function (g) {
     var bi = g.bi, b = j.bids[bi];
     var x = c.bids[bi], qk = j.id + ":" + bi, xo = !!edQOpen[qk];
     /* an option row under its quotation's first row shares its contractor,
-       quote number, date and PDF, and does not say them again */
+       quote number, date and PDF; it says the contractor again, in grey, and
+       nothing else */
     var same = !g.first;
     /* whether the Status cell carries the read button: the panel offers it
        whenever this does not */
     var stRead = !x.bestValue && !x.carried && x.total == null && x.unpriced;
-    var st = x.bestValue
-      ? '<span class="qst best">★ Best value</span>'
-      : x.carried
+    /* One word for the quote the totals use: counted. The row the reading named
+       as better value says so only while it is not the one counted. */
+    var st = x.carried
       ? '<span class="qst ' + (x.override ? "over" : "sel") + '">' +
         (x.override ? "Counted ⚑" : "Counted in totals") + "</span>"
+      : x.bestValue
+      ? '<span class="qst best">★ Better value</span>'
       /* the radio and the green row already say which one counts; a grey
          "Not counted" on every other row said nothing more */
       : (x.total != null ? ''
@@ -6980,37 +7016,40 @@ function edJobCardHTML(j, ji) {
         esc(f.name.length > 16 ? f.name.slice(0, 15) + "…" : f.name) + "</a>" +
         (xo ? '<span class="fx" data-act="delfile" data-fi="' + fi + '" title="Remove attachment">✕</span>' : "");
     }).join("");
+    /* the quotation's files and where the row stands, on one line under the
+       contractor they belong to: the read button is beside the file it reads */
+    var att = '<div class="qsub"><div class="qatt" data-l="Attachments">' + files +
+      '<button class="qadd" type="button" data-act="attach" title="' +
+      (files ? "Attach another quotation to this row"
+             : "Attach the contractor\u2019s quotation \u2014 Claude reads it and fills this row in") +
+      '">' + (files ? "+" : "\u{1F4CE} Attach") + "</button></div>" +
+      (st ? '<div class="qstat" data-l="Status">' + st + "</div>" : "") + "</div>";
     h.push('<tr class="qrow' + (x.carried ? " picked" : "") + (same ? " qsame" : "") + '" data-bi="' + bi + '">' +
       '<td class="c-pick"><input type="radio" name="pick-' + esc(j.id) + '" data-act="pick"' +
-      (x.carried ? " checked" : "") + ' title="Carry this quote in the report totals"></td>' +
+      (x.carried ? " checked" : "") + ' title="Count this quote in the report totals"></td>' +
       (same
         /* said again, quietly: a picked option row that names no one reads as a
            quote from nobody. It is changed on the quotation's first row. */
         ? '<td class="c-same" data-l="Contractor"><span title="Same quotation as the row above — change it there">' +
-          esc(b.contractor) + '</span></td><td class="c-same" data-l="Quote #"><span>' +
-          esc(b.qno == null ? "" : b.qno) + "</span></td>"
-        : '<td data-l="Contractor"><input type="text" value="' + esc(b.contractor) + '" data-f="contractor" placeholder="Contractor"></td>' +
-          '<td data-l="Quote #"><input type="text" value="' + esc(b.qno == null ? "" : b.qno) + '" data-f="qno" placeholder="—"></td>') +
+          esc(b.contractor) + "</span>" + att + "</td>"
+        : '<td data-l="Contractor"><input type="text" value="' + esc(b.contractor) + '" data-f="contractor" placeholder="Contractor">' +
+          att + "</td>") +
       '<td class="c-amt" data-l="Amount (CAD)"><input type="text" inputmode="decimal" value="' + (b.amount == null ? "" : esc(edAmt(b.amount))) +
       '" data-f="amount" placeholder="waiting…"></td>' +
       '<td data-l="HST"><select data-f="hst"><option value="no"' + (!b.hst ? " selected" : "") + ">Excluded</option>" +
       '<option value="yes"' + (b.hst ? " selected" : "") + ">Included</option></select></td>" +
       '<td data-l="Notes"><input type="text" value="' + esc(b.notes) + '" data-f="notes" placeholder="scope note"></td>' +
-      '<td data-l="Attachments"><div class="qatt">' + files +
-      '<button class="qadd" type="button" data-act="attach" title="' +
-      (files ? "Attach another quotation to this row"
-             : "Attach the contractor\u2019s quotation \u2014 Claude reads it and fills this row in") +
-      '">' + (files ? "+" : "\u{1F4CE} Attach") + "</button></div></td>" +
-      '<td data-l="Status">' + st + "</td>" +
-      '<td class="c-act"><button class="qmore" type="button" data-act="qmore" title="More for this quote">⋯</button></td></tr>');
+      '<td class="c-act"><button class="qmore" type="button" data-act="qmore" title="More for this quote"' +
+      ' aria-label="More for this quote" aria-expanded="' + (xo ? "true" : "false") + '">More</button></td></tr>');
     if (xo) {
       var isOpt = !!(b.optOf && b.optOf.okey);
-      /* what the quotation's rows share — its date, how long it holds, reading
-         it again — is on its first row; an option row below has only its own
-         removal. Attaching is the "+" in the row, and an unpriced row's read
-         is the button in its Status cell, so neither is repeated here. */
-      h.push('<tr class="qrow qxtra" data-bi="' + bi + '"><td colspan="9"><div class="xin">' +
+      /* what the quotation's rows share — its number, its date, how long it
+         holds, reading it again — is on its first row; an option row below has
+         only its own removal. Attaching is the "+" in the row, and an unpriced
+         row's read is the button beside its file, so neither is repeated here. */
+      h.push('<tr class="qrow qxtra" data-bi="' + bi + '"><td colspan="6"><div class="xin">' +
         (same ? "" :
+          '<label>Quote # <input type="text" value="' + esc(b.qno == null ? "" : b.qno) + '" data-f="qno" placeholder="—"></label>' +
           '<label>Quote date <input type="date" value="' + esc(b.qdate || "") + '" data-f="qdate"></label>' +
           '<label>Valid <input type="number" min="1" style="width:64px" value="' + esc(b.validDays || 60) + '" data-f="validDays"> days</label>' +
           (bidExpired(b) ? ' <span class="expired">⚠ expired</span>' : "")) +
@@ -7031,15 +7070,16 @@ function edJobCardHTML(j, ji) {
     /* what Claude read, shown under the row it belongs to whether or not the
        row happens to be expanded */
     if (bidRead && bidRead.jid === j.id && bidReadSync(j) && bidRead.bi === bi)
-      h.push('<tr class="qrow qxtra" data-bi="' + bi + '"><td colspan="9">' +
+      h.push('<tr class="qrow qxtra" data-bi="' + bi + '"><td colspan="6">' +
         bidReadPanelHTML(j.id, bi) + "</td></tr>");
   });
   h.push("</tbody></table></div>");
   if (typeof j.pick === "number" && c.bids[j.pick] && c.bids[j.pick].override) {
-    h.push('<p class="updempty" style="color:var(--amber)">⚑ Carrying ' +
+    h.push('<p class="updempty" style="color:var(--amber)">⚑ Counting ' +
       esc((j.bids[j.pick].contractor || "this quote").trim() || "this quote") +
-      ' instead of the lowest quote — the board’s copy says “✓ Selected”. ' +
-      '<button class="edbtn" type="button" data-act="pickauto" style="font-size:13px;padding:3px 9px">Use the lowest again</button></p>');
+      ' instead of the lowest quote — the board’s copy says “' +
+      (c.bids[j.pick].bestValue ? "★ Best value" : "✓ Counted in totals") + '”. ' +
+      '<button class="edbtn" type="button" data-act="pickauto" style="font-size:13px;padding:3px 9px;min-height:34px">Use the lowest again</button></p>');
   }
   h.push(qcCardHTML(j));       /* what each of these prices actually buys */
   h.push("</div>");
@@ -7051,7 +7091,8 @@ function edJobCardHTML(j, ji) {
      back the decision date, award and note from the fields directly above it.
      The tabs already sort the jobs by status. What is left here is the only
      thing that was ever news: what the board actually decided, in its words. */
-  h.push(minJobLinksHTML(j));
+  h.push(minJobLinksHTML(j, updFirst ? 3 : 2));
+  if (!updFirst) h.push(updSec);
   return h.join("") + "</div></div>";
 }
 
@@ -7072,26 +7113,24 @@ function edRailHTML() {
   if (sg.stopped) { stage = statusLabel(j.status); next = ""; }
   if (sg.doneJob) { stage = "Complete"; next = ""; }
   function row(k, v) { return '<div class="rrow"><span class="k">' + k + '</span><span class="v">' + v + "</span></div>"; }
+  /* The job's number, title, status and progress are on the card this panel
+     sits beside, so they are not said again here. */
   var h = ['<aside class="ed-rail"><h3>Job summary</h3>'];
-  h.push('<div style="margin-bottom:10px"><span class="jchip st-' + esc(j.status || "quoted") + '">' +
-    esc(statusLabel(j.status || "quoted")) + "</span></div>");
-  h.push(row("Job", j.archived ? "archived" : "#" + esc(j.no)));
-  h.push(row("Title", esc(j.desc || "—")));
-  h.push('<div class="rsep"></div>');
+  /* set to today when the job is created; the manager can correct it to when
+     the work was actually raised */
+  h.push(row("Date added", '<input type="date" value="' + esc(j.created || "") + '" data-railf="created" title="When ' +
+    (j.archived ? "this job" : "job #" + esc(j.no)) + ' was raised" aria-label="Date added">'));
   h.push(row("Current stage", esc(stage)));
   if (next) h.push(row("Waiting on", esc(next)));
   h.push(row("Decision date", esc(j.statusDate || "—")));
   h.push(row("Awarded to", esc(j.awardedTo || "—")));
   h.push('<div class="rsep"></div>');
   h.push(row("Lowest price", '<span class="money">' + (low == null ? "—" : money(low)) + "</span>"));
-  h.push(row("Quote carried", '<span class="money' + (carried && carried.override ? "" : " good") + '">' +
+  h.push(row("Quote counted", '<span class="money' + (carried && carried.override ? "" : " good") + '">' +
     (carried ? money(carried.total) + (carried.override ? " ⚑" : "") : "—") + "</span>"));
   h.push(row("Counted in report", '<span class="money good">' + money(c.cost) + "</span>"));
   if (c.likeForLike === false)
     h.push('<div class="rrow"><span class="k">Same scope</span><span class="v" style="color:var(--amber);font-weight:650">No — see the reading</span></div>');
-  if (sg.overall != null)
-    h.push('<div class="rrow"><span class="k">Progress</span><span class="v"><span class="jbar" style="display:inline-block;vertical-align:middle">' +
-      '<span style="width:' + sg.overall + '%"></span></span> ' + sg.overall + "%</span></div>");
   h.push('<div class="rsep"></div><div class="qa">' +
     '<button class="edbtn" type="button" data-act="jpreview">👁 Preview this job</button>' +
     '<button class="edbtn" type="button" data-act="jdup">⧉ Duplicate job</button>' +
@@ -7390,9 +7429,9 @@ function qcCardHTML(j) {
       h.push('<p class="qcbest"><strong>Better value for ' + esc(cp.bestBasis) +
         ', on what is written:</strong> ' +
         esc((bj.b.contractor || "").trim() || "quote " + (cp.best + 1)) + " — " + esc(cp.bestWhy) +
-        (carried ? ' <span class="qcok">✓ this is the quote the totals carry</span>'
+        (carried ? ' <span class="qcok">✓ this quote is counted in the totals</span>'
           : ' <button class="edbtn" type="button" data-act="qc-carry" data-bi="' + cp.best +
-            '" style="font-size:13px;padding:3px 9px">Carry this quote instead</button>') + "</p>");
+            '" style="font-size:13px;padding:3px 9px">Count this quote instead</button>') + "</p>");
     }
   }
   (cp.cautions || []).forEach(function (c) {
@@ -7823,6 +7862,13 @@ document.getElementById("editor").addEventListener("change", function (e) {
   if (dirf != null) {                                  /* contractor-directory field */
     var drow = dirState.list[+e.target.dataset.di];
     if (drow) { drow[dirf] = e.target.value; dirSave(); }
+    return;
+  }
+  /* the summary panel is not a job card: its one field belongs to the job it describes */
+  if (e.target.dataset.railf === "created") {
+    var rj = null;
+    state.jobs.forEach(function (x) { if (x.id === edSel) rj = x; });
+    if (rj) { rj.created = e.target.value; persist(); renderEditor(); renderReport(); }
     return;
   }
   var card = e.target.closest(".ecard"); if (!card) return;
@@ -8320,16 +8366,16 @@ function edWorkspaceAction(act, el, e) {
       var pj = state.jobs[+pc.dataset.ji]; if (!pj) return true;
       var bi = +pr.dataset.bi, bd = pj.bids[bi];
       if (!bd || bidTotal(bd) == null) {
-        alert("That quote has no amount yet — enter the amount before carrying it in the totals.");
+        alert("That quote has no amount yet — enter the amount before counting it in the totals.");
         renderEditor(); return true;
       }
       /* picking the quote the rules would have chosen anyway = back to automatic */
       var auto = jobCalcAutoIndex(pj);
       delete pj.pickBy;                      /* chosen by hand: hers from here on */
-      if (auto === bi) { delete pj.pick; persist(null, ['Job ' + pj.no + ': carrying the lowest quote again'], pj.id); }
+      if (auto === bi) { delete pj.pick; persist(null, ['Job ' + pj.no + ': counting the lowest quote again'], pj.id); }
       else {
         pj.pick = bi;
-        persist(null, [jobLabel(pj) + ": carrying " +
+        persist(null, [jobLabel(pj) + ": counting " +
           ((bd.contractor || "").trim() || "a higher quote") + " " + money(bidTotal(bd)) +
           " instead of the lowest quote"], pj.id);
       }
@@ -8407,7 +8453,7 @@ function edWorkspaceAction(act, el, e) {
       if (!cbd || bidTotal(cbd) == null) return true;
       delete cj.pickBy;
       if (jobCalcAutoIndex(cj) === cbi) delete cj.pick; else cj.pick = cbi;
-      persist(null, [jobLabel(cj) + ": carrying " +
+      persist(null, [jobLabel(cj) + ": counting " +
         ((cbd.contractor || "").trim() || "another quote") + " " + money(bidTotal(cbd)) +
         " — the quotes are not for the same scope"], cj.id);
       renderEditor(); renderReport(); return true;
@@ -8416,7 +8462,7 @@ function edWorkspaceAction(act, el, e) {
       var ac = el.closest(".jcard"); if (!ac) return true;
       var aj = state.jobs[+ac.dataset.ji]; if (!aj) return true;
       delete aj.pick;
-      persist(null, ['Job ' + aj.no + ': carrying the lowest quote again'], aj.id);
+      persist(null, ['Job ' + aj.no + ': counting the lowest quote again'], aj.id);
       renderEditor(); renderReport(); return true;
     }
     /* --- summary-rail tools --- */
@@ -9680,10 +9726,11 @@ function minDelete(el) {
    and because the passage, not the PDF, is what a director is shown. */
 var MIN_QUOTE_MAX = 700;
 
-function minJobLinksHTML(j) {
+function minJobLinksHTML(j, n) {
   var links = j.minutes || [];
-  var h = ['<div class="jsec"><div class="jsechead"><span class="n">3</span><h4>Board decisions on file</h4></div>'];
-  if (!links.length)
+  var h = ['<div class="jsec"><div class="jsechead"><span class="n">' + (n || 3) + '</span><h4>Board decisions on file</h4></div>'];
+  /* a job still at Quoted has no decision to point at yet: the button is enough */
+  if (!links.length && (j.status || "quoted") !== "quoted")
     h.push('<p class="updempty" style="margin:2px 0 8px">Nothing linked yet. When the board decides this job, ' +
       "point at the passage in the minutes that says so.</p>");
   links.forEach(function (l, li) {
@@ -14067,7 +14114,7 @@ function coStatusHTML(r) {
   var cls = st === "completed" ? "codone" : APPROVED_SET[st] ? "coaward"
     : DEAD_SET[st] ? "codead" : "cowait";
   var sub = (r.c && r.c.priced > 1)
-    ? (x.override ? "carried over the lowest" : "lowest quote") : "only quote";
+    ? (x.override ? "counted over the lowest" : "lowest quote") : "only quote";
   return '<span class="costat ' + cls + '">' +
     esc(st === "quoted" ? "Awaiting the board" : statusLabel(st)) + "</span>" +
     '<div class="cosub">' + sub + "</div>";
@@ -14107,7 +14154,7 @@ function openContractorOverlay(name, jobsList) {
   if (t) t.textContent = String(name).trim() + (allPeriods ? " — quotes (all periods)" : " — quotes");
   var h = [];
   h.push('<p class="histempty" style="margin:0 0 6px">' + rows.length + " quote" + (rows.length === 1 ? "" : "s") +
-    " on record · carried on " + jn(bk.n) + ". Every amount includes HST.</p>");
+    " on record · counted on " + jn(bk.n) + ". Every amount includes HST.</p>");
   if (bk.n || out.n) {
     h.push('<div class="cobuck">');
     SPEND_BUCKETS.forEach(function (b) {
