@@ -3,27 +3,30 @@
 <title>Waterview Condominium — Quote Tracker (BETA PREVIEW)</title>
 <style>
 :root {
-  --paper:#F7F8F9; --card:#FFFFFF; --ink:#1E2833; --ink2:#4A5866; --muted:#7A8794;
+  --paper:#F7F8F9; --card:#FFFFFF; --ink:#1E2833; --ink2:#4A5866; --muted:#5F6C79;
   --line:#D9DEE3; --line-soft:#E8ECEF;
   --accent:#2D567F; --accent-ink:#24466B; --accent-soft:#EAF0F6;
   --good:#1E7A46; --good-soft:#E7F3EC; --prio:#A03636; --prio-soft:#F7ECEC;
-  --amber:#B0700F; --amber-soft:#F8EFDD; --bar:#2D567F; --barm:#7FA3C4; --barq:#D3E0EC;
+  --amber:#8A5600; --amber-soft:#F8EFDD; --bar:#2D567F; --barm:#7FA3C4; --barq:#D3E0EC;
+  /* No text on screen is smaller than this. Paper keeps its own sizes: the
+     print rules set it to 0, so max(11px,var(--fmin)) is 11px there. */
+  --fmin:13px;
 }
 :root[data-theme="dark"], :root[data-theme="light"] {
-  --paper:#F7F8F9; --card:#FFFFFF; --ink:#1E2833; --ink2:#4A5866; --muted:#7A8794;
+  --paper:#F7F8F9; --card:#FFFFFF; --ink:#1E2833; --ink2:#4A5866; --muted:#5F6C79;
   --line:#D9DEE3; --line-soft:#E8ECEF;
   --accent:#2D567F; --accent-ink:#24466B; --accent-soft:#EAF0F6;
   --good:#1E7A46; --good-soft:#E7F3EC; --prio:#A03636; --prio-soft:#F7ECEC;
-  --amber:#B0700F; --amber-soft:#F8EFDD; --bar:#2D567F; --barm:#7FA3C4; --barq:#D3E0EC;
+  --amber:#8A5600; --amber-soft:#F8EFDD; --bar:#2D567F; --barm:#7FA3C4; --barq:#D3E0EC;
 }
 html { background:var(--paper); color-scheme:light; }
-body { font:15px/1.55 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; color:var(--ink);
+body { font:16px/1.55 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; color:var(--ink);
   background:var(--paper); margin:0; padding:0 20px 64px; }
 .wrap { max-width:960px; margin:0 auto; }
 h1,h2 { font-family:Georgia,"Iowan Old Style","Times New Roman",serif; font-weight:600; text-wrap:balance; }
 h1 { font-size:30px; line-height:1.2; margin:0 0 4px; }
 h2 { font-size:21px; margin:0 0 4px; color:var(--ink); }
-.kicker { text-transform:uppercase; letter-spacing:.14em; font-size:11.5px; color:var(--accent-ink); font-weight:600; }
+.kicker { font-size:max(11.5px,var(--fmin)); color:var(--accent-ink); font-weight:600; }
 section > .kicker { display:inline-block; background:var(--accent-soft); border-radius:99px; padding:3px 11px; margin-bottom:6px; }
 header.rep { padding:30px 0 20px; border-top:4px solid var(--accent); border-bottom:3px double var(--line); margin-top:14px; margin-bottom:26px; }
 .meta { color:var(--ink2); font-size:14px; margin-top:6px; }
@@ -35,7 +38,7 @@ header.rep { padding:30px 0 20px; border-top:4px solid var(--accent); border-bot
   border:1px solid var(--line); display:block; }
 @media screen and (max-width:640px) { .banner img { height:150px; } .logochip img { height:44px; } }
 section { margin:34px 0; }
-.decnote { font-size:12.5px; color:var(--ink2); margin:10px 0 0; padding:9px 12px;
+.decnote { font-size:max(12.5px,var(--fmin)); color:var(--ink2); margin:10px 0 0; padding:9px 12px;
   background:var(--paper); border:1px solid var(--line-soft); border-radius:8px; }
 .seclede { color:var(--ink2); font-size:14px; max-width:64ch; margin:2px 0 14px; }
 
@@ -47,7 +50,7 @@ html { scroll-behavior:smooth; }
   align-items:center; flex-wrap:wrap; }
 /* slim variant (Board Packet): thinner bar, smaller controls */
 .appbar.slim .appbar-inner { padding:5px 20px; max-width:none; }
-.appbar.slim .btn { padding:4px 10px; font-size:12.5px; }
+.appbar.slim .btn { padding:4px 10px; font-size:max(12.5px,var(--fmin)); }
 .appbrand { display:flex; align-items:center; gap:9px; font-family:Georgia,serif; font-size:15.5px;
   font-weight:600; color:#fff; margin-right:10px; white-space:nowrap; }
 .appbrand img { height:24px; display:block; }
@@ -57,7 +60,7 @@ html { scroll-behavior:smooth; }
 .appbar .btn:hover { background:rgba(255,255,255,.18); filter:none; }
 .appbar .btn.on { background:#fff; color:#24466B; border-color:#fff; }
 .appbar .seg { border-color:rgba(255,255,255,.28); }
-.barnote { font-size:12px; color:rgba(255,255,255,.65); }
+.barnote { font-size:max(12px,var(--fmin)); color:rgba(255,255,255,.65); }
 .menu { position:relative; }
 .dropdown { position:absolute; right:0; top:calc(100% + 6px); background:var(--card); border:1px solid var(--line);
   border-radius:8px; box-shadow:0 10px 30px rgba(20,26,33,.22); min-width:210px; padding:6px;
@@ -78,7 +81,7 @@ html { scroll-behavior:smooth; }
 .hero-content { position:relative; z-index:2; padding:26px 28px; width:100%; display:flex;
   justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; }
 .hero h1 { color:#fff; font-size:32px; margin:2px 0 4px; text-shadow:0 1px 8px rgba(0,0,0,.35); }
-.herokick { color:#BFD5EA; font-weight:600; letter-spacing:.14em; text-transform:uppercase; font-size:11.5px; }
+.herokick { color:#BFD5EA; font-weight:600; font-size:max(11.5px,var(--fmin)); }
 .herometa { color:rgba(255,255,255,.88); font-size:13.5px; }
 /* The strip that follows you down the report: section chips on the left, the
    job search on the right. The sticky/backdrop part lives on the bar so the
@@ -103,7 +106,7 @@ html { scroll-behavior:smooth; }
   -webkit-overflow-scrolling:touch; scrollbar-width:none; }
 .secbar .secnav::-webkit-scrollbar { display:none; }
 .secbar .secnav a { flex:0 0 auto; }
-.secbar .secnav a { display:inline-flex; align-items:center; gap:6px; font-size:12px;
+.secbar .secnav a { display:inline-flex; align-items:center; gap:6px; font-size:max(12px,var(--fmin));
   font-weight:650; color:var(--ink2); text-decoration:none; background:none; border:0;
   border-radius:8px; padding:5px 9px; white-space:nowrap;
   transition:background .15s, color .15s; }
@@ -146,7 +149,7 @@ html { scroll-behavior:smooth; }
 .rsbox { display:flex; align-items:center; gap:7px; background:var(--card);
   border:1px solid var(--line); border-radius:99px; padding:6px 12px; }
 .rsbox:focus-within { border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft); }
-.rsbox .ic { flex:none; font-size:12.5px; opacity:.55; }
+.rsbox .ic { flex:none; font-size:max(12.5px,var(--fmin)); opacity:.55; }
 .rsbox input { flex:1 1 auto; min-width:0; border:0; background:none; outline:none;
   font:inherit; font-size:13px; color:var(--ink); }
 .rsbox input::-webkit-search-cancel-button, .rsbox input::-webkit-search-decoration { display:none; }
@@ -156,7 +159,7 @@ html { scroll-behavior:smooth; }
 .rsres { position:absolute; z-index:40; top:calc(100% + 6px); right:0; width:min(430px, 92vw);
   background:var(--card); border:1px solid var(--line); border-radius:12px;
   box-shadow:0 18px 40px -18px rgba(16,32,52,.45); overflow:hidden; }
-.rshead, .rsmore { padding:8px 13px; font-size:11.5px; color:var(--muted); background:var(--paper); }
+.rshead, .rsmore { padding:8px 13px; font-size:max(11.5px,var(--fmin)); color:var(--muted); background:var(--paper); }
 .rshead { border-bottom:1px solid var(--line-soft); }
 .rsmore { border-top:1px solid var(--line-soft); }
 .rslist { max-height:min(56vh, 430px); overflow-y:auto; }
@@ -164,10 +167,10 @@ html { scroll-behavior:smooth; }
   border:0; border-bottom:1px solid var(--line-soft); background:none; cursor:pointer; padding:9px 13px; }
 .rsrow:last-child { border-bottom:0; }
 .rsrow:hover, .rsrow.on { background:var(--accent-soft); }
-.rsno { flex:none; min-width:22px; font-size:11.5px; font-weight:700; color:var(--muted); }
+.rsno { flex:none; min-width:22px; font-size:max(11.5px,var(--fmin)); font-weight:700; color:var(--muted); }
 .rsmain { flex:1 1 auto; min-width:0; display:block; }
 .rsdesc { display:block; font-size:13.5px; font-weight:600; color:var(--ink); line-height:1.3; }
-.rssub { display:block; font-size:12px; color:var(--ink2); margin-top:2px; }
+.rssub { display:block; font-size:max(12px,var(--fmin)); color:var(--ink2); margin-top:2px; }
 .rsamt { flex:none; font-size:13px; font-weight:650; color:var(--ink); font-variant-numeric:tabular-nums; }
 .rsprio { color:var(--prio); font-weight:700; }
 .rsnone { padding:14px 13px; font-size:13px; color:var(--ink2); }
@@ -190,7 +193,7 @@ html { scroll-behavior:smooth; }
 .aldlist { margin:0; padding:6px 16px 6px 30px; max-height:min(52vh, 400px); overflow-y:auto; }
 .aldlist li { font-size:13.5px; line-height:1.55; color:var(--ink); margin:8px 0; }
 .aldlist li.passed, .aldlist li.urgent { color:#7a2020; }
-.aldfoot { padding:9px 14px; font-size:11.5px; color:var(--muted);
+.aldfoot { padding:9px 14px; font-size:max(11.5px,var(--fmin)); color:var(--muted);
   background:var(--paper); border-top:1px solid var(--line-soft); }
 
 .editable-head { cursor:text; transition:outline-color .12s; }
@@ -215,7 +218,7 @@ html { scroll-behavior:smooth; }
 .seg { display:flex; border:1px solid var(--line); border-radius:6px; overflow:hidden; }
 .seg .btn { border:none; border-radius:0; background:transparent; }
 .seg .btn.on { background:var(--accent); color:#fff; }
-.savenote { font-size:12px; color:var(--muted); }
+.savenote { font-size:max(12px,var(--fmin)); color:var(--muted); }
 
 /* ---------- summary tiles ---------- */
 /* Seven headline figures as seven cards is seven borders, seven shadows and
@@ -238,15 +241,15 @@ html { scroll-behavior:smooth; }
 .card:hover, .group:hover, .tablewrap:hover { box-shadow:0 4px 14px rgba(30,40,51,.10); }
 tbody tr:not(.bidrow):not(.subtotal):hover td { background:rgba(45,86,127,.05); }
 .tile .v { font-size:17.5px; font-weight:650; font-variant-numeric:tabular-nums; letter-spacing:-.01em; line-height:1.25; }
-.tile .l { font-size:10.5px; color:var(--muted); text-transform:uppercase; letter-spacing:.07em; margin-top:2px; }
-.tile .s { font-size:11px; color:var(--ink2); line-height:1.35; margin-top:2px; }
+.tile .l { font-size:max(10.5px,var(--fmin)); color:var(--ink2); margin-top:2px; }
+.tile .s { font-size:max(11px,var(--fmin)); color:var(--ink2); line-height:1.35; margin-top:2px; }
 .tile.hp .v { color:var(--prio); } .tile.sv .v { color:var(--good); } .tile.pd .v { color:var(--amber); }
 .tile.ap .v { color:#137333; }
 
 /* ---------- tables ---------- */
 table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
 .tablewrap { overflow-x:auto; background:var(--card); border:1px solid var(--line); border-radius:6px; }
-th { text-align:left; font-size:11.5px; text-transform:uppercase; letter-spacing:.07em; color:var(--muted);
+th { text-align:left; font-size:max(11.5px,var(--fmin)); color:var(--ink2);
   font-weight:600; padding:10px 14px 8px; border-bottom:1px solid var(--line); }
 td { padding:9px 14px; border-bottom:1px solid var(--line-soft); vertical-align:top; }
 /* a job's own line in the long schedules — room to breathe, and a rule under it
@@ -257,21 +260,21 @@ tbody tr:last-child td { border-bottom:none; }
 td.num { color:var(--muted); width:2.2em; }
 .money, td.money, th.money { text-align:right; white-space:nowrap; }
 tr.subtotal td { border-top:2px solid var(--line); font-weight:650; background:var(--accent-soft); }
-.fn { display:block; font-size:12.5px; color:var(--muted); }
-.bids { display:inline-block; font-size:11px; font-weight:600; color:var(--accent-ink); background:var(--accent-soft);
+.fn { display:block; font-size:max(12.5px,var(--fmin)); color:var(--muted); }
+.bids { display:inline-block; font-size:max(11px,var(--fmin)); font-weight:600; color:var(--accent-ink); background:var(--accent-soft);
   border-radius:99px; padding:1px 8px; white-space:nowrap; }
 .bids.expand { cursor:pointer; user-select:none; }
-.bids.expand::after { content:" ▾"; font-size:10px; }
+.bids.expand::after { content:" ▾"; font-size:max(10px,var(--fmin)); }
 .bids.expand.open::after { content:" ▴"; }
 .bids.expand:hover, .bids.expand:focus-visible { background:var(--accent); color:#fff; outline:none; }
 tr.bidrow > td { padding:0; background:var(--accent-soft); border-bottom:1px solid var(--line); }
 .bidrow-inner { padding:8px 12px 12px; }
 .bidrow-inner table.cmp { background:var(--card); border:1px solid var(--line); border-radius:6px; overflow:hidden; }
-.low { display:inline-block; font-size:11.5px; font-weight:650; color:var(--good); background:var(--good-soft);
+.low { display:inline-block; font-size:max(11.5px,var(--fmin)); font-weight:650; color:var(--good); background:var(--good-soft);
   border-radius:99px; padding:1px 8px; white-space:nowrap; }
-.prio { display:inline-block; font-size:11px; font-weight:650; color:var(--prio); background:var(--prio-soft);
+.prio { display:inline-block; font-size:max(11px,var(--fmin)); font-weight:650; color:var(--prio); background:var(--prio-soft);
   border-radius:99px; padding:1px 8px; white-space:nowrap; }
-.pendchip { display:inline-block; font-size:11.5px; font-weight:650; color:var(--amber); background:var(--amber-soft);
+.pendchip { display:inline-block; font-size:max(11.5px,var(--fmin)); font-weight:650; color:var(--amber); background:var(--amber-soft);
   border-radius:99px; padding:1px 8px; white-space:nowrap; }
 
 /* One job, one block. A board reading this on a screen should be able to see
@@ -284,9 +287,9 @@ tr.bidrow > td { padding:0; background:var(--accent-soft); border-bottom:1px sol
 .cardhead { padding:12px 15px; border-bottom:1px solid var(--line); background:var(--paper);
   display:flex; gap:10px; align-items:baseline; flex-wrap:wrap; }
 .cardhead strong { font-size:16px; }
-.jobno { font-size:11.5px; font-weight:650; text-transform:uppercase; letter-spacing:.07em; color:var(--accent-ink); }
+.jobno { font-size:max(11.5px,var(--fmin)); font-weight:650; color:var(--accent-ink); }
 .cmp td, .cmp th { font-size:14.5px; }
-.cmp th { font-size:11.5px; letter-spacing:.05em; }
+.cmp th { font-size:max(11.5px,var(--fmin)); }
 .cmp tbody td { padding-top:11px; padding-bottom:11px; }
 .cmp td.money { font-size:15.5px; font-weight:650; }
 .cmp tbody tr:nth-child(even) > td { background:var(--paper); }
@@ -348,14 +351,14 @@ tr.pend td { color:var(--muted); font-style:italic; }
 .tpl-packet .bar .bwait { background:var(--pkgq); }
 /* one legend for the panel, rather than naming the colours on every row */
 .bkey { display:flex; flex-wrap:wrap; gap:4px 12px; margin:11px 0 0; padding-top:9px;
-  border-top:1px solid var(--line-soft); font-size:10.5px; color:var(--muted); }
+  border-top:1px solid var(--line-soft); font-size:max(10.5px,var(--fmin)); color:var(--muted); }
 .bkey span { display:flex; align-items:center; gap:5px; white-space:nowrap; }
 .bkey i { width:9px; height:9px; border-radius:2px; display:inline-block; }
 .bkey .k1 { background:var(--bar); } .bkey .k2 { background:var(--barm); } .bkey .k3 { background:var(--barq); }
 .tpl-packet .bkey .k1 { background:var(--pkg); }
 .tpl-packet .bkey .k2 { background:var(--pkgm); }
 .tpl-packet .bkey .k3 { background:var(--pkgq); }
-.bsplit { grid-column:1/-1; font-size:11px; color:var(--muted); margin:5px 0 0;
+.bsplit { grid-column:1/-1; font-size:max(11px,var(--fmin)); color:var(--muted); margin:5px 0 0;
   font-variant-numeric:tabular-nums; }
 .bsplit b { font-weight:600; color:var(--ink2); }
 .bval { font-size:13px; font-variant-numeric:tabular-nums; white-space:nowrap; text-align:right; }
@@ -366,7 +369,7 @@ tr.pend td { color:var(--muted); font-style:italic; }
 
 ul.notes { margin:8px 0 0; padding-left:20px; color:var(--ink2); font-size:14px; }
 ul.notes li { margin:5px 0; }
-.foot { margin-top:40px; padding-top:14px; border-top:1px solid var(--line); color:var(--muted); font-size:12.5px; max-width:75ch; }
+.foot { margin-top:40px; padding-top:14px; border-top:1px solid var(--line); color:var(--muted); font-size:max(12.5px,var(--fmin)); max-width:75ch; }
 .foot p { margin:4px 0; }
 
 /* ---------- editor ---------- */
@@ -383,7 +386,7 @@ body[data-view="edit"] #report { display:none; }
 .draghandle:active { cursor:grabbing; }
 .movebtns { display:inline-flex; flex-direction:column; }
 .mvbtn { border:1px solid var(--line); background:var(--card); color:var(--ink2); cursor:pointer;
-  font-size:9px; line-height:1; padding:2px 5px; }
+  font-size:max(9px,var(--fmin)); line-height:1; padding:2px 5px; }
 .mvbtn:first-child { border-radius:5px 5px 0 0; border-bottom:none; }
 .mvbtn:last-child { border-radius:0 0 5px 5px; }
 .mvbtn:hover { background:var(--accent-soft); color:var(--accent-ink); }
@@ -393,7 +396,7 @@ body[data-view="edit"] #report { display:none; }
 .ecard.isprio .jnbadge { background:var(--prio); }
 .ecard.dragging { opacity:.5; }
 .ecard.dragover { outline:2px dashed var(--accent); outline-offset:2px; }
-.echk { display:flex; align-items:center; gap:5px; font-size:12.5px; color:var(--ink2); white-space:nowrap; }
+.echk { display:flex; align-items:center; gap:5px; font-size:max(12.5px,var(--fmin)); color:var(--ink2); white-space:nowrap; }
 input[type=text], input[type=number], select {
   font:14px -apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:#fff;
   border:1px solid var(--line); border-radius:5px; padding:6px 8px; }
@@ -401,7 +404,7 @@ input:focus, select:focus { outline:2px solid var(--accent); outline-offset:-1px
 .ebids { padding:6px 12px 10px; overflow-x:auto; }
 .ebrow { display:grid; grid-template-columns:minmax(150px,1.4fr) 90px 120px 110px minmax(120px,1.6fr) 96px 30px;
   gap:8px; align-items:center; padding:5px 0; min-width:740px; }
-.ebrow.hdr { font-size:10.5px; text-transform:uppercase; letter-spacing:.07em; color:var(--muted); font-weight:600; }
+.ebrow.hdr { font-size:max(10.5px,var(--fmin)); color:var(--ink2); font-weight:600; }
 /* each field is wrapped in a .ef cell; its label (.efl) is hidden on desktop (the hdr row labels the columns) */
 .ebrow .ef { min-width:0; }
 .ebrow .ef > input, .ebrow .ef > select { width:100%; box-sizing:border-box; }
@@ -412,12 +415,12 @@ input:focus, select:focus { outline:2px solid var(--accent); outline-offset:-1px
   #editor .ebrow.hdr { display:none; }
   #editor .ebrow { display:block; min-width:0; padding:4px 0; }
   #editor .ebrow .ef { display:block; margin-bottom:9px; }
-  #editor .ebrow .ef .efl { display:block; font-size:11px; text-transform:uppercase; letter-spacing:.04em;
-    color:var(--muted); font-weight:600; margin-bottom:3px; }
+  #editor .ebrow .ef .efl { display:block; font-size:max(11px,var(--fmin));
+    color:var(--ink2); font-weight:600; margin-bottom:3px; }
   #editor .ebrow > .xbtn { display:inline-block; font-size:13px; }
-  #editor .ebrow > .xbtn::after { content:" Remove bid"; font-size:12.5px; }
+  #editor .ebrow > .xbtn::after { content:" Remove bid"; font-size:max(12.5px,var(--fmin)); }
 }
-.ebrow .st { font-size:12px; font-weight:650; white-space:nowrap; }
+.ebrow .st { font-size:max(12px,var(--fmin)); font-weight:650; white-space:nowrap; }
 .st.rec { color:var(--good); } .st.pen { color:var(--amber); font-style:italic; }
 .xbtn { border:none; background:none; color:var(--prio); font-size:16px; cursor:pointer; line-height:1; padding:2px 6px; }
 .addbid { font-size:13px; font-weight:600; color:var(--accent-ink); background:none; border:none; cursor:pointer; padding:8px 12px 10px; }
@@ -426,28 +429,28 @@ input:focus, select:focus { outline:2px solid var(--accent); outline-offset:-1px
 /* AGENDA-CSS-BEGIN — cut out of every build but beta by build.js */
 /* ---- the agenda ---- */
 .agmeta { display:flex; gap:12px 16px; flex-wrap:wrap; align-items:flex-end; }
-.agmeta label { display:flex; flex-direction:column; gap:3px; font-size:11.5px; font-weight:600;
+.agmeta label { display:flex; flex-direction:column; gap:3px; font-size:max(11.5px,var(--fmin)); font-weight:600;
   color:var(--ink2); flex:0 0 auto; }
 .agmeta label.wide { flex:1 1 320px; }
 .agmeta label.chk { flex-direction:row; align-items:center; gap:6px; font-weight:500; }
 .agmeta input, .agmeta select { font-size:13px; }
 .agmeta label.wide input { width:100%; box-sizing:border-box; }
 .agnote { margin:12px 0 0; }
-.agnote b { display:block; font-size:11px; letter-spacing:.07em; text-transform:uppercase;
-  color:var(--muted); margin-bottom:4px; }
+.agnote b { display:block; font-size:max(11px,var(--fmin));
+  color:var(--ink2); margin-bottom:4px; }
 .agnote textarea { width:100%; box-sizing:border-box; font:inherit; font-size:13px; line-height:1.5;
   border:1px solid var(--line); border-radius:7px; padding:9px 11px; resize:vertical; }
-.agback { font-size:12.5px; color:var(--ink); line-height:1.45; }
-.agref { font-size:10.5px; font-weight:600; color:var(--muted); margin-left:7px;
+.agback { font-size:max(12.5px,var(--fmin)); color:var(--ink); line-height:1.45; }
+.agref { font-size:max(10.5px,var(--fmin)); font-weight:600; color:var(--muted); margin-left:7px;
   border:1px solid var(--line); border-radius:99px; padding:1px 7px; }
-.agsent { margin:12px 0 0; font-size:12.5px; color:var(--good); background:var(--good-soft);
+.agsent { margin:12px 0 0; font-size:max(12.5px,var(--fmin)); color:var(--good); background:var(--good-soft);
   border-radius:6px; padding:7px 11px; }
 .agrec { display:flex; align-items:center; gap:9px; flex-wrap:wrap; margin-top:14px;
   padding-top:12px; border-top:1px dashed var(--line); }
-.agrec .chk { display:inline-flex; align-items:center; gap:7px; font-size:12.5px; color:var(--ink2); }
+.agrec .chk { display:inline-flex; align-items:center; gap:7px; font-size:max(12.5px,var(--fmin)); color:var(--ink2); }
 .agres { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:5px; }
-.agres input { flex:0 0 130px; font-size:12px; box-sizing:border-box; }
-.agout { font:inherit; font-size:11px; font-weight:700; letter-spacing:.03em; cursor:pointer;
+.agres input { flex:0 0 130px; font-size:max(12px,var(--fmin)); box-sizing:border-box; }
+.agout { font:inherit; font-size:max(11px,var(--fmin)); font-weight:700; letter-spacing:.03em; cursor:pointer;
   border:1px solid var(--line); background:var(--card); color:var(--muted);
   border-radius:99px; padding:3px 10px; }
 .agout:hover { border-color:var(--ink2); color:var(--ink2); }
@@ -459,29 +462,29 @@ input:focus, select:focus { outline:2px solid var(--accent); outline-offset:-1px
 .agadd { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
 .agadd select { flex:0 0 260px; }
 .agadd input { flex:1 1 260px; min-width:200px; box-sizing:border-box; }
-.agtag { font-size:10px; font-weight:700; letter-spacing:.07em; text-transform:uppercase;
+.agtag { font-size:max(10px,var(--fmin)); font-weight:700;
   border-radius:99px; padding:2px 8px; background:var(--line-soft); color:var(--ink2); }
 .agtag.decision { background:var(--accent-soft); color:var(--accent-ink); }
 .agtag.information { background:var(--good-soft); color:var(--good); }
-.agclock { font-size:11.5px; color:var(--muted); font-variant-numeric:tabular-nums; }
-.agmins { display:inline-flex; align-items:center; gap:4px; font-size:11.5px; color:var(--muted); }
-.agmins input { width:50px; font-size:12px; text-align:right; }
+.agclock { font-size:max(11.5px,var(--fmin)); color:var(--muted); font-variant-numeric:tabular-nums; }
+.agmins { display:inline-flex; align-items:center; gap:4px; font-size:max(11.5px,var(--fmin)); color:var(--muted); }
+.agmins input { width:50px; font-size:max(12px,var(--fmin)); text-align:right; }
 .agrow { display:flex; gap:10px; align-items:flex-start; padding:9px 2px;
   border-bottom:1px solid var(--line-soft); }
 .agrow:last-child { border-bottom:none; }
-.agno { flex:none; width:30px; font-size:12px; font-weight:700; color:var(--muted);
+.agno { flex:none; width:30px; font-size:max(12px,var(--fmin)); font-weight:700; color:var(--muted);
   font-variant-numeric:tabular-nums; padding-top:2px; }
 .agmain { flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:3px; }
 .agtitle { font-size:13.5px; font-weight:650; color:var(--ink); }
 .agtitle.ro { cursor:pointer; }
 .agtitle.ro:hover { color:var(--accent); text-decoration:underline; }
-.agwhy { font-size:12px; color:var(--ink2); line-height:1.45; }
-.agcite { font-size:11.5px; color:var(--muted); font-style:italic; }
+.agwhy { font-size:max(12px,var(--fmin)); color:var(--ink2); line-height:1.45; }
+.agcite { font-size:max(11.5px,var(--fmin)); color:var(--muted); font-style:italic; }
 .agamt { flex:none; font-size:13.5px; font-weight:700; font-variant-numeric:tabular-nums;
   color:var(--ink); padding-top:1px; }
 .agrow.man input.agtitle { font-weight:650; width:100%; box-sizing:border-box; }
-.agrow.man input.agnote { font-size:12px; width:100%; box-sizing:border-box; }
-.agwho { flex:0 0 120px; font-size:12px; box-sizing:border-box; }
+.agrow.man input.agnote { font-size:max(12px,var(--fmin)); width:100%; box-sizing:border-box; }
+.agwho { flex:0 0 120px; font-size:max(12px,var(--fmin)); box-sizing:border-box; }
 /* left out of this meeting: still on the page, plainly not going on the sheet */
 .agrow.off .agmain, .agrow.off .agamt { opacity:.4; text-decoration:line-through; }
 .agsec.off { opacity:.55; }
@@ -492,7 +495,7 @@ input:focus, select:focus { outline:2px solid var(--accent); outline-offset:-1px
 }
 /* AGENDA-CSS-END */
 .esrow { display:grid; grid-template-columns:180px 1fr; gap:10px; align-items:center; padding:4px 0; }
-.esrow label { font-size:12.5px; color:var(--ink2); font-weight:600; text-align:right; }
+.esrow label { font-size:max(12.5px,var(--fmin)); color:var(--ink2); font-weight:600; text-align:right; }
 .esrow textarea { font:13.5px/1.5 -apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink);
   border:1px solid var(--line); border-radius:5px; padding:7px 9px; width:100%; box-sizing:border-box; resize:vertical; }
 .esrow textarea:focus { outline:2px solid var(--accent); outline-offset:-1px; }
@@ -515,7 +518,7 @@ input:focus, select:focus { outline:2px solid var(--accent); outline-offset:-1px
 /* progress-update form (opened from a Work-in-progress card) */
 .progbox { width:min(480px, 94vw); max-height:88vh; overflow-y:auto; }
 .progbox .pf { margin:11px 0; }
-.progbox .pf > label { display:block; font-size:12.5px; font-weight:650; color:var(--ink2); margin-bottom:5px; }
+.progbox .pf > label { display:block; font-size:max(12.5px,var(--fmin)); font-weight:650; color:var(--ink2); margin-bottom:5px; }
 .progbox input[type=date] { width:auto; letter-spacing:normal; text-align:left; font-size:14px; padding:7px 9px; }
 .progbox textarea { width:100%; box-sizing:border-box; font:inherit; font-size:14px; padding:8px 10px;
   border:1px solid var(--line); border-radius:7px; resize:vertical; }
@@ -528,17 +531,17 @@ input:focus, select:focus { outline:2px solid var(--accent); outline-offset:-1px
 .progbox label.pchk input { width:auto; margin-top:2px; flex:none; }
 .progmedia { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
 .progmedia .pmchip { display:flex; align-items:center; gap:6px; border:1px solid var(--line); border-radius:8px;
-  padding:4px 8px; font-size:12.5px; max-width:100%; }
+  padding:4px 8px; font-size:max(12.5px,var(--fmin)); max-width:100%; }
 .progmedia .pmchip img { width:34px; height:34px; object-fit:cover; border-radius:5px; }
 .progmedia .pmchip .nm { max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .progmedia .pmchip .fx { cursor:pointer; color:var(--prio); font-weight:700; padding:0 2px; }
 .progmedia .pmchip .nm { display:flex; flex-direction:column; line-height:1.25; }
-.progmedia .pmchip small { font-size:10.5px; color:var(--muted); font-variant-numeric:tabular-nums; }
+.progmedia .pmchip small { font-size:max(10.5px,var(--fmin)); color:var(--muted); font-variant-numeric:tabular-nums; }
 .progmedia .pmchip.busy { border-style:dashed; opacity:.85; }
 /* compressing a video runs at real time, so it needs somewhere to say so that
    does not trap her in a modal while it works */
 .edbusy { position:fixed; left:50%; bottom:22px; transform:translateX(-50%); z-index:80;
-  background:var(--ink); color:#fff; font-size:12.5px; font-weight:600; padding:9px 15px;
+  background:var(--ink); color:#fff; font-size:max(12.5px,var(--fmin)); font-weight:600; padding:9px 15px;
   border-radius:999px; box-shadow:0 8px 24px rgba(0,0,0,.28); max-width:min(520px,92vw);
   text-align:center; }
 
@@ -547,8 +550,8 @@ input:focus, select:focus { outline:2px solid var(--accent); outline-offset:-1px
 .histlist { max-height:min(420px, 60vh); overflow-y:auto; margin:10px 0 4px; }
 .histentry { border-top:1px solid var(--line-soft); padding:9px 2px; }
 .histentry:first-child { border-top:none; }
-.histwho { font-size:12.5px; font-weight:650; color:var(--accent-ink); }
-.histwhen { font-size:12px; color:var(--muted); font-weight:400; }
+.histwho { font-size:max(12.5px,var(--fmin)); font-weight:650; color:var(--accent-ink); }
+.histwhen { font-size:max(12px,var(--fmin)); color:var(--muted); font-weight:400; }
 .histentry ul { margin:4px 0 0; padding-left:18px; font-size:13px; color:var(--ink2); }
 .histentry li { margin:2px 0; }
 .histempty { color:var(--muted); font-size:13.5px; }
@@ -566,7 +569,7 @@ input:focus, select:focus { outline:2px solid var(--accent); outline-offset:-1px
   background:var(--card); color:var(--ink2); font-size:14px; line-height:1; cursor:pointer; }
 .jdx:hover { background:var(--accent-soft); color:var(--ink); }
 .jdchips { display:flex; flex-wrap:wrap; gap:7px; margin-top:9px; }
-.jdchip { display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:650;
+.jdchip { display:inline-flex; align-items:center; gap:5px; font-size:max(12px,var(--fmin)); font-weight:650;
   border-radius:99px; padding:3px 10px; background:var(--accent-soft); color:var(--accent-ink); }
 .jdchip.prio { background:var(--prio-soft); color:var(--prio); }
 .jdchip.plain { background:var(--paper); color:var(--ink2); border:1px solid var(--line); }
@@ -575,7 +578,7 @@ input:focus, select:focus { outline:2px solid var(--accent); outline-offset:-1px
 .jdchip.warn { background:var(--amber-soft); color:var(--amber); }
 .jdbody { padding:16px 22px 20px; overflow-y:auto; }
 .jdfoot { padding:11px 22px; border-top:1px solid var(--line-soft); background:var(--paper);
-  font-size:12px; color:var(--muted); text-align:center; }
+  font-size:max(12px,var(--fmin)); color:var(--muted); text-align:center; }
 .jdfacts { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; margin:0 0 18px; }
 .jdfact { display:flex; align-items:flex-start; gap:11px; border:1px solid var(--line);
   border-radius:10px; padding:12px 14px; min-width:0; }
@@ -585,16 +588,15 @@ input:focus, select:focus { outline:2px solid var(--accent); outline-offset:-1px
 .jdfact.good .jdfico { background:var(--good-soft); color:var(--good); }
 .jdfact.good .jdfval { color:var(--good); }
 .jdftxt { min-width:0; }
-.jdfact b { display:block; font:700 11px/1.5 inherit; text-transform:uppercase;
-  letter-spacing:.05em; color:var(--muted); }
+.jdfact b { display:block; font:700 11px/1.5 inherit; color:var(--ink2); }
 .jdfval { display:block; font-size:19px; font-weight:700; line-height:1.3; }
-.jdfact small { display:block; font-size:12px; color:var(--muted); font-weight:400; }
+.jdfact small { display:block; font-size:max(12px,var(--fmin)); color:var(--muted); font-weight:400; }
 /* two columns: the story on the left, the numbers and actions on the right */
 .jdcols { display:grid; grid-template-columns:minmax(0,1.85fr) minmax(0,1fr); gap:18px; align-items:start; }
 .jdpanel { border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
 .jdpanel + .jdpanel { margin-top:14px; }
-.jdh { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.05em;
-  color:var(--muted); margin:18px 0 8px; }
+.jdh { font-size:max(12px,var(--fmin)); font-weight:700;
+  color:var(--ink2); margin:18px 0 8px; }
 .jdcols .jdh:first-child, .jdpanel h4 { margin-top:0; }
 .jdpanel h4 { font:600 15px/1.3 Georgia,serif; margin:0 0 10px; }
 .jdsrow { display:flex; align-items:baseline; justify-content:space-between; gap:10px;
@@ -602,7 +604,7 @@ input:focus, select:focus { outline:2px solid var(--accent); outline-offset:-1px
 .jdsrow:first-of-type { border-top:none; }
 .jdsrow .k { color:var(--ink2); }
 .jdsrow .v { font-weight:650; text-align:right; }
-.jdsrow .v small { display:block; font-weight:400; font-size:12px; color:var(--muted); }
+.jdsrow .v small { display:block; font-weight:400; font-size:max(12px,var(--fmin)); color:var(--muted); }
 .jdact { display:flex; align-items:center; gap:8px; width:100%; text-align:left; cursor:pointer;
   border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--accent-ink);
   font:650 13.5px/1.3 inherit; padding:10px 12px; margin-top:8px; }
@@ -616,10 +618,10 @@ input:focus, select:focus { outline:2px solid var(--accent); outline-offset:-1px
   border-radius:50%; background:var(--card); border:2px solid var(--line); box-sizing:border-box; }
 .jdtl li.done::before { background:var(--accent); border-color:var(--accent); }
 .jdtl li.issue::before { background:var(--prio); border-color:var(--prio); }
-.jdwhen { font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; }
+.jdwhen { font-size:max(12px,var(--fmin)); color:var(--muted); font-variant-numeric:tabular-nums; }
 .jdwhat { font-size:14px; line-height:1.45; }
 .jdwhat b { font-weight:650; }
-.jdwho { font-size:12px; color:var(--muted); }
+.jdwho { font-size:max(12px,var(--fmin)); color:var(--muted); }
 /* One tile per photograph or clip, all the same size, laid out as a row that
    wraps — so an update with six of them reads as six pictures on a phone
    instead of six filenames. Sized per context: bigger in the board packet. */
@@ -637,7 +639,7 @@ input:focus, select:focus { outline:2px solid var(--accent); outline-offset:-1px
 .jdmore { display:inline-block; margin-top:8px; font-size:13px; color:var(--accent-ink); cursor:pointer; }
 /* quotes table: the one counted in the totals is marked, not just bolded */
 .jdqt { width:100%; border-collapse:collapse; }
-.jdqt th { font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted);
+.jdqt th { font-size:max(11px,var(--fmin)); color:var(--ink2);
   text-align:left; font-weight:700; padding:0 10px 7px 0; border-bottom:1px solid var(--line-soft); }
 .jdqt td { padding:10px 10px 10px 0; border-bottom:1px solid var(--line-soft); font-size:13.5px;
   vertical-align:top; }
@@ -648,14 +650,14 @@ input:focus, select:focus { outline:2px solid var(--accent); outline-offset:-1px
 .jdqt tr.on td:last-child { border-radius:0 7px 7px 0; }
 .jdqt tr.on .money { color:var(--good); font-weight:700; }
 .jdtick { color:var(--good); font-weight:700; margin-right:5px; }
-.jdnote-sm { font-size:12.5px; color:var(--ink2); }
+.jdnote-sm { font-size:max(12.5px,var(--fmin)); color:var(--ink2); }
 /* activity log: who did it, with a face to the name */
 .jdlog { display:flex; gap:10px; padding:10px 0; border-top:1px solid var(--line-soft); }
 .jdlog:first-child { border-top:none; padding-top:2px; }
 .jdav { flex:none; width:28px; height:28px; border-radius:50%; background:var(--accent);
   color:#fff; font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center; }
 .jdlogwho { font-size:13px; font-weight:650; }
-.jdlogwhen { font-size:11.5px; color:var(--muted); }
+.jdlogwhen { font-size:max(11.5px,var(--fmin)); color:var(--muted); }
 .jdlogtxt { font-size:13.5px; line-height:1.45; margin-top:2px; }
 .jdscroll { overflow-x:auto; }
 @media screen and (max-width:820px) {
@@ -677,7 +679,7 @@ li.jrow, div.jrow { border-radius:5px; }
 /* the comparison card's header is dark: keep it dark, and say what it does */
 .tpl-packet .pk-cmphead.jrow { border-radius:0; }
 .tpl-packet .pk-cmphead.jrow:hover, .tpl-packet .pk-cmphead.jrow:focus { background:#1e3550; }
-.tpl-packet .pk-cmphead.jrow::after { content:"View job ›"; margin-left:auto; font-size:11px;
+.tpl-packet .pk-cmphead.jrow::after { content:"View job ›"; margin-left:auto; font-size:max(11px,var(--fmin));
   font-weight:600; letter-spacing:.02em; opacity:.6; white-space:nowrap; flex:none; }
 .tpl-packet .pk-cmphead.jrow:hover::after, .tpl-packet .pk-cmphead.jrow:focus::after { opacity:1; }
 .jrow:focus { outline:2px solid var(--accent); outline-offset:-2px; }
@@ -691,22 +693,22 @@ tr.jlink td:first-child::after { content:" ›"; color:var(--muted); }
 .repcur { font-size:14px; color:var(--ink); background:var(--accent-soft); border-radius:6px;
   padding:10px 12px; margin:6px 0 14px; }
 .repnewform { border:1px solid var(--line); border-radius:7px; padding:12px; margin-bottom:14px; }
-.repnewform label { display:block; font-size:12.5px; font-weight:650; color:var(--ink2); margin-bottom:6px; }
+.repnewform label { display:block; font-size:max(12.5px,var(--fmin)); font-weight:650; color:var(--ink2); margin-bottom:6px; }
 .repnewform input { width:100%; box-sizing:border-box; font-size:14px; letter-spacing:normal;
   text-align:left; padding:8px 10px; }
 .repnewform .row { justify-content:flex-start; flex-wrap:wrap; margin-top:10px; }
-.rephint { margin:8px 0 0 !important; font-size:12px; color:var(--muted); }
-.rephead { font-size:12.5px; font-weight:700; text-transform:uppercase; letter-spacing:.04em;
-  color:var(--muted); margin:4px 0 2px; }
+.rephint { margin:8px 0 0 !important; font-size:max(12px,var(--fmin)); color:var(--muted); }
+.rephead { font-size:max(12.5px,var(--fmin)); font-weight:700;
+  color:var(--ink2); margin:4px 0 2px; }
 .repitem { display:flex; align-items:center; justify-content:space-between; gap:10px;
   border-top:1px solid var(--line-soft); padding:9px 2px; }
 .repitem:first-child { border-top:none; }
 .repitem.on { background:var(--accent-soft); border-radius:5px; padding-left:8px; padding-right:8px; }
 .repmeta strong { font-size:13.5px; }
-.repwhen { font-size:12px; color:var(--muted); font-weight:400; }
-.repbadge { font-size:11.5px; font-weight:700; color:var(--accent-ink); }
+.repwhen { font-size:max(12px,var(--fmin)); color:var(--muted); font-weight:400; }
+.repbadge { font-size:max(11.5px,var(--fmin)); font-weight:700; color:var(--accent-ink); }
 .repactions { display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; flex:0 0 auto; }
-.btn.small { padding:3px 9px; font-size:12.5px; }
+.btn.small { padding:3px 9px; font-size:max(12.5px,var(--fmin)); }
 .btn.small.ddanger { color:var(--prio); }
 .btn.small.ddanger:hover { background:var(--prio); color:#fff; border-color:var(--prio); }
 .archbanner { background:#FBE7C6; border:1px solid #E4C578; color:#5A4409; border-radius:7px;
@@ -716,9 +718,9 @@ tr.jlink td:first-child::after { content:" ›"; color:var(--muted); }
 #reportNameLabel { font-weight:600; }
 
 /* ---- BETA feature styles ---- */
-.betachip { background:#B7791F; color:#fff; font-size:10.5px; font-weight:800; letter-spacing:.06em;
+.betachip { background:#B7791F; color:#fff; font-size:max(10.5px,var(--fmin)); font-weight:800; letter-spacing:.06em;
   padding:2px 7px; border-radius:4px; margin-left:8px; }
-.stchip { display:inline-block; font-size:10.5px; font-weight:700; border-radius:4px; padding:1px 7px;
+.stchip { display:inline-block; font-size:max(10.5px,var(--fmin)); font-weight:700; border-radius:4px; padding:1px 7px;
   margin-left:7px; border:1px solid transparent; white-space:nowrap; }
 .st-approved { background:#E6F4EA; color:#137333; border-color:#b7dfc2; }
 .st-rejected { background:#FCE8E6; color:#C5221F; border-color:#f0b9b6; }
@@ -728,26 +730,26 @@ tr.jlink td:first-child::after { content:" ›"; color:var(--muted); }
 .st-completed { background:#EDEDED; color:#444; border-color:#ccc; }
 .st-cancelled { background:#EFEFEF; color:#6b6b6b; border-color:#cfcfcf; text-decoration:line-through; }
 #editor .ebrow.extra { display:flex !important; flex-wrap:wrap; gap:10px; align-items:center;
-  background:var(--paper); border-radius:5px; padding:5px 9px; margin:-3px 0 7px; font-size:12.5px; }
-#editor .ebrow.extra label { font-size:11.5px; color:var(--muted); display:flex; align-items:center; gap:5px; }
-#editor .ebrow.extra input[type=date] { padding:3px 6px; font-size:12.5px; }
-#editor .ebrow.extra input[type=number] { width:58px; padding:3px 6px; font-size:12.5px; }
+  background:var(--paper); border-radius:5px; padding:5px 9px; margin:-3px 0 7px; font-size:max(12.5px,var(--fmin)); }
+#editor .ebrow.extra label { font-size:max(11.5px,var(--fmin)); color:var(--muted); display:flex; align-items:center; gap:5px; }
+#editor .ebrow.extra input[type=date] { padding:3px 6px; font-size:max(12.5px,var(--fmin)); }
+#editor .ebrow.extra input[type=number] { width:58px; padding:3px 6px; font-size:max(12.5px,var(--fmin)); }
 .filechip { display:inline-flex; align-items:center; gap:5px; background:var(--accent-soft);
-  border-radius:4px; padding:2px 8px; font-size:12px; }
+  border-radius:4px; padding:2px 8px; font-size:max(12px,var(--fmin)); }
 .filechip a { text-decoration:none; }
 .filechip .fx { cursor:pointer; color:var(--prio); font-weight:700; }
 .expired { color:var(--prio); font-weight:700; }
 .strow { display:flex; gap:8px; align-items:center; flex-wrap:wrap; padding:6px 10px;
   background:var(--paper); border-radius:5px; margin:0 0 8px; font-size:13px; }
-.strow select, .strow input { padding:4px 7px; font-size:12.5px; }
+.strow select, .strow input { padding:4px 7px; font-size:max(12.5px,var(--fmin)); }
 .strow input[type=text] { flex:1; min-width:160px; }
 /* editor: dated progress-update rows */
 .eupds { padding:6px 10px 8px; border-bottom:1px dashed var(--line); }
-.eupdhead { font-size:12.5px; font-weight:700; color:var(--ink); margin:2px 0 4px; }
+.eupdhead { font-size:max(12.5px,var(--fmin)); font-weight:700; color:var(--ink); margin:2px 0 4px; }
 .eupdhead span { font-weight:400; color:var(--ink2); }
 .eupdrow { display:flex; gap:8px; align-items:center; margin:5px 0; }
-.eupdrow input[type=date] { flex:none; padding:4px 7px; font-size:12.5px; }
-.eupdrow input[type=text] { flex:1; min-width:0; padding:4px 7px; font-size:12.5px; }
+.eupdrow input[type=date] { flex:none; padding:4px 7px; font-size:max(12.5px,var(--fmin)); }
+.eupdrow input[type=text] { flex:1; min-width:0; padding:4px 7px; font-size:max(12.5px,var(--fmin)); }
 .eupds .addbid { margin-top:2px; }
 @media screen and (max-width:600px){ .eupdrow { flex-wrap:wrap; } .eupdrow input[type=text] { min-width:100%; order:3; } }
 /* ---------- in-page attachment viewer ----------
@@ -838,7 +840,7 @@ tr.jlink td:first-child::after { content:" ›"; color:var(--muted); }
 .cobuck div { display:flex; align-items:baseline; gap:10px; padding:3px 0; }
 .cobuck .cl { flex:1; color:var(--ink2); }
 .cobuck .cv { font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; }
-.cobuck .cn { width:62px; text-align:right; color:var(--muted); font-size:12px; white-space:nowrap; }
+.cobuck .cn { width:62px; text-align:right; color:var(--muted); font-size:max(12px,var(--fmin)); white-space:nowrap; }
 .cobuck .cosum { border-top:1px solid var(--line); margin-top:4px; padding-top:7px; }
 .cobuck .cosum .cl { font-weight:600; color:var(--ink); }
 .cobuck .coout .cl, .cobuck .coout .cv { color:var(--muted); font-weight:400; }
@@ -847,7 +849,7 @@ tr.jlink td:first-child::after { content:" ›"; color:var(--muted); }
 .costat.coaward { color:var(--ink); }
 .costat.cowait { color:var(--amber); }
 .costat.codead, .costat.cono { color:var(--muted); font-weight:400; }
-.cosub { font-size:11px; color:var(--muted); font-weight:400; }
+.cosub { font-size:max(11px,var(--fmin)); color:var(--muted); font-weight:400; }
 /* the break between groups is mostly air: a darker rule alone is lost among
    the rules every row already has */
 .dashtable tr.cogap > td { border-top:1px solid var(--line); padding-top:14px; }
@@ -865,7 +867,7 @@ tr.jlink td:first-child::after { content:" ›"; color:var(--muted); }
     gap:2px 10px; padding:9px 7px 9px 0; border-bottom:1px solid var(--line-soft); }
   #contractorBody .dashtable tr td { display:block; border:none; padding:0; }
   #contractorBody .dashtable tr td:nth-child(1) { flex:1 0 100%; }
-  #contractorBody .dashtable tr td:nth-child(2) { order:3; color:var(--muted); font-size:12px; }
+  #contractorBody .dashtable tr td:nth-child(2) { order:3; color:var(--muted); font-size:max(12px,var(--fmin)); }
   #contractorBody .dashtable tr td:nth-child(2):empty { display:none; }
   #contractorBody .dashtable tr td:nth-child(3) { order:2; text-align:left; font-weight:600; }
   #contractorBody .dashtable tr td:nth-child(4) { order:4; margin-left:auto; text-align:right; }
@@ -874,7 +876,7 @@ tr.jlink td:first-child::after { content:" ›"; color:var(--muted); }
   #contractorBody .dashtable tr.cogap > td { border-top:none; padding-top:0; }
   /* clear of the scrollbar the list puts down the right-hand edge */
   #contractorBody .cobuck div { gap:8px; padding-right:7px; }
-  #contractorBody .cobuck .cn { width:42px; font-size:11px; }
+  #contractorBody .cobuck .cn { width:42px; font-size:max(11px,var(--fmin)); }
 }
 .memobox { width:min(640px,94vw); }
 .memobox textarea { width:100%; box-sizing:border-box; font:13.5px/1.55 ui-monospace,Menlo,monospace;
@@ -883,8 +885,8 @@ tr.jlink td:first-child::after { content:" ›"; color:var(--muted); }
 .budgetwrap .blabel { width:auto; margin-right:10px; }
 .pipelineline { margin-top:12px; font-size:13px; color:var(--ink2); }
 .dirgrid { display:grid; grid-template-columns:1.2fr 1fr 1.4fr auto auto; gap:6px; align-items:center; }
-.dirgrid input { padding:5px 7px; font-size:12.5px; }
-.dirhdr { font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; }
+.dirgrid input { padding:5px 7px; font-size:max(12.5px,var(--fmin)); }
+.dirhdr { font-size:max(11px,var(--fmin)); font-weight:700; color:var(--ink2); }
 
 /* ---- board voting (beta) ---- */
 .votebox { width:min(680px,94vw); }
@@ -893,26 +895,26 @@ tr.jlink td:first-child::after { content:" ›"; color:var(--muted); }
   display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
 .voteitem { border:1px solid var(--line); border-radius:8px; padding:12px 14px; margin:0 0 12px; background:var(--card); }
 .voteitem .vq { font-weight:700; font-size:14px; margin:0 0 3px; }
-.voteitem .vmeta { font-size:12px; color:var(--muted); margin:0 0 8px; }
+.voteitem .vmeta { font-size:max(12px,var(--fmin)); color:var(--muted); margin:0 0 8px; }
 .vhash { font:11px ui-monospace,Menlo,monospace; background:var(--line-soft); border-radius:4px; padding:1px 6px; }
-.vtag { display:inline-block; font-size:11px; font-weight:700; border-radius:4px; padding:2px 8px; }
+.vtag { display:inline-block; font-size:max(11px,var(--fmin)); font-weight:700; border-radius:4px; padding:2px 8px; }
 .vtag.open { background:var(--amber-soft); color:var(--amber); }
 .vtag.approved { background:var(--good-soft); color:var(--good); }
 .vtag.rejected { background:var(--prio-soft); color:var(--prio); }
 .vtag.tied { background:var(--line-soft); color:var(--ink2); }
-.vtally { font-size:12.5px; margin:6px 0; color:var(--ink2); }
-.vballots { font-size:12.5px; margin:4px 0 8px; padding-left:18px; }
+.vtally { font-size:max(12.5px,var(--fmin)); margin:6px 0; color:var(--ink2); }
+.vballots { font-size:max(12.5px,var(--fmin)); margin:4px 0 8px; padding-left:18px; }
 .vballots li { margin:2px 0; }
 .vbtns { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:8px 0 0; }
 .vbtns .btn.sel-approve { background:var(--good); border-color:var(--good); color:#fff; }
 .vbtns .btn.sel-reject { background:var(--prio); border-color:var(--prio); color:#fff; }
 .vbtns .btn.sel-abstain { background:var(--ink2); border-color:var(--ink2); color:#fff; }
-.vcomment { flex:1; min-width:180px; padding:5px 8px; font-size:12.5px; }
+.vcomment { flex:1; min-width:180px; padding:5px 8px; font-size:max(12.5px,var(--fmin)); }
 .signbox { width:min(520px,94vw); }
 .sigcanvas { border:1.5px dashed var(--muted); border-radius:8px; background:#fff;
   touch-action:none; display:block; width:100%; max-width:440px; cursor:crosshair; }
 .sigrow { display:flex; gap:14px; flex-wrap:wrap; margin:8px 0 0; }
-.sigblock { text-align:center; font-size:11.5px; color:var(--ink2); }
+.sigblock { text-align:center; font-size:max(11.5px,var(--fmin)); color:var(--ink2); }
 .sigblock img { height:44px; display:block; margin:0 auto 2px; }
 .sigblock .signm { font-weight:700; border-top:1px solid var(--ink2); padding-top:2px; }
 
@@ -927,8 +929,8 @@ tr.jlink td:first-child::after { content:" ›"; color:var(--muted); }
    =================================================================== */
 
 /* the picker in the app bar (editor only) */
-.tplpick { display:inline-flex; align-items:center; gap:6px; color:#DCE6F2; font-size:12px; font-weight:600; }
-.tplpick select { font:inherit; font-size:12.5px; color:#12324f; background:#EAF1F8; border:1px solid #6f88a6;
+.tplpick { display:inline-flex; align-items:center; gap:6px; color:#DCE6F2; font-size:max(12px,var(--fmin)); font-weight:600; }
+.tplpick select { font:inherit; font-size:max(12.5px,var(--fmin)); color:#12324f; background:#EAF1F8; border:1px solid #6f88a6;
   border-radius:6px; padding:5px 8px; font-weight:600; cursor:pointer; }
 
 /* the packet layout gets more room than the 960px classic column */
@@ -955,7 +957,7 @@ body:has(#report.tpl-packet) .wrap { max-width:1560px; }
 .statcard .sv-body { min-width:0; }
 .statcard .sv-ic { font-size:17px; line-height:1; }
 .statcard .sv-v { font-size:20px; font-weight:700; font-variant-numeric:tabular-nums; letter-spacing:-.01em; margin-top:7px; }
-.statcard .sv-l { font-size:12.5px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; margin-top:2px; }
+.statcard .sv-l { font-size:max(12.5px,var(--fmin)); color:var(--ink2); margin-top:2px; }
 .statcard .sv-s { font-size:13px; color:var(--ink2); margin-top:1px; }
 .statcard.hp .sv-v { color:var(--prio); } .statcard.hp { border-top:3px solid var(--prio); }
 .statcard.sd { border-top:3px solid var(--accent); }
@@ -970,25 +972,24 @@ body:has(#report.tpl-packet) .wrap { max-width:1560px; }
 /* the centre caption has to sit inside the ring's hole — "awaiting board"
    is half again as long as the "total jobs" it replaced, so the tracking
    comes off before the words spill onto the ring */
-.donut .dn-bot { font:600 8.5px -apple-system,sans-serif; fill:var(--muted);
-  text-transform:uppercase; letter-spacing:.04em; }
+.donut .dn-bot { font:600 8.5px -apple-system,sans-serif; fill:var(--muted); }
 .ov-legend { list-style:none; margin:0; padding:0; font-size:13px; color:var(--ink2); }
 .ov-legend li { display:flex; align-items:center; gap:8px; padding:3px 0; }
 .ov-legend .sw { width:11px; height:11px; border-radius:3px; flex:none; }
 .ov-legend .ov-legfoot { margin-top:5px; padding-top:6px; border-top:1px solid var(--line-soft);
-  font-size:12px; color:var(--muted); }
+  font-size:max(12px,var(--fmin)); color:var(--muted); }
 .ov-legend b { color:var(--ink); font-variant-numeric:tabular-nums; }
 
 /* top-savings cards */
 .savegrid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
 @media screen and (max-width:820px){ .savegrid { grid-template-columns:repeat(2,1fr); } }
 .savecard { background:var(--good-soft); border:1px solid #bfe0cc; border-radius:10px; padding:13px 15px; }
-.savecard .sc-job { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--good); }
+.savecard .sc-job { font-size:max(11px,var(--fmin)); font-weight:700; color:var(--good); }
 .savecard .sc-desc { font-size:13px; color:var(--ink); margin:3px 0 8px; line-height:1.35; }
-.savecard .sc-lab { font-size:11px; color:var(--ink2); }
+.savecard .sc-lab { font-size:max(11px,var(--fmin)); color:var(--ink2); }
 .savecard .sc-amt { font-size:20px; font-weight:700; color:var(--good); font-variant-numeric:tabular-nums; }
 .savecard .sc-amt.big { font-size:26px; }
-.savecard .sc-sub { font-size:11px; color:var(--muted); }
+.savecard .sc-sub { font-size:max(11px,var(--fmin)); color:var(--muted); }
 .savecard.total { background:#16613a; border-color:#16613a; color:#eafaf0; text-align:center; display:flex;
   flex-direction:column; justify-content:center; }
 .savecard.total .sc-lab, .savecard.total .sc-sub { color:#cdebd8; }
@@ -1013,7 +1014,7 @@ body:has(#report.tpl-packet) .wrap { max-width:1560px; }
 .tpl-packet .pk-brand .ic { flex:none; }
 .tpl-packet .pk-brand .ic svg { display:block; width:36px; height:36px; }
 .tpl-packet .pk-brand b { color:#fff; font-family:Georgia,serif; font-size:13px; line-height:1.25; letter-spacing:.05em; display:block; }
-.tpl-packet .pk-brand small { color:#aebccb; font-size:10px; letter-spacing:.06em; }
+.tpl-packet .pk-brand small { color:#aebccb; font-size:max(10px,var(--fmin)); letter-spacing:.06em; }
 /* reset the light styling inherited from the global .secnav (this nav lives on the dark rail) */
 .tpl-packet .pk-nav { display:flex; flex-direction:column; gap:4px; position:static; background:none;
   margin:0; padding:0; box-shadow:none; }
@@ -1024,17 +1025,17 @@ body:has(#report.tpl-packet) .wrap { max-width:1560px; }
 .tpl-packet .pk-nav a .ni svg { width:16px; height:16px; display:block; }
 .tpl-packet .pk-nav a:hover { background:rgba(255,255,255,.09); color:#fff; }
 .tpl-packet .pk-navsep { margin:14px 0 6px; padding-top:12px; border-top:1px solid rgba(255,255,255,.14);
-  font-size:10.5px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; color:rgba(255,255,255,.45); }
+  font-size:max(10.5px,var(--fmin)); font-weight:700; color:rgba(255,255,255,.45); }
 .tpl-packet .pk-nav a.pk-navcon .ni { background:rgba(226,192,122,.28); }
 .tpl-packet .pk-nav a.active { background:linear-gradient(90deg,#2a8a5c 0%,#1f7350 100%); color:#fff;
   border-color:rgba(150,220,185,.55); box-shadow:0 2px 8px rgba(0,0,0,.28); }
 .tpl-packet .pk-nav a.active .ni { background:rgba(255,255,255,.22); }
 .tpl-packet .pk-side-foot { margin-top:auto; margin-bottom:2px; padding:11px 12px; border:1px solid rgba(255,255,255,.16);
-  border-radius:11px; background:rgba(255,255,255,.05); display:flex; align-items:center; gap:11px; font-size:12px; }
+  border-radius:11px; background:rgba(255,255,255,.05); display:flex; align-items:center; gap:11px; font-size:max(12px,var(--fmin)); }
 .tpl-packet .pk-side-foot .av { width:32px; height:32px; border-radius:50%; background:#2f5d4a; flex:none;
   border:2px solid #e2c07a; display:flex; align-items:center; justify-content:center; font-size:14px; overflow:hidden; }
 .tpl-packet .pk-side-foot .av img { width:100%; height:100%; object-fit:cover; }
-.tpl-packet .pk-side-foot b { color:#fff; display:block; font-size:12.5px; }
+.tpl-packet .pk-side-foot b { color:#fff; display:block; font-size:max(12.5px,var(--fmin)); }
 .tpl-packet .pk-side-foot .so { color:#b6c3d1; text-decoration:none; cursor:pointer; }
 .tpl-packet .pk-side-foot .so:hover { color:#fff; text-decoration:underline; }
 /* main column */
@@ -1110,7 +1111,7 @@ body:has(#report.tpl-packet) .wrap { max-width:1560px; }
 .filesrow.tagged .fi { opacity:1; }
 .filesrow .ftag { display:table; margin-top:4px; padding:1px 6px; border-radius:3px; background:#fff; color:#17602a;
   box-shadow:inset 0 0 0 1.5px #1e7a34;
-  font-size:11.5px; font-weight:700; font-style:normal; letter-spacing:.04em; text-transform:uppercase; line-height:1.3; }
+  font-size:max(11.5px,var(--fmin)); font-weight:700; font-style:normal; line-height:1.3; }
 .filesrow .ft-inprogress { color:#174f96; box-shadow:inset 0 0 0 1.5px #1d5fb4; }
 .filesrow.empty .fn2 b { color:#6b6959; }
 .xpby { flex:none; display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:6px 8px; background:#ece9d8;
@@ -1156,10 +1157,10 @@ body:has(#report.tpl-packet) .wrap { max-width:1560px; }
 .tpl-packet .pk-title-row { display:flex; align-items:baseline; gap:16px; flex-wrap:wrap; }
 .tpl-packet .pk-title-row h1 { font-family:Georgia,"Times New Roman",serif; font-size:26px; color:var(--pkg);
   margin:0; letter-spacing:.02em; }
-.tpl-packet .pk-forb { font-size:10.5px; font-weight:700; letter-spacing:.14em; color:var(--muted); text-transform:uppercase; }
-.tpl-packet .pk-hd-meta { font-size:12px; color:var(--ink2); margin-top:8px; }
+.tpl-packet .pk-forb { font-size:max(10.5px,var(--fmin)); font-weight:700; color:var(--ink2); }
+.tpl-packet .pk-hd-meta { font-size:max(12px,var(--fmin)); color:var(--ink2); margin-top:8px; }
 .tpl-packet .pk-hd-meta b { color:var(--ink); }
-.tpl-packet .btn-print { flex:none; font:inherit; font-size:12px; font-weight:600; color:#fff; background:var(--pkg);
+.tpl-packet .btn-print { flex:none; font:inherit; font-size:max(12px,var(--fmin)); font-weight:600; color:#fff; background:var(--pkg);
   border:none; border-radius:7px; padding:8px 13px; cursor:pointer; box-shadow:0 1px 4px rgba(0,0,0,.2); }
 .tpl-packet .pk-gold { height:2px; background:linear-gradient(90deg,#c9a24b,#e7cf8f 60%,transparent); border-radius:2px; margin:13px 0 0; }
 /* photo spans the header row (top-right); curved gold-accented left edge */
@@ -1189,8 +1190,7 @@ body:has(#report.tpl-packet) .wrap { max-width:1560px; }
 .tpl-packet .pk-stats .statcard .sv-l { margin-top:4px; }
 /* panels */
 .tpl-packet .panel { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:15px 16px; }
-.tpl-packet .panel > h3 { font-family:-apple-system,"Segoe UI",sans-serif; font-size:14px; font-weight:700;
-  text-transform:uppercase; letter-spacing:.06em; color:var(--ink2); border-bottom:1px solid var(--line-soft);
+.tpl-packet .panel > h3 { font-family:-apple-system,"Segoe UI",sans-serif; font-size:14px; font-weight:700; color:var(--ink2); border-bottom:1px solid var(--line-soft);
   padding-bottom:8px; margin:0 0 12px; display:block; }
 /* stat cards (icon-left) */
 .tpl-packet .statcard { display:flex; align-items:center; gap:11px; border-top:none; border-radius:9px; padding:13px 14px; }
@@ -1220,31 +1220,30 @@ body:has(#report.tpl-packet) .wrap { max-width:1560px; }
 .tpl-packet .blabel { font-size:13px; } .tpl-packet .bval { font-size:13px; }
 .tpl-packet .btrack { height:9px; margin-top:3px; }
 .tpl-packet .bjobs { display:none; }               /* drop the "· N" job count to save width */
-.tpl-packet .bsplit { font-size:10.5px; margin:3px 0 0; }
+.tpl-packet .bsplit { font-size:max(10.5px,var(--fmin)); margin:3px 0 0; }
 .tpl-packet .bar { background:var(--pkg); }
 .tpl-packet .ov-donut { flex-direction:column; gap:10px; align-items:center; text-align:center; }
 .tpl-packet .ov-legend { align-self:stretch; }
 .tpl-packet .pk-note { margin-top:12px; background:var(--amber-soft); border:1px solid #ecd9b3; border-radius:8px;
-  padding:9px 11px; font-size:11.5px; color:#7a5a12; line-height:1.4; }
+  padding:9px 11px; font-size:max(11.5px,var(--fmin)); color:#7a5a12; line-height:1.4; }
 /* compact high-priority table — fixed layout so every column stays visible */
 .tpl-packet .pk-hptable table { font-size:13.5px; table-layout:fixed; width:100%; }
-.tpl-packet .pk-hptable th { letter-spacing:0; font-size:12px; padding:6px 5px 5px; }
+.tpl-packet .pk-hptable th { letter-spacing:0; font-size:max(12px,var(--fmin)); padding:6px 5px 5px; }
 .tpl-packet .pk-hptable th, .tpl-packet .pk-hptable td { vertical-align:top; overflow-wrap:anywhere; }
 .tpl-packet .pk-hptable td { padding:5px 5px; }
 .tpl-packet .pk-hptable td.ctr, .tpl-packet .pk-hptable th.ctr { text-align:center; }
 .tpl-packet .pk-hptable td.money, .tpl-packet .pk-hptable th.money { white-space:normal; }
-.tpl-packet .hi-flag { color:var(--prio); font-weight:700; font-size:11px; }
+.tpl-packet .hi-flag { color:var(--prio); font-weight:700; font-size:max(11px,var(--fmin)); }
 /* dark-green "view all" button (matches the mockup CTA) */
-.tpl-packet .pk-viewall { display:block; text-align:center; margin-top:10px; font-size:11.5px; font-weight:700;
-  color:#fff; background:var(--pkg); border-radius:7px; padding:9px 12px; text-decoration:none; cursor:pointer;
-  text-transform:uppercase; letter-spacing:.04em; }
+.tpl-packet .pk-viewall { display:block; text-align:center; margin-top:10px; font-size:max(11.5px,var(--fmin)); font-weight:700;
+  color:#fff; background:var(--pkg); border-radius:7px; padding:9px 12px; text-decoration:none; cursor:pointer; }
 .tpl-packet .pk-viewall:hover { background:#124f2f; }
 .tpl-packet .pk-hptable:not(.hp-all) .pk-hp-extra { display:none; }
 .tpl-packet .pk-pasttable:not(.past-all) .pk-past-extra { display:none; }
 .tpl-packet .pk-spendtable:not(.spend-all) .pk-spend-extra { display:none; }
 /* how much of a record a finished job left behind, said in the row rather than
    made to be discovered by opening each one */
-.tpl-packet .pk-pastup { font-size:11px; font-weight:600; color:var(--muted); white-space:nowrap;
+.tpl-packet .pk-pastup { font-size:max(11px,var(--fmin)); font-weight:600; color:var(--muted); white-space:nowrap;
   background:var(--line-soft); border-radius:99px; padding:1px 7px; margin-left:6px; }
 /* On a phone the two facts being scanned for are when it finished and what it
    cost. The contractor is a name in the drawer; keeping its column here pushed
@@ -1254,14 +1253,14 @@ body:has(#report.tpl-packet) .wrap { max-width:1560px; }
   .tpl-packet .pk-pasttable col.pk-concol { width:0; }   /* or the column keeps its reserved width */
   /* and the four that remain are given room by taking it out of the padding
      rather than off the right-hand edge */
-  .tpl-packet .pk-pasttable table { font-size:12.5px; }
+  .tpl-packet .pk-pasttable table { font-size:max(12.5px,var(--fmin)); }
   .tpl-packet .pk-pasttable th, .tpl-packet .pk-pasttable td { padding-left:5px; padding-right:5px; }
   .tpl-packet .pk-pasttable col.pk-amtcol { width:80px; }
   .tpl-packet .pk-pasttable col.pk-donecol { width:78px; }
 }
 /* "view full contractor spend report" link under the bars */
 .tpl-packet .pk-spendmore { display:block; text-align:center; margin-top:12px; padding-top:11px;
-  border-top:1px solid var(--line-soft); font-size:12px; font-weight:600; color:var(--pkg); text-decoration:none; }
+  border-top:1px solid var(--line-soft); font-size:max(12px,var(--fmin)); font-weight:600; color:var(--pkg); text-decoration:none; }
 .tpl-packet .pk-spendmore { cursor:pointer; }
 .tpl-packet .pk-spendmore:hover { text-decoration:underline; }
 /* open items: two columns like the mockup */
@@ -1270,10 +1269,10 @@ body:has(#report.tpl-packet) .wrap { max-width:1560px; }
 .tpl-packet .pk-fold .pk-foldhead { cursor:pointer; display:flex; align-items:baseline; gap:9px;
   flex-wrap:wrap; margin:0; user-select:none; }
 .tpl-packet .pk-fold .pk-foldhead:hover { color:var(--pkg); }
-.tpl-packet .pk-fold .pk-foldic { font-size:10px; color:var(--muted); transition:transform .15s;
+.tpl-packet .pk-fold .pk-foldic { font-size:max(10px,var(--fmin)); color:var(--muted); transition:transform .15s;
   display:inline-block; }
 .tpl-packet .pk-fold.open .pk-foldic { transform:rotate(90deg); }
-.tpl-packet .pk-fold .pk-foldn { font-size:12px; font-weight:600; color:var(--ink2);
+.tpl-packet .pk-fold .pk-foldn { font-size:max(12px,var(--fmin)); font-weight:600; color:var(--ink2);
   text-transform:none; letter-spacing:0; }
 .tpl-packet .pk-fold .pk-foldn small { font-weight:500; color:var(--muted); }
 .tpl-packet .pk-fold:not(.open) .pk-foldbody { display:none; }
@@ -1287,7 +1286,7 @@ body:has(#report.tpl-packet) .wrap { max-width:1560px; }
 .tpl-packet .pk-sechead.pk-foldbar { cursor:pointer; user-select:none; }
 .tpl-packet .pk-sechead.pk-foldbar:hover .pk-sectitle { color:var(--pkg); }
 /* on the title's own line, where the eye already is — not out in the margin */
-.tpl-packet .pk-sectitle .pk-foldic { font-size:11px; color:var(--muted); margin-right:9px;
+.tpl-packet .pk-sectitle .pk-foldic { font-size:max(11px,var(--fmin)); color:var(--muted); margin-right:9px;
   display:inline-block; vertical-align:middle; transition:transform .15s; }
 .tpl-packet .pk-fold:not(.open) > .pk-sechead { margin-bottom:0; }
 .tpl-packet #secE .notes { column-count:2; column-gap:26px; }
@@ -1298,7 +1297,7 @@ body:has(#report.tpl-packet) .wrap { max-width:1560px; }
 /* top savings list */
 .tpl-packet .pk-saves { display:flex; flex-direction:column; gap:8px; }
 .tpl-packet .pk-saverow { display:flex; justify-content:space-between; align-items:center; gap:10px;
-  padding:8px 11px; border:1px solid var(--line-soft); border-radius:8px; font-size:12.5px; }
+  padding:8px 11px; border:1px solid var(--line-soft); border-radius:8px; font-size:max(12.5px,var(--fmin)); }
 .tpl-packet .pk-saverow .sr-job { flex:1 1 auto; min-width:0; }
 .tpl-packet .pk-saverow .sr-job b { color:var(--pkg); } .tpl-packet .pk-saverow b { font-weight:700; }
 .tpl-packet .pk-saverow .amt { flex:none; font-weight:700; color:var(--pkg); font-variant-numeric:tabular-nums; white-space:nowrap; }
@@ -1319,7 +1318,7 @@ body:has(#report.tpl-packet) .wrap { max-width:1560px; }
 .tpl-packet .pk-sectitle { font-family:Georgia,"Times New Roman",serif; font-size:22px; font-weight:600; color:#16283b; line-height:1.15; }
 .tpl-packet .pk-secsub { font-size:14px; color:var(--ink2); margin-top:5px; max-width:80ch; line-height:1.5; }
 .tpl-packet .pk-totalcard { flex:none; border:1px solid var(--line); border-radius:9px; padding:8px 14px; text-align:center; }
-.tpl-packet .pk-totalcard .tl { font-size:9.5px; text-transform:uppercase; letter-spacing:.07em; color:var(--muted); }
+.tpl-packet .pk-totalcard .tl { font-size:max(9.5px,var(--fmin)); color:var(--ink2); }
 .tpl-packet .pk-totalcard .tv { font-family:"Avenir Next","Segoe UI","Helvetica Neue",Arial,sans-serif;
   font-weight:700; font-size:18px; color:var(--pkg); letter-spacing:-.01em; }
 
@@ -1334,7 +1333,7 @@ body:has(#report.tpl-packet) .wrap { max-width:1560px; }
 .tpl-packet .pk-chip { display:flex; align-items:center; gap:10px; border:1px solid var(--line); border-radius:9px; padding:9px 12px; }
 .tpl-packet .pk-chip-ic { flex:none; width:28px; height:28px; border-radius:7px; display:flex; align-items:center; justify-content:center; font-size:14px; }
 .tpl-packet .pk-chip b { display:block; font-size:19px; color:var(--ink); font-weight:700; line-height:1.1; }
-.tpl-packet .pk-chip span { font-size:11px; color:var(--ink2); }
+.tpl-packet .pk-chip span { font-size:max(11px,var(--fmin)); color:var(--ink2); }
 .tpl-packet .pk-cmpcard { border:1px solid var(--line); border-radius:9px; overflow:hidden; margin-bottom:14px; }
 /* The job is the thing being decided; the quotes under it are the evidence.
    This bar read at 13px over a table set at 15px — the heading smaller than
@@ -1352,7 +1351,7 @@ body:has(#report.tpl-packet) .wrap { max-width:1560px; }
 .tpl-packet .pk-cmptitle { flex:1 1 0; min-width:0; font-size:17.5px; font-weight:700;
   line-height:1.3; letter-spacing:.005em; }
 .tpl-packet .pk-cmpno { flex:none; width:24px; height:24px; border-radius:6px; background:rgba(255,255,255,.16); font-size:12px; font-weight:700; display:flex; align-items:center; justify-content:center; }
-.tpl-packet .pk-prio { flex:none; background:#f7ecec; color:var(--prio); font-size:10.5px; font-weight:700; padding:3px 9px; border-radius:99px; }
+.tpl-packet .pk-prio { flex:none; background:#f7ecec; color:var(--prio); font-size:max(10.5px,var(--fmin)); font-weight:700; padding:3px 9px; border-radius:99px; }
 /* On a phone the flag and "View job" would take a third of the bar and leave
    the title running down the page three words wide. Below the packet's
    one-column breakpoint the title takes the row and they drop beneath it. */
@@ -1363,7 +1362,7 @@ body:has(#report.tpl-packet) .wrap { max-width:1560px; }
   .tpl-packet .pk-cmphead.jrow::after { display:none; }
 }
 .tpl-packet .pk-cmptable { width:100%; border-collapse:collapse; table-layout:fixed; }
-.tpl-packet .pk-cmptable th { font-size:12px; letter-spacing:.03em; text-transform:uppercase; color:var(--muted);
+.tpl-packet .pk-cmptable th { font-size:max(12px,var(--fmin)); color:var(--ink2);
   font-weight:600; text-align:left; padding:8px 10px 6px; border-bottom:1px solid var(--line-soft); }
 .tpl-packet .pk-cmptable td { padding:10px 10px; border-bottom:1px solid var(--line-soft); vertical-align:top; font-size:15px; }
 .tpl-packet .pk-cmptable tbody tr:last-child td { border-bottom:none; }
@@ -1372,7 +1371,7 @@ body:has(#report.tpl-packet) .wrap { max-width:1560px; }
 .tpl-packet .pk-cflex { display:flex; gap:8px; align-items:flex-start; min-width:0; }
 .tpl-packet .pk-cflex-mid { align-items:center; }
 .tpl-packet .pk-cwrap { min-width:0; } .tpl-packet .pk-cwrap .pk-cn { display:block; }
-.tpl-packet .pk-att { display:block; font-size:10.5px; color:var(--muted); margin-top:2px; }
+.tpl-packet .pk-att { display:block; font-size:max(10.5px,var(--fmin)); color:var(--muted); margin-top:2px; }
 .tpl-packet .pk-c-scope { color:var(--ink2); overflow-wrap:anywhere; }
 .tpl-packet .pk-c-date { color:var(--ink2); white-space:nowrap; font-variant-numeric:tabular-nums; }
 .tpl-packet th.pk-c-amt, .tpl-packet td.pk-c-amt { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
@@ -1380,18 +1379,18 @@ body:has(#report.tpl-packet) .wrap { max-width:1560px; }
 .tpl-packet .pk-cmptable col.w-con { width:34%; }
 .tpl-packet tr.pk-low { background:#eef7f1; }
 .tpl-packet tr.pk-low td.pk-c-amt { color:var(--good); }
-.tpl-packet .pk-lowflag { display:block; font-size:10.5px; font-weight:700; color:var(--good); margin-top:1px; }
+.tpl-packet .pk-lowflag { display:block; font-size:max(10.5px,var(--fmin)); font-weight:700; color:var(--good); margin-top:1px; white-space:normal; line-height:1.25; }
 /* a carried quote that is NOT the lowest — the board should see that plainly */
 .pk-lowflag.isover, .low.isover { color:var(--amber); }
 .pk-lowflag.isbest, .low.isbest { color:var(--accent-ink); font-weight:700; }
 .tpl-packet tr.pk-pend td { color:var(--muted); }
 .tpl-packet tr.pk-pend .pk-av { opacity:.5; }
 .tpl-packet tr.pk-pend .pk-cn { color:var(--muted); font-weight:600; }
-.tpl-packet .pk-attnote { font-size:12.5px; color:var(--muted); margin:12px 0 0; }
+.tpl-packet .pk-attnote { font-size:max(12.5px,var(--fmin)); color:var(--muted); margin:12px 0 0; }
 
 /* --- Section C: schedule with contractor timeline --- */
 .tpl-packet .pk-schedtable { width:100%; border-collapse:collapse; table-layout:fixed; }
-.tpl-packet .pk-schedtable th { font-size:12px; letter-spacing:.03em; text-transform:uppercase; color:var(--muted);
+.tpl-packet .pk-schedtable th { font-size:max(12px,var(--fmin)); color:var(--ink2);
   font-weight:600; text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); }
 .tpl-packet .pk-schedtable th.pk-ord-h { width:52px; }
 .tpl-packet .pk-schedtable td { padding:10px 8px; border-bottom:1px solid var(--line-soft); vertical-align:top; font-size:15px; }
@@ -1402,7 +1401,7 @@ body:has(#report.tpl-packet) .wrap { max-width:1560px; }
   background:var(--card); border:2px solid; font-size:10.5px; font-weight:700; align-items:center; justify-content:center; }
 .tpl-packet .pk-job { color:var(--ink); }
 .tpl-packet .pk-jobnote { display:block; font-size:13px; color:var(--muted); margin-top:2px; }
-.tpl-packet .pk-bidschip { display:inline-block; background:var(--accent-soft); color:var(--accent-ink); font-size:10px;
+.tpl-packet .pk-bidschip { display:inline-block; background:var(--accent-soft); color:var(--accent-ink); font-size:max(10px,var(--fmin));
   font-weight:700; padding:1px 7px; border-radius:99px; vertical-align:middle; }
 .tpl-packet .pk-con { vertical-align:middle; }
 
@@ -1415,7 +1414,7 @@ body:has(#report.tpl-packet) .wrap { max-width:1560px; }
   font-weight:700; font-size:17px; color:var(--pkg); white-space:nowrap; font-variant-numeric:tabular-nums; }
 .tpl-packet .pk-progaward { display:flex; align-items:center; gap:8px; font-size:14px; color:var(--ink2); margin:7px 0 2px; }
 .tpl-packet .pk-progaward b { color:var(--ink); }
-.tpl-packet .pk-tvsub { font-size:11px; font-weight:600; color:var(--muted); }
+.tpl-packet .pk-tvsub { font-size:max(11px,var(--fmin)); font-weight:600; color:var(--muted); }
 /* six-stage stepper */
 .tpl-packet .pk-steps { display:flex; align-items:flex-start; margin:13px 0 4px; }
 .tpl-packet .pk-step { flex:1 1 0; min-width:0; text-align:center; }
@@ -1424,25 +1423,25 @@ body:has(#report.tpl-packet) .wrap { max-width:1560px; }
 .tpl-packet .pk-step.done .pk-sdot { background:var(--pkg); border-color:var(--pkg); color:#fff; }
 .tpl-packet .pk-step.cur .pk-sdot { border-color:var(--pkg); color:var(--pkg); font-size:9px; box-shadow:0 0 0 3px rgba(22,97,58,.16); }
 .tpl-packet .pk-step.stop .pk-sdot { background:#a34040; border-color:#a34040; color:#fff; }
-.tpl-packet .pk-slbl { font-size:12px; font-weight:600; color:var(--ink2); margin-top:6px; line-height:1.25; }
+.tpl-packet .pk-slbl { font-size:max(12px,var(--fmin)); font-weight:600; color:var(--ink2); margin-top:6px; line-height:1.25; }
 .tpl-packet .pk-step.done .pk-slbl { color:var(--ink); }
 .tpl-packet .pk-step.cur .pk-slbl { color:var(--pkg); font-weight:700; }
 .tpl-packet .pk-step.stop .pk-slbl { color:#a34040; font-weight:700; }
-.tpl-packet .pk-ssub { font-size:11px; color:var(--muted); font-variant-numeric:tabular-nums; }
+.tpl-packet .pk-ssub { font-size:max(11px,var(--fmin)); color:var(--muted); font-variant-numeric:tabular-nums; }
 .tpl-packet .pk-sbar { flex:1 1 0; height:3px; margin-top:11px; background:#d7e2db; min-width:6px; border-radius:2px; }
 .tpl-packet .pk-sbar.done { background:var(--pkg); }
 /* % complete bar */
 .tpl-packet .pk-pbar { height:9px; border-radius:99px; background:#e4ece7; overflow:hidden; margin:10px 0 3px; }
 .tpl-packet .pk-pfill { display:block; height:100%; border-radius:99px; background:var(--pkg); }
-.tpl-packet .pk-plbl { font-size:12.5px; color:var(--muted); }
+.tpl-packet .pk-plbl { font-size:max(12.5px,var(--fmin)); color:var(--muted); }
 /* dated update log */
 .tpl-packet .pk-upds { border-top:1px solid var(--line-soft); margin-top:11px; padding-top:9px; }
-.tpl-packet .pk-updhead { font-size:11px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); margin-bottom:4px; }
+.tpl-packet .pk-updhead { font-size:max(11px,var(--fmin)); font-weight:700; color:var(--ink2); margin-bottom:4px; }
 .tpl-packet .pk-updrow { display:flex; gap:10px; margin:5px 0; font-size:14px; }
-.tpl-packet .pk-updd { flex:none; width:96px; color:var(--muted); font-size:12.5px;
+.tpl-packet .pk-updd { flex:none; width:96px; color:var(--muted); font-size:max(12.5px,var(--fmin));
   font-variant-numeric:tabular-nums; padding-top:1px; }
 .tpl-packet .pk-updt { min-width:0; color:var(--ink2); line-height:1.45; }
-.tpl-packet .pk-updmore { display:inline-block; margin-top:6px; font-size:12.5px; font-weight:700; color:var(--pkg); cursor:pointer; }
+.tpl-packet .pk-updmore { display:inline-block; margin-top:6px; font-size:max(12.5px,var(--fmin)); font-weight:700; color:var(--pkg); cursor:pointer; }
 .tpl-packet .pk-updmore:hover { text-decoration:underline; }
 /* update-row extras: photos/videos, internal + issue flags, job-health chip */
 .tpl-packet .pk-updmedia { display:flex; flex-wrap:wrap; gap:7px; margin-top:6px; }
@@ -1455,18 +1454,18 @@ body:has(#report.tpl-packet) .wrap { max-width:1560px; }
 }
 .tpl-packet .pk-updrow.issue { background:#fdf4e3; border-radius:8px; padding:6px 8px; margin:5px -8px; }
 .tpl-packet .pk-updrow.issue .pk-updt { color:#7a5210; }
-.tpl-packet .pk-updflag { display:inline-block; font-size:10px; font-weight:700; border-radius:99px; padding:1px 8px;
+.tpl-packet .pk-updflag { display:inline-block; font-size:max(10px,var(--fmin)); font-weight:700; border-radius:99px; padding:1px 8px;
   margin-left:6px; vertical-align:middle; }
 .tpl-packet .pk-updflag.int { background:#eceff3; color:#5a6a7a; }
 .tpl-packet .pk-updflag.iss { background:#f6e3c0; color:#7a5210; }
 /* the name against a site update: quieter than a flag, because it is an
    attribution and not a warning */
-.tpl-packet .pk-updd .pk-updby { display:block; margin-top:2px; font-size:11px; font-weight:650;
+.tpl-packet .pk-updd .pk-updby { display:block; margin-top:2px; font-size:max(11px,var(--fmin)); font-weight:650;
   color:var(--ink2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .tpl-packet .pk-updd .pk-updby.claim { cursor:pointer; color:var(--pkg); font-weight:600;
   text-decoration:underline dotted; text-underline-offset:2px; }
 .tpl-packet .pk-updd .pk-updby.claim:hover { text-decoration:underline; }
-.tpl-packet .pk-health { display:inline-block; font-size:10.5px; font-weight:700; border-radius:99px; padding:2px 10px; vertical-align:middle; }
+.tpl-packet .pk-health { display:inline-block; font-size:max(10.5px,var(--fmin)); font-weight:700; border-radius:99px; padding:2px 10px; vertical-align:middle; }
 .tpl-packet .pk-health.ok { background:#e3f2e9; color:#1e7a46; }
 .tpl-packet .pk-health.warn { background:#f6e3c0; color:#8a5a10; }
 /* property-manager quick controls on the progress card */
@@ -1475,10 +1474,10 @@ body:has(#report.tpl-packet) .wrap { max-width:1560px; }
 .tpl-packet .pk-step[data-stage]:focus-visible .pk-sdot { border-color:var(--pkg); color:var(--pkg); box-shadow:0 0 0 3px rgba(22,97,58,.18); }
 .tpl-packet .pk-step[data-stage]:hover .pk-slbl { color:var(--pkg); text-decoration:underline; }
 .tpl-packet .pk-prow { display:flex; align-items:center; gap:10px; margin-top:7px; }
-.tpl-packet .pk-prowlbl { flex:none; font-size:11px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); }
+.tpl-packet .pk-prowlbl { flex:none; font-size:max(11px,var(--fmin)); font-weight:700; color:var(--ink2); }
 .tpl-packet .pk-prange { flex:1; min-width:0; accent-color:var(--pkg); cursor:pointer; }
-.tpl-packet .pk-prangeval { flex:none; width:40px; text-align:right; font-size:12.5px; font-weight:700; color:var(--pkg); font-variant-numeric:tabular-nums; }
-.tpl-packet .pk-addupd { display:inline-block; margin:8px 0 0 12px; font-size:12.5px; font-weight:700; color:var(--pkg);
+.tpl-packet .pk-prangeval { flex:none; width:40px; text-align:right; font-size:max(12.5px,var(--fmin)); font-weight:700; color:var(--pkg); font-variant-numeric:tabular-nums; }
+.tpl-packet .pk-addupd { display:inline-block; margin:8px 0 0 12px; font-size:max(12.5px,var(--fmin)); font-weight:700; color:var(--pkg);
   border:1px dashed var(--pkg); border-radius:99px; padding:3px 12px; cursor:pointer; }
 .tpl-packet .pk-addupd:first-child { margin-left:0; }
 .tpl-packet .pk-addupd:hover { background:#eef7f1; }
@@ -1547,8 +1546,7 @@ body:has(#report.tpl-packet) .wrap { max-width:1560px; }
   .tpl-classic .fn { display:block; font-weight:400; }
   /* subtotals read as a footer line, not a card */
   .tpl-classic tr.subtotal { padding-left:13px; background:var(--accent-soft); }
-  .tpl-classic tr.subtotal td:nth-child(2) { font-size:13px; text-transform:uppercase;
-    letter-spacing:.04em; color:var(--ink2); }
+  .tpl-classic tr.subtotal td:nth-child(2) { font-size:13px; color:var(--ink2); }
   .tpl-classic tr.subtotal td.money { margin-top:2px; }
   /* the competing quotes that open under a job: same treatment, one shade in */
   .tpl-classic tr[hidden] { display:none; }   /* display:block must not beat [hidden] */
@@ -1577,7 +1575,7 @@ body:has(#report.tpl-packet) .wrap { max-width:1560px; }
   .tpl-packet .pk-cmptable .pk-cn { font-size:16px; }
   .tpl-packet .pk-cmptable .pk-c-amt { position:absolute; top:13px; right:2px; width:auto; font-size:16px; }
   .tpl-packet .pk-cmptable .pk-c-scope { font-size:14.5px; color:var(--ink2); line-height:1.4; }
-  .tpl-packet .pk-cmptable .pk-c-date { font-size:12.5px; color:var(--muted); margin-top:3px; }
+  .tpl-packet .pk-cmptable .pk-c-date { font-size:max(12.5px,var(--fmin)); color:var(--muted); margin-top:3px; }
   .tpl-packet .pk-cmptable .pk-c-date.pk-nodate { display:none; }
   .tpl-packet .pk-cmptable .pk-lbl { display:inline; }
   /* schedule → keep the timeline on the left, stack job + contractor + amount on the right */
@@ -1600,8 +1598,8 @@ body:has(#report.tpl-packet) .wrap { max-width:1560px; }
   .tpl-packet .pk-hptable .pk-hp-job { font-size:15px; padding-right:100px; }
   .tpl-packet .pk-hptable td.money { position:absolute; top:12px; right:2px; width:auto; text-align:right; font-weight:700; font-size:15px; white-space:nowrap; }
   .tpl-packet .pk-hptable .pk-hp-con { color:var(--ink2); font-size:13.5px; margin-top:3px; }
-  .tpl-packet .pk-hptable .ctr { display:inline; font-size:12.5px; color:var(--muted); }
-  .tpl-packet .pk-hptable .ctr::after { content:" bids · "; }
+  .tpl-packet .pk-hptable .ctr { display:inline; font-size:max(12.5px,var(--fmin)); color:var(--muted); }
+  .tpl-packet .pk-hptable .ctr::after { content:" quotes · "; }
   .tpl-packet .pk-hptable .pk-hp-stat { display:inline; }
   .tpl-packet .pk-hptable tr.subtotal { background:var(--accent-soft); padding:10px 8px; margin-top:4px; }
   .tpl-packet .pk-hptable tr.subtotal .pk-hp-job { font-weight:700; padding-right:100px; }
@@ -1618,15 +1616,18 @@ body:has(#report.tpl-packet) .wrap { max-width:1560px; }
   .tpl-packet .cmp td { border:none; padding:0; }
   .tpl-packet .cmp td:first-child { font-weight:600; padding-right:92px; font-size:14px; }
   .tpl-packet .cmp td.money { position:absolute; top:8px; right:10px; width:auto; font-weight:700; text-align:right; font-size:14px; white-space:nowrap; }
-  .tpl-packet .cmp td:nth-child(2) { color:var(--ink2); font-size:12.5px; margin-top:2px; line-height:1.4; }
+  .tpl-packet .cmp td:nth-child(2) { color:var(--ink2); font-size:max(12.5px,var(--fmin)); margin-top:2px; line-height:1.4; }
   .tpl-packet .cmp td:nth-child(4) { margin-top:3px; }
-  /* work-in-progress stepper → smaller dots/labels so six stages fit a phone */
+  /* work-in-progress stepper → six labels a person can read do not fit on
+     one line of a phone, so the stages sit in two rows of three and the
+     connecting bars, which only make sense on one line, are left out */
+  .tpl-packet .pk-steps { display:grid; grid-template-columns:repeat(3,1fr); row-gap:10px; }
   .tpl-packet .pk-sdot { width:20px; height:20px; font-size:10.5px; }
   .tpl-packet .pk-step.cur .pk-sdot { font-size:8px; }
-  .tpl-packet .pk-slbl { font-size:10px; padding:0 2px; }
+  .tpl-packet .pk-slbl { padding:0 2px; }
   .tpl-packet .pk-ssub { display:none; }
-  .tpl-packet .pk-sbar { margin-top:9px; min-width:4px; }
-  .tpl-packet .pk-updd { width:74px; font-size:12px; }
+  .tpl-packet .pk-sbar { display:none; }
+  .tpl-packet .pk-updd { width:74px; font-size:max(12px,var(--fmin)); }
   .tpl-packet .pk-updrow { font-size:13.5px; }
   .tpl-packet .pk-progcard { padding:12px 12px 10px; }
 }
@@ -1666,18 +1667,17 @@ body[data-view="edit"] .wrap { max-width:none; }
 .ed-nav .ni { flex:none; font-size:15px; line-height:1; width:18px; text-align:center; }
 .ed-navgroup { display:flex; flex-direction:column; gap:3px; }
 .ed-navgroup + .ed-navgroup { margin-top:15px; }
-.ed-navhead { padding:0 11px 5px; font-size:10.5px; font-weight:800; letter-spacing:.09em;
-  text-transform:uppercase; color:var(--ink2); opacity:.6; }
+.ed-navhead { padding:0 11px 5px; font-size:max(10.5px,var(--fmin)); font-weight:800; color:var(--ink2); opacity:.6; }
 .ed-navgroup.foot { margin-top:15px; padding-top:13px; border-top:1px solid var(--line-soft); }
 .ed-sidefoot { margin-top:auto; display:flex; flex-direction:column; gap:10px; }
 .ed-help { background:var(--paper); border:1px solid var(--line-soft); border-radius:10px;
-  padding:11px 12px; font-size:12px; color:var(--ink2); line-height:1.45; }
-.ed-help b { display:block; color:var(--ink); font-size:12.5px; margin-bottom:3px; }
+  padding:11px 12px; font-size:max(12px,var(--fmin)); color:var(--ink2); line-height:1.45; }
+.ed-help b { display:block; color:var(--ink); font-size:max(12.5px,var(--fmin)); margin-bottom:3px; }
 .ed-who { display:flex; align-items:center; gap:9px; border-top:1px solid var(--line-soft); padding-top:11px; }
 .ed-who .av { flex:none; width:30px; height:30px; border-radius:50%; background:var(--accent-soft);
   color:var(--accent-ink); font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center; }
-.ed-who b { display:block; font-size:12.5px; color:var(--ink); }
-.ed-who small { display:block; font-size:11px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; }
+.ed-who b { display:block; font-size:max(12.5px,var(--fmin)); color:var(--ink); }
+.ed-who small { display:block; font-size:max(11px,var(--fmin)); color:var(--muted); overflow:hidden; text-overflow:ellipsis; }
 
 .ed-main { min-width:0; display:flex; flex-direction:column; }
 .ed-top { position:sticky; top:var(--abh,48px); z-index:12; background:var(--card);
@@ -1687,10 +1687,10 @@ body[data-view="edit"] .wrap { max-width:none; }
 .ed-title { display:flex; align-items:center; gap:11px; flex-wrap:wrap; }
 .ed-title h1 { font-family:-apple-system,"Segoe UI",Roboto,sans-serif; font-size:22px; font-weight:750;
   letter-spacing:-.01em; margin:0; color:var(--ink); }
-.ed-saved { font-size:11.5px; font-weight:700; color:var(--good); background:var(--good-soft);
+.ed-saved { font-size:max(11.5px,var(--fmin)); font-weight:700; color:var(--good); background:var(--good-soft);
   border-radius:99px; padding:3px 10px; }
 .ed-saved.dirty { color:var(--amber); background:var(--amber-soft); }
-.ed-meta { display:flex; gap:16px; flex-wrap:wrap; font-size:12.5px; color:var(--ink2); margin-top:5px; }
+.ed-meta { display:flex; gap:16px; flex-wrap:wrap; font-size:max(12.5px,var(--fmin)); color:var(--ink2); margin-top:5px; }
 .ed-acts { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
 .edbtn { font:inherit; font-size:13px; font-weight:600; color:var(--ink); background:var(--card);
   border:1px solid var(--line); border-radius:8px; padding:8px 13px; cursor:pointer; white-space:nowrap; }
@@ -1719,7 +1719,7 @@ body[data-view="edit"] .wrap { max-width:none; }
 .ed-listhead { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px; }
 .ed-listhead h2 { font-family:-apple-system,"Segoe UI",Roboto,sans-serif; font-size:17px; font-weight:700;
   margin:0; color:var(--ink); }
-.ed-count { font-size:12px; font-weight:600; color:var(--ink2); background:var(--card);
+.ed-count { font-size:max(12px,var(--fmin)); font-weight:600; color:var(--ink2); background:var(--card);
   border:1px solid var(--line); border-radius:99px; padding:3px 11px; }
 .ed-listhead .spacer { flex:1; }
 .ed-filters { display:flex; gap:8px; flex-wrap:wrap; background:var(--card); border:1px solid var(--line);
@@ -1727,7 +1727,7 @@ body[data-view="edit"] .wrap { max-width:none; }
 .ed-filters input, .ed-filters select { font:inherit; font-size:13px; padding:6px 9px;
   border:1px solid var(--line); border-radius:7px; background:var(--card); }
 .ed-filters input[type=search] { flex:1; min-width:180px; }
-.ed-filters label { display:flex; align-items:center; gap:6px; font-size:12.5px; color:var(--ink2); }
+.ed-filters label { display:flex; align-items:center; gap:6px; font-size:max(12.5px,var(--fmin)); color:var(--ink2); }
 
 /* ---- job card ---- */
 #editor .jcard { background:var(--card); border:1px solid var(--line); border-radius:12px;
@@ -1744,7 +1744,7 @@ body[data-view="edit"] .wrap { max-width:none; }
   border:1px solid transparent; background:none; font-family:inherit; border-radius:7px; padding:4px 7px; }
 .jtitle:hover { border-color:var(--line); }
 .jtitle:focus { border-color:var(--accent); background:var(--card); outline:none; }
-.jchip { flex:none; font-size:11px; font-weight:700; border-radius:99px; padding:3px 10px; white-space:nowrap; }
+.jchip { flex:none; font-size:max(11px,var(--fmin)); font-weight:700; border-radius:99px; padding:3px 10px; white-space:nowrap; }
 .jchip.prio { color:var(--prio); background:var(--prio-soft); }
 .jchip.jprio { border:1px solid transparent; font-family:inherit; cursor:pointer; }
 .jchip.prio.jprio:hover { border-color:var(--prio); }
@@ -1757,15 +1757,15 @@ body[data-view="edit"] .wrap { max-width:none; }
 .edbuckets { display:flex; flex-wrap:wrap; gap:3px; background:var(--paper);
   border:1px solid var(--line); border-radius:10px; padding:3px; margin:0 0 10px; }
 .edbk { display:inline-flex; align-items:center; gap:7px; border:0; background:none; cursor:pointer;
-  font:inherit; font-size:12.5px; font-weight:650; color:var(--ink2); padding:6px 11px;
+  font:inherit; font-size:max(12.5px,var(--fmin)); font-weight:650; color:var(--ink2); padding:6px 11px;
   border-radius:7px; transition:background .15s, color .15s; }
-.edbk .n { font-size:11px; font-weight:800; color:var(--muted); background:var(--card);
+.edbk .n { font-size:max(11px,var(--fmin)); font-weight:800; color:var(--muted); background:var(--card);
   border-radius:99px; padding:1px 7px; font-variant-numeric:tabular-nums; }
 .edbk:hover { background:var(--accent-soft); color:var(--accent-ink); }
 .edbk.on { background:var(--accent); color:#fff; }
 .edbk.on .n { background:rgba(255,255,255,.22); color:#fff; }
 .edbk.none { opacity:.5; }
-.edbknote { font-size:12px; color:var(--ink2); margin:0 0 8px; }
+.edbknote { font-size:max(12px,var(--fmin)); color:var(--ink2); margin:0 0 8px; }
 .ed-search { display:flex; align-items:center; gap:8px; margin:0 0 12px; background:var(--card);
   border:1px solid var(--line); border-radius:9px; padding:2px 10px; }
 .ed-search:focus-within { border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft); }
@@ -1775,13 +1775,13 @@ body[data-view="edit"] .wrap { max-width:none; }
 .ed-search .edclear { flex:none; border:0; background:none; color:var(--muted); cursor:pointer;
   font-size:13px; padding:4px 6px; border-radius:6px; }
 .ed-search .edclear:hover { background:var(--paper); color:var(--ink); }
-.ed-search .edhits { flex:none; font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; }
+.ed-search .edhits { flex:none; font-size:max(12px,var(--fmin)); color:var(--muted); font-variant-numeric:tabular-nums; }
 .jchip.st-quoted { color:var(--accent-ink); background:var(--accent-soft); }
 .jchip.st-approved, .jchip.st-completed { color:var(--good); background:var(--good-soft); }
 .jchip.st-inprogress, .jchip.st-scheduled { color:var(--amber); background:var(--amber-soft); }
 .jchip.st-rejected, .jchip.st-deferred { color:var(--prio); background:var(--prio-soft); }
 .jchip.st-cancelled { color:var(--muted); background:var(--line-soft); text-decoration:line-through; }
-.jsum { display:flex; align-items:center; gap:10px; font-size:12.5px; color:var(--ink2); flex:0 1 auto;
+.jsum { display:flex; align-items:center; gap:10px; font-size:max(12.5px,var(--fmin)); color:var(--ink2); flex:0 1 auto;
   min-width:0; white-space:nowrap; }
 .jsum .who { overflow:hidden; text-overflow:ellipsis; max-width:140px; }
 .jsum .jbar { width:96px; height:7px; border-radius:99px; background:var(--line-soft); overflow:hidden; }
@@ -1797,15 +1797,15 @@ body[data-view="edit"] .wrap { max-width:none; }
 .jbody { border-top:1px solid var(--line-soft); padding:4px 15px 15px; }
 .jctl { display:flex; gap:14px; flex-wrap:wrap; align-items:flex-end; padding:13px 0 15px;
   border-bottom:1px solid var(--line-soft); }
-.jctl label { display:block; font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase;
-  color:var(--muted); margin-bottom:5px; }
+.jctl label { display:block; font-size:max(11px,var(--fmin)); font-weight:700;
+  color:var(--ink2); margin-bottom:5px; }
 .jctl .f { min-width:0; }
 .jctl select, .jctl input[type=date], .jctl input[type=text] { font:inherit; font-size:13px; padding:7px 9px;
   border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink); max-width:100%; }
 /* the one thing the old "Board actions" strip said that nothing else did:
    approved work with nobody recorded against it. It belongs on the field that
    is empty, not in a section of its own three headings further down. */
-.jctl .fwarn { display:block; margin-top:4px; font-size:11px; font-weight:650; color:var(--amber);
+.jctl .fwarn { display:block; margin-top:4px; font-size:max(11px,var(--fmin)); font-weight:650; color:var(--amber);
   letter-spacing:0; text-transform:none; }
 .jctl .pgrp { display:flex; align-items:center; gap:9px; min-width:190px; }
 .jctl input[type=range] { flex:1; min-width:110px; accent-color:var(--accent); }
@@ -1817,20 +1817,20 @@ body[data-view="edit"] .wrap { max-width:none; }
   font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center; }
 .jsechead h4 { font:inherit; font-size:13.5px; font-weight:700; color:var(--ink); margin:0; }
 .jsechead .spacer { flex:1; }
-.jsechead .edbtn { font-size:12px; padding:5px 10px; }
+.jsechead .edbtn { font-size:max(12px,var(--fmin)); padding:5px 10px; }
 
 /* updates list */
 .updlist { border:1px solid var(--line-soft); border-radius:9px; overflow:hidden; }
 .updrow { display:flex; align-items:center; gap:10px; padding:7px 10px; border-top:1px solid var(--line-soft); }
 .updrow:first-child { border-top:0; }
-.updrow input[type=date] { flex:none; font:inherit; font-size:12.5px; padding:4px 7px; border:1px solid transparent;
+.updrow input[type=date] { flex:none; font:inherit; font-size:max(12.5px,var(--fmin)); padding:4px 7px; border:1px solid transparent;
   border-radius:6px; background:none; color:var(--ink2); }
 .updrow input[type=text] { flex:1; min-width:0; font:inherit; font-size:13px; padding:5px 8px;
   border:1px solid transparent; border-radius:6px; background:none; color:var(--ink); }
 .updrow input:hover { border-color:var(--line); }
 .updrow input:focus { border-color:var(--accent); background:var(--card); outline:none; }
 .updrow .xbtn { flex:none; }
-.updempty { font-size:12.5px; color:var(--muted); padding:8px 2px; }
+.updempty { font-size:max(12.5px,var(--fmin)); color:var(--muted); padding:8px 2px; }
 /* what each quote actually buys, in Edit data */
 .qcbox { border:1px solid var(--line); border-radius:10px; margin:10px 0 2px; overflow:hidden;
   background:var(--card); }
@@ -1839,36 +1839,36 @@ body[data-view="edit"] .wrap { max-width:none; }
   font-size:13px; font-weight:700; color:var(--ink); background:var(--good-soft);
   width:100%; border:0; text-align:left; font-family:inherit; cursor:pointer; }
 .qchead:hover { filter:brightness(.97); }
-.qcarw { flex:none; font-size:10px; color:var(--ink2); transition:transform .15s; }
+.qcarw { flex:none; font-size:max(10px,var(--fmin)); color:var(--ink2); transition:transform .15s; }
 .qcbox.open .qcarw { transform:rotate(90deg); }
 .qcbox.differ .qchead { background:var(--amber-soft,#FDF3E2); }
-.qcwhen { font-size:11.5px; font-weight:500; color:var(--muted); margin-left:auto; }
+.qcwhen { font-size:max(11.5px,var(--fmin)); font-weight:500; color:var(--muted); margin-left:auto; }
 .qcdiff { margin:10px 12px 0; font-size:13.5px; line-height:1.55; color:var(--ink); }
 .qctab { width:100%; border-collapse:collapse; margin:10px 0 0; font-size:13px; }
-.qctab th { text-align:left; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
-  color:var(--muted); font-weight:650; padding:4px 12px; border-bottom:1px solid var(--line-soft); }
+.qctab th { text-align:left; font-size:max(10.5px,var(--fmin));
+  color:var(--ink2); font-weight:650; padding:4px 12px; border-bottom:1px solid var(--line-soft); }
 .qctab td { padding:7px 12px; border-bottom:1px solid var(--line-soft); vertical-align:top; }
 .qctab tr:last-child td { border-bottom:0; }
-.qcex { display:block; font-size:11.5px; color:var(--muted); margin-top:2px; }
+.qcex { display:block; font-size:max(11.5px,var(--fmin)); color:var(--muted); margin-top:2px; }
 .qcbest { margin:10px 12px; font-size:13px; line-height:1.6; color:var(--ink); }
-.qcok { color:var(--good); font-weight:650; font-size:12.5px; }
-.qccaut { margin:0 12px 8px; font-size:12.5px; color:var(--ink2); }
-.qcfoot { margin:0 12px 10px; font-size:12px; color:var(--muted); }
+.qcok { color:var(--good); font-weight:650; font-size:max(12.5px,var(--fmin)); }
+.qccaut { margin:0 12px 8px; font-size:max(12.5px,var(--fmin)); color:var(--ink2); }
+.qcfoot { margin:0 12px 10px; font-size:max(12px,var(--fmin)); color:var(--muted); }
 
 /* ---------- the minute book ---------- */
 .minadd { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
 .minadd input[type=text] { flex:1 1 220px; min-width:0; }
-.minchk { display:flex; align-items:center; gap:5px; font-size:12.5px; color:var(--ink2); white-space:nowrap; }
+.minchk { display:flex; align-items:center; gap:5px; font-size:max(12.5px,var(--fmin)); color:var(--ink2); white-space:nowrap; }
 .minrow { display:flex; align-items:center; gap:10px; padding:9px 0; border-top:1px solid var(--line-soft); }
 .minmain { flex:1 1 auto; min-width:0; font-size:13.5px; color:var(--ink); }
 .minttl { color:var(--ink2); font-weight:500; }
-.mindraft { display:inline-block; font-size:10.5px; font-weight:800; letter-spacing:.05em; text-transform:uppercase;
+.mindraft { display:inline-block; font-size:max(10.5px,var(--fmin)); font-weight:800; letter-spacing:.05em; text-transform:uppercase;
   color:#8a6d00; background:#FEF7E0; border:1px solid #eeda9a; border-radius:4px; padding:1px 6px; margin-left:6px; }
-.minsub { display:block; font-size:11.5px; color:var(--muted); margin-top:2px; }
+.minsub { display:block; font-size:max(11.5px,var(--fmin)); color:var(--muted); margin-top:2px; }
 /* a job's pointer into the book */
 .minlink { border:1px solid var(--line); border-radius:9px; padding:9px 11px; margin:0 0 8px; background:var(--card); }
 .minlinkhead { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:13px; color:var(--ink); }
-.minpg { font-size:11.5px; color:var(--muted); }
+.minpg { font-size:max(11.5px,var(--fmin)); color:var(--muted); }
 .minquote { margin:7px 0 0; padding:7px 11px; border-left:3px solid var(--accent);
   background:var(--paper); border-radius:0 6px 6px 0; font-size:13px; line-height:1.55; color:var(--ink); }
 .minform { border:1px solid var(--accent); border-radius:9px; padding:10px 11px; margin:8px 0 0; background:var(--accent-soft); }
@@ -1883,8 +1883,8 @@ body[data-view="edit"] .wrap { max-width:none; }
   background:var(--paper); flex-wrap:wrap; }
 .minvttl { font-weight:700; font-size:14px; color:var(--ink); }
 .minvnav { display:flex; align-items:center; gap:6px; }
-.minvpg { font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; min-width:96px; text-align:center; }
-.minvnote { padding:8px 14px; font-size:12.5px; color:var(--ink2); background:var(--card);
+.minvpg { font-size:max(12px,var(--fmin)); color:var(--muted); font-variant-numeric:tabular-nums; min-width:96px; text-align:center; }
+.minvnote { padding:8px 14px; font-size:max(12.5px,var(--fmin)); color:var(--ink2); background:var(--card);
   border-bottom:1px solid var(--line-soft); }
 .minvstage { flex:1 1 auto; overflow:auto; background:#5b6470; padding:14px; display:flex; justify-content:center; }
 .minvpaper { position:relative; align-self:flex-start; box-shadow:0 10px 30px rgba(0,0,0,.35); background:#fff; }
@@ -1898,21 +1898,21 @@ body[data-view="edit"] .wrap { max-width:none; }
 .minrevbox { width:min(880px,96vw); max-height:92vh; display:flex; flex-direction:column; gap:0; padding:0; overflow:hidden; }
 .minrevhead { display:flex; align-items:center; gap:9px; padding:12px 14px; border-bottom:1px solid var(--line); background:var(--paper); }
 .minrevttl { font-weight:700; font-size:14px; color:var(--ink); }
-.minrevnote { padding:9px 14px; font-size:12.5px; color:var(--ink2); background:var(--card); border-bottom:1px solid var(--line-soft); }
+.minrevnote { padding:9px 14px; font-size:max(12.5px,var(--fmin)); color:var(--ink2); background:var(--card); border-bottom:1px solid var(--line-soft); }
 .minrevlist { flex:1 1 auto; overflow:auto; padding:12px 14px; background:var(--paper); }
 .minrevitem { border:1px solid var(--line); border-radius:10px; padding:11px 12px; margin:0 0 10px; background:var(--card); }
 .minrevitem.done { border-color:var(--ok,#2f855a); background:var(--ok-soft,rgba(47,133,90,.07)); }
 .minrevitem.lost { opacity:.72; border-style:dashed; }
 .minrevitem.gone { display:none; }
 .minrevhd { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:13.5px; font-weight:650; color:var(--ink); }
-.minrevdec { display:inline-block; font-size:10.5px; font-weight:800; letter-spacing:.05em; text-transform:uppercase;
+.minrevdec { display:inline-block; font-size:max(10.5px,var(--fmin)); font-weight:800; letter-spacing:.05em; text-transform:uppercase;
   padding:2px 7px; border-radius:999px; background:var(--accent-soft); color:var(--accent); }
 .minrevdec.deferred { background:rgba(180,120,0,.12); color:#8a5a00; }
 .minrevdec.rejected, .minrevdec.cancelled { background:rgba(190,60,60,.12); color:#9b2c2c; }
-.minrevwhy { font-size:12px; color:var(--muted); margin:6px 0 0; }
+.minrevwhy { font-size:max(12px,var(--fmin)); color:var(--muted); margin:6px 0 0; }
 .minrevrow { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:9px; }
 .minrevrow select { flex:1 1 240px; min-width:0; }
-.minrevfound { font-size:11.5px; color:var(--muted); }
+.minrevfound { font-size:max(11.5px,var(--fmin)); color:var(--muted); }
 .minrevfound.bad { color:#9b2c2c; font-weight:650; }
 
 /* quotes table */
@@ -1926,22 +1926,22 @@ body[data-view="edit"] .wrap { max-width:none; }
 .qreadtbl tr.off td.qrck { opacity:1; text-decoration:none; }
 .qreadtbl .qrck { width:26px; }
 .qreadtbl .qrnm { font-weight:600; word-break:break-all; }
-.qreadtbl .qrwhy { color:var(--muted); font-size:12px; }
+.qreadtbl .qrwhy { color:var(--muted); font-size:max(12px,var(--fmin)); }
 .qreadtbl .qrsum td { border-bottom:none; border-top:2px solid var(--line); font-weight:700; padding-top:8px; }
 .qreadtbl .qrsum.qrnext td { border-top:none; padding-top:2px; }
 .qreadtbl .qrsum.qrdup td { font-weight:500; color:var(--muted); }
 /* a document priced line by line: its name once, its lines indented under it */
-.qreadtbl .qrfile td { font-size:12px; color:var(--ink2); font-weight:600; padding-top:9px; border-bottom:none; }
+.qreadtbl .qrfile td { font-size:max(12px,var(--fmin)); color:var(--ink2); font-weight:600; padding-top:9px; border-bottom:none; }
 .qreadtbl .qrline { font-weight:500; padding-left:14px; word-break:normal; }
-.qreadtbl .qrleft td { border-bottom:none; color:var(--muted); font-size:12px; padding-top:2px; }
+.qreadtbl .qrleft td { border-bottom:none; color:var(--muted); font-size:max(12px,var(--fmin)); padding-top:2px; }
 .iplines { margin:8px 0 2px; padding:8px 10px; border:1px solid var(--amber-soft); background:#FFFCF5;
-  border-radius:6px; font-size:12.5px; }
+  border-radius:6px; font-size:max(12.5px,var(--fmin)); }
 .iplines .iplhead { color:var(--amber); font-weight:600; margin-bottom:5px; }
 .iplines label { display:flex; gap:8px; align-items:baseline; padding:2px 0; cursor:pointer; }
 .iplines label span { flex:1; }
 .iplines label b { font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; }
 .qreadacts { display:flex; gap:9px; align-items:center; flex-wrap:wrap; margin-top:10px; }
-.qreadnote { font-size:12px; color:var(--muted); margin:0; flex:1; min-width:180px; }
+.qreadnote { font-size:max(12px,var(--fmin)); color:var(--muted); margin:0; flex:1; min-width:180px; }
 .qreadnote.bad { color:var(--prio); }
 /* what the reading can put in the row besides the money */
 .qrdet { margin-top:9px; font-size:13px; }
@@ -1951,11 +1951,11 @@ body[data-view="edit"] .wrap { max-width:none; }
 .qrdet li b { color:var(--ink); font-weight:600; margin-right:6px; }
 .qrdet.off ul { opacity:.45; text-decoration:line-through; }
 /* the status chip, when it is a thing to press rather than a thing to read */
-.qstbtn { cursor:pointer; border:1px solid currentColor; font:inherit; font-size:11.5px;
+.qstbtn { cursor:pointer; border:1px solid currentColor; font:inherit; font-size:max(11.5px,var(--fmin));
   font-weight:650; line-height:1.3; }
 .qstbtn:hover { background:var(--amber); color:#fff; border-color:var(--amber); }
 .qtable { width:100%; border-collapse:collapse; font-size:13px; }
-.qtable th { font-size:10.5px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--muted);
+.qtable th { font-size:max(10.5px,var(--fmin)); font-weight:700; color:var(--ink2);
   text-align:left; padding:8px 9px; background:var(--paper); border-bottom:1px solid var(--line-soft); white-space:nowrap; }
 .qtable td { padding:5px 9px; border-bottom:1px solid var(--line-soft); vertical-align:middle; }
 .qtable tr:last-child td { border-bottom:0; }
@@ -1965,7 +1965,7 @@ body[data-view="edit"] .wrap { max-width:none; }
 .qtable td.c-same span { display:block; padding:6px 8px; font-size:13px; color:var(--muted); white-space:nowrap;
   overflow:hidden; text-overflow:ellipsis; }
 @media (max-width:600px) { .qtable tr.qsame td { border-top:none; } }
-.qtable .qatt .fx { cursor:pointer; color:var(--muted); font-size:11px; margin:0 4px 0 -2px; }
+.qtable .qatt .fx { cursor:pointer; color:var(--muted); font-size:max(11px,var(--fmin)); margin:0 4px 0 -2px; }
 .qtable .qatt .fx:hover { color:var(--bad, #b42318); }
 .qtable input[type=text], .qtable input[type=number], .qtable select { font:inherit; font-size:13px; width:100%;
   min-width:0; padding:5px 7px; border:1px solid transparent; border-radius:6px; background:none; color:var(--ink); }
@@ -1977,7 +1977,7 @@ body[data-view="edit"] .wrap { max-width:none; }
 .qtable .qmore { background:none; border:0; color:var(--muted); font-size:15px; cursor:pointer;
   padding:3px 6px; border-radius:6px; line-height:1; }
 .qtable .qmore:hover { background:var(--paper); color:var(--ink); }
-.qst { font-size:11px; font-weight:700; border-radius:99px; padding:2px 9px; white-space:nowrap; }
+.qst { font-size:max(11px,var(--fmin)); font-weight:700; border-radius:99px; padding:2px 9px; white-space:nowrap; }
 .qst.sel { color:var(--good); background:var(--good-soft); }
 .qst.over { color:var(--amber); background:var(--amber-soft); }
 .qst.best { color:var(--accent-ink); background:var(--accent-soft); font-weight:700; }
@@ -1986,28 +1986,28 @@ body[data-view="edit"] .wrap { max-width:none; }
 .qst.hi { color:var(--ink2); background:var(--paper); }
 .qxtra td { background:var(--paper); }
 .qxtra .xin { display:flex; gap:12px; flex-wrap:wrap; align-items:center; padding:4px 2px 8px; }
-.qxtra label { font-size:12px; color:var(--ink2); display:flex; align-items:center; gap:6px; }
-.qxtra input[type=date], .qxtra input[type=number] { font:inherit; font-size:12.5px; padding:4px 7px;
+.qxtra label { font-size:max(12px,var(--fmin)); color:var(--ink2); display:flex; align-items:center; gap:6px; }
+.qxtra input[type=date], .qxtra input[type=number] { font:inherit; font-size:max(12.5px,var(--fmin)); padding:4px 7px;
   border:1px solid var(--line); border-radius:6px; background:var(--card); width:auto; }
 .qatt { display:flex; gap:5px; flex-wrap:wrap; align-items:center; }
-.qatt .attlink { font-size:12px; }
+.qatt .attlink { font-size:max(12px,var(--fmin)); }
 .qnone { color:var(--muted); }
 /* the way a quotation gets onto a row: on the row, not behind the ⋯ menu */
-.qadd { font-size:11.5px; font-weight:600; color:var(--accent-ink); background:var(--accent-soft);
+.qadd { font-size:max(11.5px,var(--fmin)); font-weight:600; color:var(--accent-ink); background:var(--accent-soft);
         border:none; border-radius:5px; padding:3px 7px; cursor:pointer; white-space:nowrap; }
 .qadd:hover { filter:brightness(.96); }
 
 /* board actions */
 .bact { display:flex; align-items:center; gap:12px; flex-wrap:wrap; background:var(--paper);
   border:1px solid var(--line-soft); border-radius:9px; padding:11px 13px; }
-.bact .bl { min-width:0; flex:1; font-size:12.5px; color:var(--ink2); }
+.bact .bl { min-width:0; flex:1; font-size:max(12.5px,var(--fmin)); color:var(--ink2); }
 .bact .bl b { color:var(--ink); }
 
 /* right rail */
 .ed-rail { position:sticky; top:calc(var(--abh,48px) + 78px); background:var(--card); border:1px solid var(--line);
   border-radius:12px; padding:15px 16px; box-shadow:0 1px 2px rgba(30,40,51,.05); }
 .ed-rail h3 { font:inherit; font-size:14px; font-weight:700; color:var(--ink); margin:0 0 12px; }
-.ed-rail .rrow { display:flex; justify-content:space-between; gap:12px; padding:6px 0; font-size:12.5px; }
+.ed-rail .rrow { display:flex; justify-content:space-between; gap:12px; padding:6px 0; font-size:max(12.5px,var(--fmin)); }
 .ed-rail .rrow .k { color:var(--ink2); flex:none; }
 .ed-rail .rrow .v { color:var(--ink); font-weight:600; text-align:right; min-width:0; }
 .ed-rail .rsep { border-top:1px solid var(--line-soft); margin:9px 0; }
@@ -2015,7 +2015,7 @@ body[data-view="edit"] .wrap { max-width:none; }
 .ed-rail .good { color:var(--good); }
 .ed-rail .qa { display:flex; flex-direction:column; gap:7px; margin-top:4px; }
 .ed-rail .qa .edbtn { width:100%; text-align:center; }
-.ed-railempty { font-size:12.5px; color:var(--muted); }
+.ed-railempty { font-size:max(12.5px,var(--fmin)); color:var(--muted); }
 
 /* summary figures are clickable — they open the jobs behind them */
 .statlink { cursor:pointer; }
@@ -2042,7 +2042,7 @@ body[data-view="edit"] .wrap { max-width:none; }
 .conhead { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; flex-wrap:wrap; }
 .conwho { font:600 19px/1.25 Georgia,serif; color:var(--ink); }
 .conwhat { font-size:15px; color:var(--ink2); margin-top:2px; }
-.conchip { flex:none; font-size:12px; font-weight:700; border-radius:99px; padding:4px 11px;
+.conchip { flex:none; font-size:max(12px,var(--fmin)); font-weight:700; border-radius:99px; padding:4px 11px;
   background:var(--good-soft); color:var(--good); white-space:nowrap; }
 .conchip.soon { background:var(--amber-soft); color:var(--amber); }
 .conchip.expired { background:var(--prio-soft); color:var(--prio); }
@@ -2053,7 +2053,7 @@ body[data-view="edit"] .wrap { max-width:none; }
   color:#6d4a0d; border-radius:7px; padding:8px 11px; }
 .connotice.past { background:var(--prio-soft); color:#7a2020; }
 .concerts { display:flex; flex-wrap:wrap; gap:7px; margin-top:9px; }
-.concert { font-size:12.5px; font-weight:650; border-radius:99px; padding:3px 10px;
+.concert { font-size:max(12.5px,var(--fmin)); font-weight:650; border-radius:99px; padding:3px 10px;
   background:var(--good-soft); color:var(--good); }
 .concert.soon { background:var(--amber-soft); color:var(--amber); }
 .concert.expired { background:var(--prio-soft); color:var(--prio); }
@@ -2077,12 +2077,12 @@ body[data-view="edit"] .wrap { max-width:none; }
 /* the manager's side */
 .conedit { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:11px; }
 .conedit .f { display:flex; flex-direction:column; gap:4px; min-width:0; }
-.conedit label { font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+.conedit label { font-size:max(11.5px,var(--fmin)); font-weight:700; color:var(--ink2); }
 .conedit input, .conedit select, .conedit textarea { font:14px/1.4 inherit; color:var(--ink);
   border:1px solid var(--line); border-radius:7px; padding:8px 9px; background:var(--card); width:100%; box-sizing:border-box; }
 .conedit .wide { grid-column:1 / -1; }
 .confiles { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:4px; }
-.confile { display:inline-flex; align-items:center; gap:6px; font-size:12.5px; background:var(--paper);
+.confile { display:inline-flex; align-items:center; gap:6px; font-size:max(12.5px,var(--fmin)); background:var(--paper);
   border:1px solid var(--line); border-radius:7px; padding:5px 9px; }
 .confile .fx { color:var(--prio); cursor:pointer; font-weight:700; }
 /* what Claude read out of the signed document, waiting on the manager */
@@ -2097,13 +2097,11 @@ body[data-view="edit"] .wrap { max-width:none; }
 .conproprow { display:grid; grid-template-columns:auto 128px 1fr; align-items:baseline; gap:9px;
   font-size:13.5px; text-transform:none; letter-spacing:0; font-weight:400; color:var(--ink);
   background:var(--card); border:1px solid var(--line); border-radius:7px; padding:7px 10px; cursor:pointer; }
-.conproprow .pl { color:var(--muted); font-size:12px; font-weight:700;
-  text-transform:uppercase; letter-spacing:.04em; }
+.conproprow .pl { color:var(--ink2); font-size:max(12px,var(--fmin)); font-weight:700; }
 .conproprow .pv { font-weight:650; }
-.conproprow .pw { grid-column:2 / -1; font-size:12.5px; color:var(--prio); }
+.conproprow .pw { grid-column:2 / -1; font-size:max(12.5px,var(--fmin)); color:var(--prio); }
 .conproprow.clash { border-color:var(--amber); }
-.conpropsum { display:block; margin-top:11px; font-size:12px; font-weight:700; text-transform:uppercase;
-  letter-spacing:.04em; color:var(--muted); }
+.conpropsum { display:block; margin-top:11px; font-size:max(12px,var(--fmin)); font-weight:700; color:var(--ink2); }
 .conpropsum textarea { display:block; width:100%; box-sizing:border-box; margin-top:4px; font:14.5px/1.55 inherit;
   color:var(--ink); border:1px solid var(--line); border-radius:7px; padding:9px 10px; background:var(--card); }
 .conpropwatch { font-size:13.5px; line-height:1.5; margin:9px 0 0; background:var(--amber-soft);
@@ -2120,29 +2118,29 @@ body[data-view="edit"] .wrap { max-width:none; }
 .actcompose textarea { width:100%; box-sizing:border-box; font:15px/1.6 inherit; color:var(--ink);
   border:1px solid var(--line); border-radius:8px; padding:10px 12px; background:var(--card); }
 .actrow { display:flex; gap:9px; align-items:center; flex-wrap:wrap; margin-top:8px; }
-.actday { display:inline-flex; align-items:center; gap:6px; font-size:12.5px; color:var(--ink2); }
+.actday { display:inline-flex; align-items:center; gap:6px; font-size:max(12.5px,var(--fmin)); color:var(--ink2); }
 .actday input { font:14px/1.4 inherit; border:1px solid var(--line); border-radius:7px; padding:7px 9px; background:var(--card); }
 #actMic.listening { background:var(--prio); border-color:var(--prio); color:#fff; }
-.actday-head { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.05em;
-  color:var(--muted); margin:16px 0 6px; border-bottom:1px solid var(--line-soft); padding-bottom:4px; }
+.actday-head { font-size:max(12px,var(--fmin)); font-weight:700;
+  color:var(--ink2); margin:16px 0 6px; border-bottom:1px solid var(--line-soft); padding-bottom:4px; }
 .actitem { display:flex; gap:10px; align-items:flex-start; margin:0 0 7px; }
 .actitem textarea { flex:1; font:14.5px/1.55 inherit; color:var(--ink); border:1px solid var(--line);
   border-radius:7px; padding:8px 10px; background:var(--card); }
-.actmeta { display:flex; flex-direction:column; align-items:flex-end; gap:4px; font-size:11.5px; color:var(--muted); }
+.actmeta { display:flex; flex-direction:column; align-items:flex-end; gap:4px; font-size:max(11.5px,var(--fmin)); color:var(--muted); }
 .actmeta .fx { color:var(--prio); cursor:pointer; font-weight:700; background:none; border:0; font-size:13px; }
 /* the report to the board, on screen and on paper */
 .wkpaper { background:#FCFBF8; border:1px solid var(--line); border-radius:10px;
   padding:30px 34px; margin:18px 0 0; max-width:860px; }
 .wkpick { border-bottom:1px solid var(--line-soft); padding:9px 0; }
 .wkpicksec { display:flex; align-items:center; gap:8px; font-size:13.5px; font-weight:700; color:var(--ink); cursor:pointer; }
-.wkpickn { font-size:11.5px; font-weight:650; color:var(--muted); background:var(--paper);
+.wkpickn { font-size:max(11.5px,var(--fmin)); font-weight:650; color:var(--muted); background:var(--paper);
   border-radius:99px; padding:1px 8px; }
 .wkpickrow { display:flex; align-items:baseline; gap:8px; font-size:13.5px; color:var(--ink2);
   padding:3px 0 3px 22px; cursor:pointer; }
 .wkpickrow.dim { opacity:.45; }
-.wkpickd { flex:0 0 92px; font-size:12px; color:var(--muted); }
+.wkpickd { flex:0 0 92px; font-size:max(12px,var(--fmin)); color:var(--muted); }
 .wkpickt { flex:1 1 auto; min-width:0; }
-.wkpicknone { font-size:12.5px; color:var(--muted); font-style:italic; margin:3px 0 0 22px; }
+.wkpicknone { font-size:max(12.5px,var(--fmin)); color:var(--muted); font-style:italic; margin:3px 0 0 22px; }
 .wkbrandrow { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
 .wkbrandprev { height:34px; width:auto; background:#16283b; border-radius:5px; padding:5px 8px; }
 .wkedit:focus { outline:none; }
@@ -2172,20 +2170,19 @@ body[data-view="edit"] .wrap { max-width:none; }
   background:rgba(255,255,255,.1); box-shadow:0 0 0 1px rgba(231,207,143,.45); }
 .wkedit .wkband .wkfocus, .wkedit .wkband .wkfocus:hover {
   background:rgba(255,255,255,.16); box-shadow:0 0 0 2px rgba(231,207,143,.95); }
-.wkeditnote { font-size:12.5px; color:var(--ink2); margin:16px 0 0; display:flex; gap:8px;
+.wkeditnote { font-size:max(12.5px,var(--fmin)); color:var(--ink2); margin:16px 0 0; display:flex; gap:8px;
   align-items:center; flex-wrap:wrap; }
 .wkband { margin:-30px -34px 0; border-radius:10px 10px 0 0; overflow:hidden; }
 .wkbandin { background:#16283b; color:#fff; padding:26px 34px 20px; display:flex; align-items:flex-start;
   justify-content:space-between; gap:20px; }
 .wkbandbar { height:3px; background:linear-gradient(90deg,#c9a24b,#e7cf8f 60%,rgba(231,207,143,.15)); }
 .wklogo { width:88px; height:auto; flex:none; opacity:.95; }
-.wkkicker { font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:#b9c6d4; }
+.wkkicker { font-size:max(11px,var(--fmin)); color:#b9c6d4; }
 .wktitle { font:30px/1.2 Georgia,serif; color:#fff; margin-top:7px; }
 .wksub { font-size:14px; color:#cfdae5; margin-top:5px; }
-.wkmeta { display:flex; flex-wrap:wrap; gap:6px 26px; font-size:12.5px; color:var(--ink2);
+.wkmeta { display:flex; flex-wrap:wrap; gap:6px 26px; font-size:max(12.5px,var(--fmin)); color:var(--ink2);
   border-bottom:1px solid var(--line); padding:12px 0 13px; margin-bottom:16px; }
-.wkmeta b { color:var(--muted); font-weight:700; text-transform:uppercase; font-size:10.5px;
-  letter-spacing:.05em; margin-right:5px; }
+.wkmeta b { color:var(--ink2); font-weight:700; font-size:max(10.5px,var(--fmin)); margin-right:5px; }
 /* the week in four figures, set as type between two rules — a printed letter,
    not a dashboard of cards */
 .wkglance { border-top:1px solid var(--ink); border-bottom:1px solid var(--line);
@@ -2194,7 +2191,7 @@ body[data-view="edit"] .wrap { max-width:none; }
 .wkgrow { display:flex; flex-wrap:wrap; gap:10px 34px; align-items:baseline; }
 .wkg { display:flex; align-items:baseline; gap:8px; }
 .wkg .v { font:23px/1 Georgia,serif; color:var(--ink); }
-.wkg .l { font-size:12px; color:var(--ink2); }
+.wkg .l { font-size:max(12px,var(--fmin)); color:var(--ink2); }
 .wkg.hot .v { color:var(--prio); }
 .wklede { font:16.5px/1.72 Georgia,serif; color:var(--ink); margin:0 0 16px; }
 .wkclose, .wkattn { font-family:Georgia,serif; }
@@ -2208,20 +2205,20 @@ body[data-view="edit"] .wrap { max-width:none; }
 .wksign { margin:26px 0 0; padding-top:14px; border-top:1px solid var(--line); }
 .wksignn { font:17px/1.3 Georgia,serif; color:var(--ink); }
 .wksignt { font-size:13px; color:var(--ink2); margin-top:2px; }
-.wksignd { font-size:12.5px; color:var(--muted); margin-top:6px; }
+.wksignd { font-size:max(12.5px,var(--fmin)); color:var(--muted); margin-top:6px; }
 .wktable thead th { background:transparent; border-bottom-width:1.5px; }
 .wktable td { background:transparent; }
 .wksubsec { font-size:13px; font-weight:700; color:var(--ink2); margin:12px 0 5px; }
 .wktable { width:100%; border-collapse:collapse; font-size:13.5px; }
-.wktable th { text-align:left; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
-  color:var(--muted); border-bottom:1px solid var(--line); padding:5px 8px 5px 0; }
+.wktable th { text-align:left; font-size:max(10.5px,var(--fmin));
+  color:var(--ink2); border-bottom:1px solid var(--line); padding:5px 8px 5px 0; }
 .wktable td { padding:7px 8px 7px 0; border-bottom:1px solid var(--line-soft); vertical-align:top; }
 .wklist { margin:0; padding-left:19px; font-size:14px; line-height:1.6; }
 .wklist li { margin:3px 0; }
 .wkempty { font-size:13.5px; color:var(--muted); font-style:italic; margin:4px 0; }
 .wkfig { font-size:14px; margin:14px 0 0; color:var(--ink2); }
 .wkclose { font-size:14.5px; margin:20px 0 0; }
-.wkappend { font-size:12.5px; color:var(--muted); margin:18px 0 0; border-top:1px solid var(--line-soft); padding-top:8px; }
+.wkappend { font-size:max(12.5px,var(--fmin)); color:var(--muted); margin:18px 0 0; border-top:1px solid var(--line-soft); padding-top:8px; }
 @media print {
   .wkpaper { border:0; border-radius:0; padding:0; margin:0; max-width:none; }
   .wkband { margin:0 0 0; border-radius:0; }
@@ -2243,23 +2240,23 @@ body[data-view="edit"] .wrap { max-width:none; }
 .actsched { display:flex; gap:11px; align-items:baseline; padding:8px 0; border-bottom:1px solid var(--line-soft); }
 .actwhen { flex:0 0 190px; font-size:13.5px; font-weight:650; color:var(--ink); }
 .actwhen.late { color:var(--prio); }
-.actwhen .in { font-weight:400; color:var(--muted); margin-left:6px; font-size:12.5px; }
+.actwhen .in { font-weight:400; color:var(--muted); margin-left:6px; font-size:max(12.5px,var(--fmin)); }
 .actwhat { flex:1 1 auto; min-width:0; font-size:14.5px; line-height:1.5; }
-.actsub { display:block; font-size:12.5px; color:var(--ink2); }
+.actsub { display:block; font-size:max(12.5px,var(--fmin)); color:var(--ink2); }
 .actchips { display:flex; flex-wrap:wrap; gap:6px; margin-top:5px; align-items:center; }
-.actchip { font-size:11.5px; font-weight:650; border-radius:99px; padding:2px 9px;
+.actchip { font-size:max(11.5px,var(--fmin)); font-weight:650; border-radius:99px; padding:2px 9px;
   background:var(--paper); color:var(--ink2); border:1px solid var(--line); }
 .actchip.k-done { background:var(--good-soft); color:var(--good); border-color:var(--good-soft); }
 .actchip.k-scheduled { background:var(--accent-soft); color:var(--accent-ink); border-color:var(--accent-soft); }
 .actchip.k-unit { background:var(--amber-soft); color:var(--amber); border-color:var(--amber-soft); }
-.edbtn.tiny { font-size:11.5px; padding:2px 8px; }
+.edbtn.tiny { font-size:max(11.5px,var(--fmin)); padding:2px 8px; }
 @media screen and (max-width:600px) {
   .actsched { flex-wrap:wrap; }
   .actwhen { flex:1 0 100%; }
 }
 .actauto { margin:16px 0 4px; border:1px solid var(--line); border-left:4px solid var(--accent);
   border-radius:9px; background:var(--paper); padding:12px 15px; }
-.actautohead { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+.actautohead { font-size:max(12px,var(--fmin)); font-weight:700; color:var(--ink2); }
 .actauto ul { margin:7px 0 0; padding-left:18px; }
 .actauto li { font-size:14px; line-height:1.55; color:var(--ink); margin:3px 0; }
 .actauto li.quote { color:var(--accent-ink); }
@@ -2277,28 +2274,28 @@ body[data-view="edit"] .wrap { max-width:none; }
 .alertbar li strong { font-weight:700; }
 .alertlink { cursor:pointer; }
 .alertlink:hover .alertsee, .alertlink:focus-visible .alertsee { background:var(--accent); color:#fff; }
-.alertsee { display:inline-block; font-size:12.5px; font-weight:700; white-space:nowrap;
+.alertsee { display:inline-block; font-size:max(12.5px,var(--fmin)); font-weight:700; white-space:nowrap;
   color:var(--accent-ink); background:var(--accent-soft); border-radius:99px; padding:1px 9px; margin-left:2px; }
 @media print { .alertsee { display:none; } }
 @media print { .alertbar { break-inside:avoid; } }
 @media screen and (max-width:600px) { .alertbar { padding:12px 14px; } .alertbar li { font-size:14px; } }
 /* the same summary as the board reads it */
 .consum { margin-top:10px; border-top:1px solid var(--line-soft); padding-top:9px; }
-.consumh { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+.consumh { font-size:max(12px,var(--fmin)); font-weight:700; color:var(--ink2); }
 .consumt { font-size:14.5px; line-height:1.6; color:var(--ink); margin-top:4px; white-space:pre-line; }
 /* Condo Super credit — closes the report on screen and on paper */
 .cscredit { margin:26px 0 6px; padding-top:12px; border-top:1px solid var(--line-soft);
-  text-align:center; font-size:12px; color:var(--muted); letter-spacing:.01em; }
+  text-align:center; font-size:max(12px,var(--fmin)); color:var(--muted); letter-spacing:.01em; }
 .cscredit a { color:var(--accent-ink); font-weight:700; text-decoration:none; }
 .cscredit a:hover { text-decoration:underline; }
-.csbuild { color:var(--muted); opacity:.65; font-size:11px; }
+.csbuild { color:var(--muted); opacity:.65; font-size:max(11px,var(--fmin)); }
 .tpl-packet .cscredit { margin-top:4px; }
 
 /* building-photo row in Report settings */
 .photorow { display:flex; gap:14px; align-items:flex-start; flex-wrap:wrap; }
 .photoprev { width:132px; height:84px; object-fit:cover; border-radius:9px; border:1px solid var(--line); flex:none; background:var(--paper); }
 .photoacts { display:flex; flex-direction:column; gap:7px; align-items:flex-start; min-width:0; }
-.photoacts .savenote { font-size:12px; color:var(--ink2); }
+.photoacts .savenote { font-size:max(12px,var(--fmin)); color:var(--ink2); }
 
 /* bottom shortcut cards */
 .ed-shorts { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:18px; }
@@ -2308,7 +2305,7 @@ body[data-view="edit"] .wrap { max-width:none; }
 .ed-short .si { flex:none; width:34px; height:34px; border-radius:9px; background:var(--accent-soft);
   color:var(--accent-ink); display:flex; align-items:center; justify-content:center; font-size:16px; }
 .ed-short b { display:block; font-size:13.5px; color:var(--ink); }
-.ed-short small { display:block; font-size:12px; color:var(--ink2); margin-top:2px; }
+.ed-short small { display:block; font-size:max(12px,var(--fmin)); color:var(--ink2); margin-top:2px; }
 .ed-short .spacer { flex:1; }
 .ed-sechead { display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; margin:0 0 14px; }
 .ed-sechead h2 { font-family:-apple-system,"Segoe UI",Roboto,sans-serif; font-size:18px; font-weight:700;
@@ -2352,8 +2349,7 @@ body[data-view="edit"] .wrap { max-width:none; }
   .qtable tr.picked td { background:none; }
   .qtable tr.picked { background:var(--good-soft); border-color:#bfe0cd; }
   .qtable td { border:none; padding:5px 0 0; }
-  .qtable td::before { content:attr(data-l); display:block; font-size:9.5px; font-weight:700;
-    letter-spacing:.05em; text-transform:uppercase; color:var(--muted); margin-bottom:1px; }
+  .qtable td::before { content:attr(data-l); display:block; font-size:max(9.5px,var(--fmin)); font-weight:700; color:var(--ink2); margin-bottom:1px; }
   .qtable td.c-pick, .qtable td.c-act { position:absolute; right:8px; width:auto; padding:0; }
   .qtable td.c-pick { top:11px; }
   .qtable td.c-act { top:34px; }
@@ -2404,7 +2400,20 @@ body[data-view="edit"] .wrap { max-width:none; }
    firing, and `zoom` is out too (Safari scales the boxes but not
    the text inside them). State the paper layout outright instead.
    =================================================================== */
+/* The manager's way in, for a reader who is not signed in: a quiet link, not
+   a switch between two views the reader does not have. */
+.mgrlink { background:none; border:0; padding:4px 6px; font:inherit; font-size:13px; cursor:pointer;
+  color:rgba(255,255,255,.72); text-decoration:underline; text-underline-offset:3px; }
+.mgrlink:hover { color:#fff; }
+/* One badge. Every status label is the same shape and size, and only its
+   colour says which it is. Screen only: paper keeps the sizes it was set in. */
+@media screen {
+  .bids, .prio, .pendchip, .stchip, .vtag, .jchip, .qst, .conchip, .concert, .actchip, .jdchip,
+  .tpl-packet .pk-prio, .tpl-packet .pk-bidschip, .tpl-packet .pk-updflag, .tpl-packet .pk-health {
+    font-size:13px; font-weight:650; line-height:1.45; padding:2px 10px; border-radius:99px; }
+}
 .printfoot { display:none; }
+@media print { .scronly { display:none !important; } }
 
 @media print {
   @page { size:letter portrait; margin:12mm 10mm 15mm; }
@@ -2423,7 +2432,53 @@ body[data-view="edit"] .wrap { max-width:none; }
     -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important;
   }
   html, body { background:#fff; }
-  body { padding:0; margin:0; }
+  /* Paper is not part of the simpler look. The screen lost its small capitals
+     and got darker greys; the printed report keeps the ones it was set in, so
+     a PDF printed today matches the ones already on file. */
+  :root, :root[data-theme="dark"], :root[data-theme="light"] { --fmin:0px; --muted:#7A8794; --amber:#B0700F; }
+  .kicker { text-transform:uppercase; letter-spacing:.14em; }
+  .herokick { text-transform:uppercase; letter-spacing:.14em; }
+  .tile .l { text-transform:uppercase; letter-spacing:.07em; color:var(--muted); }
+  th { text-transform:uppercase; letter-spacing:.07em; color:var(--muted); }
+  .jobno { text-transform:uppercase; letter-spacing:.07em; }
+  .ebrow.hdr { text-transform:uppercase; letter-spacing:.07em; color:var(--muted); }
+  .agnote b { text-transform:uppercase; letter-spacing:.07em; color:var(--muted); }
+  .agtag { text-transform:uppercase; letter-spacing:.07em; }
+  .jdfact b { text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+  .jdh { text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+  .jdqt th { text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+  .rephead { text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+  .dirhdr { text-transform:uppercase; color:var(--muted); }
+  .statcard .sv-l { text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+  .donut .dn-bot { text-transform:uppercase; letter-spacing:.04em; }
+  .savecard .sc-job { text-transform:uppercase; letter-spacing:.06em; }
+  .tpl-packet .pk-navsep { text-transform:uppercase; letter-spacing:.09em; }
+  .filesrow .ftag { text-transform:uppercase; letter-spacing:.04em; }
+  .tpl-packet .pk-forb { text-transform:uppercase; letter-spacing:.14em; color:var(--muted); }
+  .tpl-packet .panel > h3 { text-transform:uppercase; letter-spacing:.06em; }
+  .tpl-packet .pk-viewall { text-transform:uppercase; letter-spacing:.04em; }
+  .tpl-packet .pk-totalcard .tl { text-transform:uppercase; letter-spacing:.07em; color:var(--muted); }
+  .tpl-packet .pk-cmptable th { text-transform:uppercase; letter-spacing:.03em; color:var(--muted); }
+  .tpl-packet .pk-schedtable th { text-transform:uppercase; letter-spacing:.03em; color:var(--muted); }
+  .tpl-packet .pk-updhead { text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+  .tpl-packet .pk-prowlbl { text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+  .ed-navhead { text-transform:uppercase; letter-spacing:.09em; }
+  .jctl label { text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+  .qctab th { text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
+  .qtable th { text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+  .conedit label { text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+  .conproprow .pl { text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+  .conpropsum { text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+  .actday-head { text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+  .wkkicker { text-transform:uppercase; letter-spacing:.14em; }
+  .wkmeta b { text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+  .wktable th { text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
+  .actautohead { text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+  .consumh { text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+  .cmp th { letter-spacing:.05em; }
+  .tpl-packet .pk-cmptable col:nth-child(1) { width:27% !important; }
+  .tpl-packet .pk-cmptable col:nth-child(4) { width:21% !important; }
+  body { padding:0; margin:0; font-size:15px; }
   .wrap { max-width:none; width:auto; margin:0; padding:0; }
   #report { display:block !important; }
   #editor, .appbar, .secbar, .secnav, .rsearch, .edithint-inline, .votebanner, .overlay,
@@ -2529,8 +2584,9 @@ body[data-view="edit"] .wrap { max-width:none; }
   /* the high-priority table is narrower on paper than on a wide screen:
      give the money column the few pixels it needs so a total never breaks
      across two lines ($83,530. / 00), and take them from the contractor */
-  .tpl-packet .pk-hptable col:nth-child(3) { width:136px !important; }
-  .tpl-packet .pk-hptable col:nth-child(4) { width:42px !important; }
+  .tpl-packet .pk-hptable col:nth-child(1) { width:22px !important; }
+  .tpl-packet .pk-hptable col:nth-child(3) { width:128px !important; }
+  .tpl-packet .pk-hptable col:nth-child(4) { width:50px !important; }
   .tpl-packet .pk-hptable col:nth-child(5) { width:86px !important; }
   .tpl-packet .pk-hptable col:nth-child(6) { width:48px !important; }
   .tpl-packet .pk-hptable td, .tpl-packet .pk-hptable th { overflow-wrap:normal; }
@@ -2593,7 +2649,7 @@ body[data-view="edit"] .wrap { max-width:none; }
 
 <div class="appbar"><div class="appbar-inner">
   <span class="appbrand"><img src="__LOGO_SRC__" alt=""><span id="brandName">Waterview Condominium</span><span class="betachip">BETA</span></span>
-  <div class="seg">
+  <div class="seg" id="viewSeg" style="display:none">
     <button class="btn on" id="btnViewReport" type="button">Report</button>
     <button class="btn" id="btnViewEdit" type="button">Edit data</button>
   </div>
@@ -2603,6 +2659,7 @@ body[data-view="edit"] .wrap { max-width:none; }
   <div class="spacer"></div>
   <span class="barnote" id="cloudStatus"></span>
   <span class="barnote" id="saveNote"></span>
+  <button class="mgrlink" id="btnMgrIn" type="button" style="display:none">Manager sign-in</button>
   <button class="btn" id="btnSignOut" type="button" style="display:none">Sign out</button>
   <div class="menu" id="moreMenu">
     <button class="btn" id="btnMore" type="button" style="display:none">More ▾</button>
@@ -2871,13 +2928,13 @@ var META_DEFAULTS = { title: "Contractor Quote Report", condoName: "Waterview Co
   template: "packet",
   headSum: "Executive summary",
   headA: "High-priority jobs — approval requested",
-  headB: "Competitive bid comparisons",
+  headB: "Quote comparisons",
   headC: "Standard-priority schedule, by contractor",
   headD: "Spend by contractor",
   headE: "Open items for the board",
-  ledeA: "Jobs flagged high priority. Where a job carries a “bids” badge, competing quotes were obtained — see Section B; the carried (lowest) amount is shown here.",
-  ledeB: "Jobs where more than one contractor was invited to quote. The lowest received bid is flagged; invited contractors who have not yet returned a quote show as pending.",
-  ledeC: "All standard-priority jobs, in the board’s chosen order. Per-contractor totals are in Section D.",
+  ledeA: "Jobs flagged high priority. Where a job carries a “quotes” badge, more than one contractor quoted; the lowest amount is shown here.",
+  ledeB: "Jobs where more than one contractor was invited to quote. The lowest quote received is flagged; invited contractors who have not yet returned a quote show as pending.",
+  ledeC: "All standard-priority jobs, in the board’s chosen order. The total for each contractor is further down.",
   ledeD: "Value of carried quotes per contractor, split by what the board has decided: " +
     "completed, awarded, or still awaiting a decision.",
   ledeE: "" };
@@ -2886,10 +2943,17 @@ var META_DEFAULTS = { title: "Contractor Quote Report", condoName: "Waterview Co
    seven it just pushes the row onto three lines. These are the short forms of
    the headings as they ship. Rename a heading and the strip falls back to
    shortening whatever it now says, so her wording is never overridden. */
+var META_SUPERSEDED = {
+  headB: "Competitive bid comparisons",
+  ledeA: "Jobs flagged high priority. Where a job carries a “bids” badge, competing quotes were obtained — see Section B; the carried (lowest) amount is shown here.",
+  ledeB: "Jobs where more than one contractor was invited to quote. The lowest received bid is flagged; invited contractors who have not yet returned a quote show as pending.",
+  ledeC: "All standard-priority jobs, in the board’s chosen order. Per-contractor totals are in Section D."
+};
 var NAV_WORDS = {
   "Executive summary": "Summary",
   "High-priority jobs — approval requested": "High priority",
-  "Competitive bid comparisons": "Bids",
+  "Quote comparisons": "Quotes",
+  "Competitive bid comparisons": "Quotes",   /* reports saved under the old wording */
   "Standard-priority schedule, by contractor": "Schedule",
   "Committed spend by contractor": "Spend",   /* reports saved under the old wording */
   "Spend by contractor": "Spend",
@@ -3084,6 +3148,12 @@ function orderJobs(arr) {
 function normState(s) {
   if (!s || !Array.isArray(s.jobs)) s = JSON.parse(JSON.stringify(seed));
   s.meta = Object.assign({}, META_DEFAULTS, s.meta || {});
+  /* A report saved before the wording was simplified carries the old stock
+     sentences as if the manager had written them. Where one is still exactly
+     the old stock sentence it follows the new one; anything she changed stays. */
+  Object.keys(META_SUPERSEDED).forEach(function (k) {
+    if (s.meta[k] === META_SUPERSEDED[k]) s.meta[k] = META_DEFAULTS[k];
+  });
   s.ai = (s.ai && s.ai.summary) ? s.ai : null;
   s.reportName = (typeof s.reportName === "string" && s.reportName.trim()) ? s.reportName.trim() : defaultPeriodName();
   s.jobs.forEach(function (j) {
@@ -3130,8 +3200,8 @@ function amtLabel(b) {
 }
 var META_LABELS = { title: "report title", condoName: "condominium name", regNo: "registration number",
   manager: "management company", buildings: "buildings line",
-  headSum: "summary heading", headA: "Section A heading", headB: "Section B heading",
-  headC: "Section C heading", headD: "Section D heading", headE: "Section E heading" };
+  headSum: "summary heading", headA: "high-priority heading", headB: "quote comparisons heading",
+  headC: "schedule heading", headD: "spend heading", headE: "open items heading" };
 /* Each change carries the id of the job it happened to, so one job's history
    can be pulled back out of the log exactly (job numbers move as the report is
    reordered, and descriptions get edited — neither is a reliable key). */
@@ -3291,6 +3361,7 @@ function cloudInit() {
   }, function () {});
 
   firebase.auth().onAuthStateChanged(function (u) {
+    cloud.authKnown = true;   /* until now, "nobody signed in" was only a guess */
     cloud.user = u || null;
     cloud.denied = false;                       /* fresh sign-in clears any prior denial */
     subscribeBoard(u);       /* board list + open-vote count (board/editors only) */
@@ -3765,7 +3836,7 @@ function openStatBreakdown(kind) {
     rows = ap.map(jobRow).sort(function (a, b) { return b.amt - a.amt; });
     total = rows.reduce(function (t, r) { return t + r.amt; }, 0);
   } else if (kind === "saved") {
-    title = "Saved via competing bids";
+    title = "Saved via competing quotes";
     lede = "The difference between the quote carried in the totals and the next-lowest quote received for the same job.";
     cols = ["Job", "Carried quote", "Saving"];
     d.spend.forEach(function (x) {
@@ -3778,7 +3849,7 @@ function openStatBreakdown(kind) {
     rows.sort(function (a, b) { return b.amt - a.amt; });
     total = rows.reduce(function (t, r) { return t + r.amt; }, 0);
   } else if (kind === "pending") {
-    title = "Bids still pending";
+    title = "Quotes still pending";
     lede = "Contractors who were invited to quote and have not sent anything back yet.";
     cols = ["Job", "Contractor", "Status"];
     /* This is the list behind the Bids pending card, so it counts what the card
@@ -4483,12 +4554,12 @@ function secCRows(d, ctx) {
 /* Section B cards (bid comparisons) — shared */
 function secBCards(d, ctx) {
   var multi = d.wait.filter(function (x) { return x.c.invited > 1; });
-  if (!multi.length) return '<p class="seclede">No jobs currently have more than one bid.</p>';
+  if (!multi.length) return '<p class="seclede">No jobs currently have more than one quote.</p>';
   var h = [];
   multi.forEach(function (x) {
     h.push('<div class="card"><div class="cardhead jrow"' + jdData(x.j) + '><span class="jobno">Job ' + esc(x.j.no) + "</span> <strong>" +
       tEdit("job:" + x.j.id + ":desc", x.j.desc, "Job description") + "</strong>" + (x.j.priority ? ' <span class="prio">High priority</span>' : "") + stChip(x.j) + "</div>");
-    h.push('<table class="cmp"><thead><tr><th>Contractor</th><th>Scope note</th><th class="money">Total (incl. HST)</th><th></th></tr></thead><tbody>');
+    h.push('<table class="cmp"><thead><tr><th>Contractor</th><th>Scope note</th><th class="money">Total</th><th></th></tr></thead><tbody>');
     h.push(cmpRows(x));
     h.push("</tbody></table></div>");
   });
@@ -4655,8 +4726,8 @@ function statCards(d) {
     { k: "total", c: "tt", ic: "💵", v: money(d.waitTotal), l: "Total before the board", s: carriedNote },
     { k: "hp", c: "hp", ic: "🚩", v: money(d.hpWTotal), l: "High priority", s: awaiting(d.hpW.length) },
     { k: "std", c: "sd", ic: "📁", v: money(d.nhpWTotal), l: "Standard priority", s: awaiting(d.nhpW.length) },
-    { k: "saved", c: "sv", ic: "📈", v: money(d.savings), l: "Saved via bids", s: "vs. highest bids" },
-    { k: "pending", c: "pd", ic: "⏳", v: String(d.pendingCount), l: "Bids pending", s: "open for quotes" },
+    { k: "saved", c: "sv", ic: "📈", v: money(d.savings), l: "Saved via quotes", s: "vs. highest quotes" },
+    { k: "pending", c: "pd", ic: "⏳", v: String(d.pendingCount), l: "Quotes pending", s: "not yet received" },
     { k: "approved", c: "ap", ic: "✅", v: money(d.approvedTotal), l: "Board approved", s: approvedSub(d) },
     { k: "completed", c: "ap", ic: "🏁", v: money(d.completedTotal), l: "Completed",
       s: d.completedCount + " job" + (d.completedCount === 1 ? "" : "s") + " finished" }
@@ -4724,9 +4795,9 @@ function topSavingsList(d, ov) {
     h.push('<div class="pk-saverow jrow"' + jdData(x.j) + '><div class="sr-job"><b>Job ' + esc(x.j.no) + '</b> ' + esc(x.j.desc) +
       '</div><div class="amt">' + money(x.c.saving) + '</div></div>');
   });
-  if (!ov.savers.length) h.push('<div class="pk-saverow"><div class="sr-job">No competing-bid savings yet.</div></div>');
+  if (!ov.savers.length) h.push('<div class="pk-saverow"><div class="sr-job">No savings from competing quotes yet.</div></div>');
   h.push('<div class="savecard total"><div class="sc-lab">Total savings identified</div><div class="sc-amt big">' +
-    money(d.savings) + '</div><div class="sc-sub">vs. highest bids</div></div>');
+    money(d.savings) + '</div><div class="sc-sub">vs. highest quotes</div></div>');
   h.push("</div>");
   return h.join("");
 }
@@ -4760,10 +4831,10 @@ function topSavings(d, ov) {
   var h = ['<div class="savegrid">'];
   ov.savers.slice(0, 3).forEach(function (x) {
     h.push('<div class="savecard"><div class="sc-job">Job ' + esc(x.j.no) + '</div><div class="sc-desc">' + esc(x.j.desc) +
-      '</div><div class="sc-lab">You save</div><div class="sc-amt">' + money(x.c.saving) + '</div><div class="sc-sub">vs. next bid</div></div>');
+      '</div><div class="sc-lab">You save</div><div class="sc-amt">' + money(x.c.saving) + '</div><div class="sc-sub">vs. next quote</div></div>');
   });
   h.push('<div class="savecard total"><div class="sc-lab">Total savings identified</div><div class="sc-amt big">' +
-    money(d.savings) + '</div><div class="sc-sub">vs. highest bids</div></div>');
+    money(d.savings) + '</div><div class="sc-sub">vs. highest quotes</div></div>');
   h.push("</div>");
   return h.join("");
 }
@@ -4813,7 +4884,7 @@ function pkFoldHead(key, letter, title, sub, right) {
     (sub ? '<div class="pk-secsub">' + esc(sub) + '</div>' : '') + '</div></div>' + (right || '') + '</div>';
 }
 function pkSecHead(letter, title, sub, right) {
-  return '<div class="pk-sechead"><div class="pk-sechead-l"><span class="pk-badge">' + esc(letter) + '</span>' +
+  return '<div class="pk-sechead"><div class="pk-sechead-l">' +
     '<div><div class="pk-sectitle">' + esc(title) + '</div>' +
     (sub ? '<div class="pk-secsub">' + esc(sub) + '</div>' : '') + '</div></div>' + (right || '') + '</div>';
 }
@@ -4831,9 +4902,9 @@ function packetSecB(d, ctx) {
     '<div class="pk-chip"><span class="pk-chip-ic" style="background:#f4ecdc;color:#a8791f">⏱</span><div><b>' + pend + '</b><span>Pending quotes</span></div></div>' +
     (unp ? '<div class="pk-chip"><span class="pk-chip-ic" style="background:#f4ecdc;color:#a8791f">\u{1F4CE}</span><div><b>' +
       unp + '</b><span>In, awaiting an amount</span></div></div>' : "") +
-    '<div class="pk-chip"><span class="pk-chip-ic" style="background:#e7f3ec;color:#1e7a46">✓</span><div><b style="font-size:12.5px;font-weight:600">Lowest bids</b><span>highlighted</span></div></div>' +
+    '<div class="pk-chip"><span class="pk-chip-ic" style="background:#e7f3ec;color:#1e7a46">✓</span><div><b style="font-size:13px;font-weight:600">Lowest quotes</b><span>highlighted</span></div></div>' +
     '</div>';
-  if (!multi.length) return chips + '<p class="seclede">No jobs currently have more than one bid.</p>';
+  if (!multi.length) return chips + '<p class="seclede">No jobs currently have more than one quote.</p>';
   var cards = [];
   multi.forEach(function (x, idx) {
     var rows = [];
@@ -4872,9 +4943,9 @@ function packetSecB(d, ctx) {
     cards.push('<div class="pk-cmpcard"><div class="pk-cmphead jrow"' + jdData(x.j) + '><span class="pk-cmpno">' + (idx + 1) + "</span> " +
       '<span class="pk-cmptitle">' + esc(x.j.desc) + "</span>" +
       (x.j.priority ? '<span class="pk-prio">High priority</span>' : "") + "</div>" +
-      '<table class="pk-cmptable"><colgroup><col style="width:27%"><col><col style="width:16%"><col style="width:21%"></colgroup>' +
+      '<table class="pk-cmptable"><colgroup><col style="width:31%"><col><col style="width:16%"><col style="width:23%"></colgroup>' +
       '<thead><tr><th>Contractor</th><th>Scope summary</th><th>Quote date</th>' +
-      '<th class="pk-c-amt">Total (incl. HST)</th></tr></thead><tbody>' + rows.join("") + "</tbody></table></div>");
+      '<th class="pk-c-amt">Total</th></tr></thead><tbody>' + rows.join("") + "</tbody></table></div>");
   });
   return chips + cards.join("") + '<p class="pk-attnote">📎 = Attachments available</p>';
 }
@@ -4891,7 +4962,7 @@ function packetSecC(d, ctx) {
       if (cb.b.notes && notes.indexOf(cb.b.notes) < 0) notes.push(cb.b.notes); });
     var note = notes.length ? '<span class="pk-jobnote">' + esc(notes.join(" · ")) + "</span>" : "";
     var bidsChip = x.c.invited > 1
-      ? ' <span class="bids expand" role="button" tabindex="0" title="Show the competing quotes">' + x.c.invited + " bids</span>"
+      ? ' <span class="bids expand" role="button" tabindex="0" title="Show the competing quotes">' + x.c.invited + " quotes</span>"
       : "";
     var amt = x.c.cost ? money(x.c.cost) : '<span class="pendchip">Pending</span>';
     rows.push("<tr" + jrowAttrs(x.j) + '><td class="pk-ord"><span class="pk-oline" style="background:' + color + '"></span>' +
@@ -4903,8 +4974,8 @@ function packetSecC(d, ctx) {
   });
   if (!rows.length) rows.push('<tr><td colspan="4" style="color:var(--muted)">No standard-priority jobs.</td></tr>');
   return '<table class="pk-schedtable"><thead><tr><th class="pk-ord-h">Order</th><th>Job</th><th>Contractor</th>' +
-    '<th class="pk-c-amt">Total (incl. HST)</th></tr></thead><tbody>' + rows.join("") + "</tbody></table>" +
-    '<p class="pk-attnote">All amounts include HST. Quotes are valid for 30 days unless otherwise noted.</p>';
+    '<th class="pk-c-amt">Total</th></tr></thead><tbody>' + rows.join("") + "</tbody></table>" +
+    '<p class="pk-attnote">Quotes are valid for 30 days unless otherwise noted.</p>';
 }
 
 /* ---- Work in progress (packet): per-job pipeline + update log ---- */
@@ -5052,7 +5123,7 @@ function packetProgress(d, ctx) {
       (winner ? '<div class="pk-progaward">' + pkAvatar(winner) +
         (isAwarded
           ? '<span>Awarded to <b>' + esc(winner) + '</b>' + (j.awardDate ? ' · ' + esc(j.awardDate) : "") + '</span>'
-          : '<span>Lowest bid — <b>' + esc(winner) + '</b> <small>(not yet awarded)</small></span>') + '</div>' : "") +
+          : '<span>Lowest quote — <b>' + esc(winner) + '</b> <small>(not yet awarded)</small></span>') + '</div>' : "") +
       pkStepper(sg, ctx.ED) + bar + uh + '</div>');
   });
   return cards.join("");
@@ -5076,14 +5147,15 @@ function renderPacketReport() {
   h.push('<nav class="pk-nav secnav">' +
     '<a href="#secSum">' + pkIcon("sum") + ' Executive summary</a>' +
     '<a href="#secA">' + pkIcon("hp") + ' High priority jobs</a>' +
-    '<a href="#secB">' + pkIcon("bid") + ' Bid comparisons</a>' +
+    '<a href="#secB">' + pkIcon("bid") + ' Quote comparisons</a>' +
     '<a href="#secC">' + pkIcon("sched") + ' Standard schedule</a>' +
     '<a href="#secProg">' + pkIcon("prog") + ' Work in progress</a>' +
     (nPast ? '<a href="#secPast">' + pkIcon("done") + ' Completed earlier</a>' : "") +
     '<a href="#secD">' + pkIcon("spend") + ' Contractor spend</a>' +
     '<a href="#secE">' + pkIcon("open") + ' Status &amp; decisions</a>' +
-    '<a href="#" data-arch="1">' + pkIcon("arch") + ' Reports archive</a>' +
-    '<a href="#" data-files="1">' + pkIcon("arch") + ' Files</a>' +
+    /* Past reports are the manager's: anyone else was only told to sign in.
+       Files has its button beside the search, so it is not repeated here. */
+    (ctx.ED ? '<a href="#" data-arch="1">' + pkIcon("arch") + ' Reports archive</a>' : "") +
     /* Not sections of the report: the corporation's standing agreements, and
        the HVAC archive, which is a separate site entirely. Both are things the
        report points at rather than things it contains, so they sit below the
@@ -5113,7 +5185,7 @@ function renderPacketReport() {
     '<header class="pk-hd"><div><div class="pk-title-row"><h1>' + esc(M.title).toUpperCase() +
     '</h1><span class="pk-forb">Prepared for the Board of Directors</span></div>' +
     '<div class="pk-hd-meta">📅 <b>' + esc(activeReportName()) + '</b> &nbsp;|&nbsp; Prepared ' + esc(todayStr()) +
-    ' &nbsp;·&nbsp; ' + esc(M.buildings) + '</div></div>' +
+    ' &nbsp;·&nbsp; ' + esc(M.buildings) + ' &nbsp;·&nbsp; <span style="white-space:nowrap">All prices include HST</span></div></div>' +
     '<button class="btn-print js-print" type="button">⬇ Print / PDF</button></header>' +
     '<div class="pk-gold"></div></div>' +
     '<div class="pk-top-photo"><img src="' + esc(photoSrc()) + '" alt=""></div></div>' +
@@ -5127,9 +5199,9 @@ function renderPacketReport() {
   h.push('<section class="panel"><h3>Jobs by priority</h3>' + priorityDonut(d, ov) +
     '<div class="pk-note">🔒 High-priority jobs require board approval. The lowest received quote for each is shown in the High Priority Jobs table.</div></section>');
   h.push('<section id="secA" class="panel pk-hptable"><h3>High priority jobs — approval requested</h3>' +
-    '<div class="tablewrap"><table><colgroup><col style="width:22px"><col><col style="width:82px">' +
-    '<col style="width:32px"><col style="width:70px"><col style="width:42px"></colgroup>' +
-    '<thead><tr><th>#</th><th>Job</th><th>Contractor</th><th class="ctr">Bids</th>' +
+    '<div class="tablewrap"><table><colgroup><col style="width:30px"><col><col style="width:82px">' +
+    '<col style="width:56px"><col style="width:76px"><col style="width:52px"></colgroup>' +
+    '<thead><tr><th>#</th><th>Job</th><th>Contractor</th><th class="ctr">Quotes</th>' +
     '<th class="money">Lowest</th><th>Status</th></tr></thead><tbody>' + hpCompactRows(d, ctx) +
     '<tr class="subtotal"><td></td><td class="pk-hp-job">High-priority subtotal</td><td class="pk-hp-con"></td><td class="ctr"></td>' +
     '<td class="money">' + money(d.hpWTotal) + '</td><td class="pk-hp-stat"></td></tr></tbody></table></div>' +
@@ -5139,16 +5211,16 @@ function renderPacketReport() {
        nothing was the count of a list this table no longer draws */
     (d.hpW.length > 5 ? '<a class="pk-viewall" data-hpmore="' + d.hpW.length + '">View all ' + d.hpW.length + ' high-priority jobs ↓</a>' : '') +
     '</section>');
-  h.push('<section class="panel"><h3>Top savings from competitive bids</h3>' + topSavingsList(d, ov) + '</section>');
+  h.push('<section class="panel"><h3>Top savings from competing quotes</h3>' + topSavingsList(d, ov) + '</section>');
   h.push('</div>');
   /* detail: competitive bid comparisons (B) + standard-priority schedule (C), side by side */
   h.push('<div class="pk-detail2">');
   h.push('<section id="secB" class="panel pk-detailcard">' +
-    pkSecHead("B", M.headB, "Jobs where more than one contractor was invited to quote. Lowest bids are highlighted. Invited contractors who have not yet returned a quote are shown as pending.") +
+    pkSecHead("B", M.headB, "Jobs where more than one contractor was invited to quote. The lowest quote is highlighted. Invited contractors who have not yet returned a quote are shown as pending.") +
     packetSecB(d, ctx) + '</section>');
   h.push('<section id="secC" class="panel pk-detailcard">' +
-    pkSecHead("C", M.headC, "All standard-priority jobs, in the board’s chosen order. Per-contractor totals are in Section D.",
-      '<div class="pk-totalcard"><div class="tl">Total (incl. HST)</div><div class="tv">' + money(cRows.total) + '</div></div>') +
+    pkSecHead("C", M.headC, "All standard-priority jobs, in the board’s chosen order. The total for each contractor is under Spend by contractor.",
+      '<div class="pk-totalcard"><div class="tl">Total</div><div class="tv">' + money(cRows.total) + '</div></div>') +
     packetSecC(d, ctx) + decidedNote(d, "std") + '</section>');
   h.push('</div>');
   /* work-in-progress pipeline: one card per approved job (stepper + % + updates) */
@@ -5239,7 +5311,7 @@ function tEdit(path, text, ph) {
    empty line is not a bid, and it used to be counted as one everywhere. */
 function badge(x) { return x.c.invited > 1
   ? ' <span class="bids expand" role="button" tabindex="0" title="Show the competing quotes">' +
-    x.c.invited + " bids</span>" : ""; }
+    x.c.invited + " quotes</span>" : ""; }
 
 /* rows of one job's quote comparison — shared by Section B and the inline expansions.
    Contractor / scope note / amount are click-to-edit for signed-in editors. */
@@ -5275,7 +5347,7 @@ function bidRowHTML(x, colspan) {
   if (x.c.invited < 2) return "";
   return '<tr class="bidrow" hidden><td colspan="' + colspan + '"><div class="bidrow-inner">' +
     '<table class="cmp"><thead><tr><th>Contractor</th><th>Scope note</th>' +
-    '<th class="money">Total (incl. HST)</th><th></th></tr></thead><tbody>' +
+    '<th class="money">Total</th><th></th></tr></thead><tbody>' +
     cmpRows(x) + "</tbody></table></div></td></tr>";
 }
 
@@ -5319,14 +5391,14 @@ function renderClassicReport() {
          ">" + esc(M.title) + "</h1>");
   h.push('<div class="herometa">' + tE("meta:buildings", M.buildings, "Buildings") + " · Managed by " +
          tE("meta:manager", M.manager, "Manager") + " · " +
-         d.spend.length + " jobs · " + nContractors + " contractors · Prepared " + esc(todayStr()) + "</div>");
+         d.spend.length + " jobs · " + nContractors + " contractors · " +
+         '<span class="scronly">' + esc(activeReportName()) + " · </span>Prepared " + esc(todayStr()) + "</div>");
   h.push('</div><div class="logochip"><img src="' + ASSET_LOGO + '" alt="' + esc(M.manager) + '"></div></div></header>');
   /* one tile per section: the letter, then the manager's own heading for it,
      shortened to fit and carrying the full wording as a tooltip */
   function navTile(id, letter, heading, label) {
     var full = String(heading || "").trim();
     return '<a href="#' + id + '"' + (full ? ' title="' + esc(full) + '"' : "") + ">" +
-      (letter ? '<span class="nl">' + letter + "</span>" : "") +
       esc(label || NAV_WORDS[full] || shortLabel(full)) + "</a>";
   }
   h.push('<div class="secbar"><nav class="secnav">' +
@@ -5353,8 +5425,8 @@ function renderClassicReport() {
   /* the counts this sentence used to open with — jobs quoted, how many are high
      priority, how many bids are outstanding — are each their own figure in the
      band below it now, so all that is left to say is how the figures are read */
-  h.push('<p class="seclede">Where a job received more than one priced quote, the lowest bid ' +
-    "is used in all totals. All amounts include 13% HST.</p>");
+  h.push('<p class="seclede">Where a job received more than one priced quote, the lowest quote ' +
+    "is used in all totals. All prices include HST.</p>");
   h.push('<div class="tiles">');
   var carriedNote = d.wait.some(function (x) {
     return x.c.carriedBids.some(function (b) { return b.override; });
@@ -5371,11 +5443,11 @@ function renderClassicReport() {
   tile("total", "", money(d.waitTotal), "Total before the board", carriedNote);
   tile("hp", "hp", money(d.hpWTotal), "High priority", d.hpW.length + " awaiting decision");
   tile("std", "", money(d.nhpWTotal), "Standard", d.nhpW.length + " awaiting decision");
-  tile("saved", "sv", money(d.savings), "Saved via bids", "vs. highest bids");
+  tile("saved", "sv", money(d.savings), "Saved via quotes", "vs. highest quotes");
   tile("approved", "ap", money(d.approvedTotal), "Board approved", esc(approvedSub(d)));
   tile("completed", "ap", money(d.completedTotal), "Completed",
     d.completedCount + " job" + (d.completedCount === 1 ? "" : "s") + " finished");
-  tile("pending", "pd", String(d.pendingCount), "Bids pending", "open for quotes");
+  tile("pending", "pd", String(d.pendingCount), "Quotes pending", "not yet received");
   if (canSeeContracts() && conState.list.length)
     tile("contracts", "", money(conTotalAnnual()), "Under contract", "committed each year");
   h.push("</div>");
@@ -5400,9 +5472,9 @@ function renderClassicReport() {
   h.push("</section>");
 
   /* Section A */
-  h.push('<section id="secA"><div class="kicker">Section A</div><h2' + hA("headA") + ">" + esc(M.headA) + "</h2>");
+  h.push('<section id="secA"><h2' + hA("headA") + ">" + esc(M.headA) + "</h2>");
   h.push('<p class="seclede">' + tE("meta:ledeA", M.ledeA, "Section description") + "</p>");
-  h.push('<div class="tablewrap"><table><thead><tr><th>#</th><th>Job</th><th>Contractor</th><th class="money">Total (incl. HST)</th></tr></thead><tbody>');
+  h.push('<div class="tablewrap"><table><thead><tr><th>#</th><th>Job</th><th>Contractor</th><th class="money">Total</th></tr></thead><tbody>');
   d.hpW.forEach(function (x) {
     var names = []; x.c.carriedBids.forEach(function (cb) {
       if (names.indexOf(cb.b.contractor) < 0) names.push(cb.b.contractor); });
@@ -5418,22 +5490,22 @@ function renderClassicReport() {
 
   /* Section B */
   var multi = d.wait.filter(function (x) { return x.c.invited > 1; });
-  h.push('<section id="secB"><div class="kicker">Section B</div><h2' + hA("headB") + ">" + esc(M.headB) + "</h2>");
+  h.push('<section id="secB"><h2' + hA("headB") + ">" + esc(M.headB) + "</h2>");
   h.push('<p class="seclede">' + tE("meta:ledeB", M.ledeB, "Section description") + "</p>");
-  if (!multi.length) h.push('<p class="seclede">No jobs currently have more than one bid.</p>');
+  if (!multi.length) h.push('<p class="seclede">No jobs currently have more than one quote.</p>');
   multi.forEach(function (x) {
     h.push('<div class="card"><div class="cardhead jrow"' + jdData(x.j) + '><span class="jobno">Job ' + esc(x.j.no) + "</span> <strong>" +
       tE("job:" + x.j.id + ":desc", x.j.desc, "Job description") + "</strong>" + (x.j.priority ? ' <span class="prio">High priority</span>' : "") + stChip(x.j) + "</div>");
-    h.push('<table class="cmp"><thead><tr><th>Contractor</th><th>Scope note</th><th class="money">Total (incl. HST)</th><th></th></tr></thead><tbody>');
+    h.push('<table class="cmp"><thead><tr><th>Contractor</th><th>Scope note</th><th class="money">Total</th><th></th></tr></thead><tbody>');
     h.push(cmpRows(x));
     h.push("</tbody></table></div>");
   });
   h.push("</section>");
 
   /* Section C — standard-priority jobs in the board's chosen order (numbers continue from Section A) */
-  h.push('<section id="secC"><div class="kicker">Section C</div><h2' + hA("headC") + ">" + esc(M.headC) + "</h2>");
+  h.push('<section id="secC"><h2' + hA("headC") + ">" + esc(M.headC) + "</h2>");
   h.push('<p class="seclede">' + tE("meta:ledeC", M.ledeC, "Section description") + "</p>");
-  h.push('<div class="tablewrap"><table><thead><tr><th>#</th><th>Job</th><th>Contractor</th><th class="money">Total (incl. HST)</th></tr></thead><tbody>');
+  h.push('<div class="tablewrap"><table><thead><tr><th>#</th><th>Job</th><th>Contractor</th><th class="money">Total</th></tr></thead><tbody>');
   var nhpTotal = 0;
   d.nhpW.forEach(function (x) {
     var names = []; x.c.carriedBids.forEach(function (cb) {
@@ -5451,7 +5523,7 @@ function renderClassicReport() {
   h.push("</tbody></table></div>" + decidedNote(d, "std") + "</section>");
 
   /* Section D */
-  h.push('<section id="secD" class="pk-spendtable"><div class="kicker">Section D</div><h2' + hA("headD") + ">" + esc(M.headD) + "</h2>");
+  h.push('<section id="secD" class="pk-spendtable"><h2' + hA("headD") + ">" + esc(M.headD) + "</h2>");
   if (state.ai && state.ai.spendNote)
     h.push('<p class="seclede ainarr">' + tE("ai:spendNote", state.ai.spendNote, "AI note") + "</p>");
   h.push('<p class="seclede">' + tE("meta:ledeD", M.ledeD, "Section description") + '</p><div class="chart">' +
@@ -5462,7 +5534,7 @@ function renderClassicReport() {
   var savers = d.spend.filter(function (x) { return x.c.saving > 0; });
   var biggest = null;
   d.spend.forEach(function (x) { if (!biggest || x.c.cost > biggest.c.cost) biggest = x; });
-  h.push('<section id="secE"><div class="kicker">Section E</div><h2' + hA("headE") + ">" + esc(M.headE) + "</h2>");
+  h.push('<section id="secE"><h2' + hA("headE") + ">" + esc(M.headE) + "</h2>");
   if (state.ai && state.ai.openNote)
     h.push('<p class="seclede ainarr">' + tE("ai:openNote", state.ai.openNote, "AI note") + "</p>");
   if (EDITOR || M.ledeE)
@@ -5475,7 +5547,7 @@ function renderClassicReport() {
   if (biggest && biggest.c.cost > 0)
     h.push("<li class=\"jrow\"" + jdData(biggest.j) + ">Largest single item: Job " + esc(biggest.j.no) +
            " (" + esc(biggest.j.desc) + ") at " + money(biggest.c.cost) + ".</li>");
-  if (!pend.length) h.push("<li>No bids outstanding — every invited contractor has quoted.</li>");
+  if (!pend.length) h.push("<li>No quotes outstanding — every invited contractor has quoted.</li>");
   h.push("</ul>");
   var decided = d.jobs.filter(function (x) { return x.j.statusDate || (x.j.status && x.j.status !== "quoted"); })
     .sort(function (a, b) { return String(b.j.statusDate || "").localeCompare(String(a.j.statusDate || "")); });
@@ -5489,22 +5561,22 @@ function renderClassicReport() {
     h.push("</ul>");
   }
   if (savers.length) {
-    h.push('<h2 style="margin-top:22px">Savings identified through competing bids</h2><ul class="notes">');
+    h.push('<h2 style="margin-top:22px">Savings identified through competing quotes</h2><ul class="notes">');
     savers.forEach(function (x) {
-      h.push("<li>Job " + esc(x.j.no) + " (" + esc(x.j.desc) + "): carried bid " + money(x.c.cost) +
-             " vs. next bid — saves <strong>" + money(x.c.saving) + "</strong>.</li>");
+      h.push("<li>Job " + esc(x.j.no) + " (" + esc(x.j.desc) + "): counted quote " + money(x.c.cost) +
+             " vs. next quote — saves <strong>" + money(x.c.saving) + "</strong>.</li>");
     });
     h.push("</ul>");
   }
   h.push("</section>");
 
   if (canSeeContracts())
-    h.push('<section id="secF"><div class="kicker">Section F</div><h2>Contracts with contractors</h2>' +
+    h.push('<section id="secF"><h2>Contracts with contractors</h2>' +
       '<p class="seclede">What the corporation is committed to, and until when. Soonest to end first. ' +
       'Visible to the board and the property manager only.</p>' + conSectionHTML(EDITOR) + "</section>");
 
   h.push('<div class="foot"><p><strong>Data notes.</strong> All totals include 13% HST; quotes received exclusive of HST are grossed up. ' +
-    "Where multiple priced bids exist, only the lowest is counted in totals (tied lowest bids are all counted); pending quotes are excluded. " +
+    "Where a job has several priced quotes, only the lowest is counted in totals (tied lowest quotes are all counted); pending quotes are excluded. " +
     "Report generated " + esc(todayStr()) + ".</p>" +
     "<p>Prepared for the Board of Directors of " + esc(M.condoName) + " (" + esc(M.regNo) +
     ") · Property manager: " + esc(M.manager) + ".</p>" +
@@ -5623,7 +5695,7 @@ var edSaved = true;           /* false while an edit is on its way to the cloud 
    important; grouped, the eye lands in the right third of the list first.
    Settings is not in a group — it sits on its own at the foot. */
 var ED_GROUPS = [
-  ["Work", [["jobs", "💼", "Jobs &amp; Bids"], ["overview", "📊", "Overview"]]],
+  ["Work", [["jobs", "💼", "Jobs &amp; Quotes"], ["overview", "📊", "Overview"]]],
   ["Who we use", [["contractors", "👷", "Contractors"], ["contracts", "📄", "Contracts"]]],
   ["For the board", [["activity", "📝", "Activity"], ["weekly", "📰", "Board report"],
                      ["agenda", "🗒", "Agenda"], ["minutes", "⚖️", "Minutes"]]]
@@ -6677,7 +6749,7 @@ function edJobsHTML() {
     edSel = shown.length ? shown[0].j.id : (live.length ? live[0].j.id : null);
   var anyOpen = shown.some(function (r) { return edOpen[r.j.id]; });
   var h = ['<div class="ed-cols"><div class="ed-list">'];
-  h.push('<div class="ed-listhead"><h2>Jobs &amp; Bids</h2><span class="ed-count">' + live.length + " job" +
+  h.push('<div class="ed-listhead"><h2>Jobs &amp; Quotes</h2><span class="ed-count">' + live.length + " job" +
     (live.length === 1 ? "" : "s") + (shown.length !== live.length ? " · " + shown.length + " shown" : "") + "</span>" +
     '<button class="edbtn" type="button" data-act="edfilter">⚙ Filter</button><span class="spacer"></span>' +
     '<button class="edbtn" type="button" data-act="edexpand">' + (anyOpen ? "Collapse all" : "Expand all") + "</button></div>");
@@ -6953,7 +7025,7 @@ function edJobCardHTML(j, ji) {
     h.push('<p class="updempty" style="color:var(--amber)">⚑ Carrying ' +
       esc((j.bids[j.pick].contractor || "this quote").trim() || "this quote") +
       ' instead of the lowest quote — the board’s copy says “✓ Selected”. ' +
-      '<button class="edbtn" type="button" data-act="pickauto" style="font-size:12px;padding:3px 9px">Use the lowest again</button></p>');
+      '<button class="edbtn" type="button" data-act="pickauto" style="font-size:13px;padding:3px 9px">Use the lowest again</button></p>');
   }
   h.push(qcCardHTML(j));       /* what each of these prices actually buys */
   h.push("</div>");
@@ -7021,7 +7093,7 @@ function edRailHTML() {
 function edOverviewHTML(M) {
   var h = [edSecHead("Overview", "The names on the report’s letterhead, the annual budget line, and the AI narrative.")];
   h.push('<div class="ecard esettings"><div class="ehead"><strong>Report settings</strong>' +
-    '<span style="font-size:12.5px;color:var(--ink2)">— shown on the report header and footer</span></div><div class="ebids">');
+    '<span style="font-size:13px;color:var(--ink2)">— shown on the report header and footer</span></div><div class="ebids">');
   [["title", "Report title"], ["condoName", "Condominium name"], ["regNo", "Registration number"],
    ["buildings", "Buildings line"], ["manager", "Management company"]].forEach(function (f) {
     h.push('<div class="esrow"><label>' + f[1] + '</label><input type="text" value="' + esc(M[f[0]]) +
@@ -7036,7 +7108,7 @@ function edOverviewHTML(M) {
     '<span class="savenote" id="photoNote">' + (M.photoUrl ? "Your building\u2019s photo is in use." :
       "The stock photo is in use \u2014 upload a picture of the building to replace it.") +
     '</span></div></div></div>');
-  h.push('<p class="edithint" style="margin:6px 0 0;font-size:12.5px">Section headings are edited in the report itself — ' +
+  h.push('<p class="edithint" style="margin:6px 0 0;font-size:13px">Section headings are edited in the report itself — ' +
     "open <strong>Preview report</strong> and click any heading to rename it.</p></div></div>");
   h.push(aiCardHTML());
   h.push(qcEngineCardHTML());
@@ -7047,7 +7119,7 @@ function edOverviewHTML(M) {
 function edVotingHTML() {
   var open = votesCache.open;
   return '<div class="ecard esettings"><div class="ehead"><strong>Voting</strong>' +
-    '<span style="font-size:12.5px;color:var(--ink2)">— open a vote from any job card’s “Board actions” row</span></div>' +
+    '<span style="font-size:13px;color:var(--ink2)">— open a vote from any job card’s “Board actions” row</span></div>' +
     '<div class="ebids"><p class="edithint" style="margin:4px 0">' +
     (open ? "<strong>" + open + " vote" + (open > 1 ? "s are" : " is") + " open.</strong> " : "No votes are open right now. ") +
     'Board members vote and sign in their own browser; every open and close is written to the decision log.</p>' +
@@ -7058,14 +7130,14 @@ function edSettingsHTML(M) {
   var tpl = M.template === "classic" ? "classic" : "packet";
   var h = [edSecHead("Settings", "Who can open the report, how it looks, and the data tools.")];
   h.push('<div class="ecard esettings"><div class="ehead"><strong>Report design</strong>' +
-    '<span style="font-size:12.5px;color:var(--ink2)">— the layout every reader sees</span></div><div class="ebids">');
+    '<span style="font-size:13px;color:var(--ink2)">— the layout every reader sees</span></div><div class="ebids">');
   h.push('<div class="esrow"><label>Design</label><select data-mf="template">' +
     '<option value="classic"' + (tpl === "classic" ? " selected" : "") + ">Classic report</option>" +
     '<option value="packet"' + (tpl === "packet" ? " selected" : "") + ">Board packet</option></select></div></div></div>");
   if (!VOTING_ON) h.push(boardCardHTML());   /* the two ways in: named directors, then the passcode */
   h.push(viewPassCardHTML());
   h.push('<div class="ecard esettings"><div class="ehead"><strong>Data</strong>' +
-    '<span style="font-size:12.5px;color:var(--ink2)">— backups and the change trail</span></div><div class="ebids">' +
+    '<span style="font-size:13px;color:var(--ink2)">— backups and the change trail</span></div><div class="ebids">' +
     '<p style="margin:4px 0 0;display:flex;gap:8px;flex-wrap:wrap">' +
     '<button class="edbtn" type="button" data-act="edproxy" data-target="btnBackup">⬇ Backup data (JSON)</button>' +
     '<button class="edbtn" type="button" data-act="edproxy" data-target="btnRestore">⬆ Restore a backup…</button>' +
@@ -7246,7 +7318,7 @@ function qcCardHTML(j) {
     var why = qcErr[j.id] ? '<span style="color:var(--bad)"> — ' + esc(qcErr[j.id]) + "</span>" : "";
     if (!qcCan(j)) return "";
     return '<p class="updempty">These quotes have not been compared. ' +
-      '<button class="edbtn" type="button" data-act="qc-run" style="font-size:12px;padding:3px 9px">Compare these quotes</button>' +
+      '<button class="edbtn" type="button" data-act="qc-run" style="font-size:13px;padding:3px 9px">Compare these quotes</button>' +
       why + "</p>";
   }
   /* Folded away by default. The verdict is the part worth a permanent line —
@@ -7300,7 +7372,7 @@ function qcCardHTML(j) {
         esc((bj.b.contractor || "").trim() || "quote " + (cp.best + 1)) + " — " + esc(cp.bestWhy) +
         (carried ? ' <span class="qcok">✓ this is the quote the totals carry</span>'
           : ' <button class="edbtn" type="button" data-act="qc-carry" data-bi="' + cp.best +
-            '" style="font-size:12px;padding:3px 9px">Carry this quote instead</button>') + "</p>");
+            '" style="font-size:13px;padding:3px 9px">Carry this quote instead</button>') + "</p>");
     }
   }
   (cp.cautions || []).forEach(function (c) {
@@ -7308,7 +7380,7 @@ function qcCardHTML(j) {
   });
   h.push('<p class="qcfoot">' + (qcStale(j)
     ? "The quotes have changed since this was read. "
-    : "") + '<button class="edbtn" type="button" data-act="qc-run" style="font-size:12px;padding:3px 9px">' +
+    : "") + '<button class="edbtn" type="button" data-act="qc-run" style="font-size:13px;padding:3px 9px">' +
     (qcStale(j) ? "Read them again" : "Read them again") + "</button>" +
     (qcErr[j.id] ? '<span style="color:var(--bad)"> — ' + esc(qcErr[j.id]) + "</span>" : "") + "</p>");
   return h.join("") + "</div>";
@@ -7350,7 +7422,7 @@ function qcModel() {
 function qcEngineCardHTML() {
   var e = qcEngine();
   var h = ['<div class="ecard esettings" id="qcEngCard"><div class="ehead"><strong>Reading the quotes</strong>' +
-    '<span style="font-size:12.5px;color:var(--ink2)">— which model compares what each price actually buys</span></div><div class="ebids">'];
+    '<span style="font-size:13px;color:var(--ink2)">— which model compares what each price actually buys</span></div><div class="ebids">'];
   if (!cloud.on) {
     h.push('<p class="edithint" style="margin:4px 0">Available on the live site (cloud copy) only.</p></div></div>');
     return h.join("");
@@ -7403,7 +7475,7 @@ var alertKeyState = null, alertShowKeyRow = false, alertMsg = "";
 function alertCardHTML() {
   var cfg = alertCfg(), items = alertList();
   var h = ['<div class="ecard esettings" id="alertCard"><div class="ehead"><strong>Renewal and expiry alerts</strong>' +
-    '<span style="font-size:12.5px;color:var(--ink2)">— a message once a day when a date is coming up, and the same list on the report</span></div><div class="ebids">'];
+    '<span style="font-size:13px;color:var(--ink2)">— a message once a day when a date is coming up, and the same list on the report</span></div><div class="ebids">'];
   if (!cloud.on) {
     h.push('<p class="edithint" style="margin:4px 0">Available on the live site (cloud copy) only.</p></div></div>');
     return h.join("");
@@ -7475,7 +7547,7 @@ function alertStatus(t) {
 function aiCardHTML() {
   var h = [];
   h.push('<div class="ecard esettings" id="aiCard"><div class="ehead"><strong>AI narrative</strong>' +
-    '<span style="font-size:12.5px;color:var(--ink2)">— Claude writes the executive summary and section notes from the live data</span></div><div class="ebids">');
+    '<span style="font-size:13px;color:var(--ink2)">— Claude writes the executive summary and section notes from the live data</span></div><div class="ebids">');
   if (!cloud.on) {
     h.push('<p class="edithint" style="margin:4px 0">Available on the live site (cloud copy) only.</p>');
   } else {
@@ -7509,7 +7581,7 @@ function aiCardHTML() {
           h.push('<div class="esrow"><label>' + f[1] + '</label><textarea data-aif="' + f[0] +
             '" rows="' + f[2] + '">' + esc(state.ai[f[0]] || "") + "</textarea></div>");
         });
-      h.push('<p class="edithint" style="margin:6px 0 0;font-size:12.5px">Edit the text freely — it saves like any other change and appears on the report for everyone.</p>');
+      h.push('<p class="edithint" style="margin:6px 0 0;font-size:13px">Edit the text freely — it saves like any other change and appears on the report for everyone.</p>');
     }
   }
   h.push("</div></div>");
@@ -7544,7 +7616,7 @@ function aiBuildStats() {
 }
 function aiGenerate() {
   if (!cloud.fns) { aiStatus("⚠ Cloud Functions unavailable in this copy."); return; }
-  if (!cloud.user) { aiStatus("Sign in first (click Edit data and sign in with Google)."); return; }
+  if (!cloud.user) { aiStatus("Sign in first (use Manager sign-in at the top of the page)."); return; }
   aiStatus("Claude is writing… (a few seconds)");
   cloud.fns.httpsCallable("nnsccTrackerAi")({ stats: aiBuildStats() })
     .then(function (res) {
@@ -9616,7 +9688,7 @@ function minLinkFormHTML(j) {
 /* the Minutes screen: the meetings on file, and what each one is */
 function minCardHTML() {
   var h = ['<div class="ecard esettings" id="minCard"><div class="ehead"><strong>Meetings on file</strong>' +
-    '<span style="font-size:12.5px;color:var(--ink2)">— newest first</span>' +
+    '<span style="font-size:13px;color:var(--ink2)">— newest first</span>' +
     '</div><div class="ebids">'];
   if (!cloud.on) {
     h.push('<p class="edithint" style="margin:4px 0">Available on the live site (cloud copy) only.</p></div></div>');
@@ -10396,7 +10468,7 @@ function actRowHTML(r, showTick) {
 function actScheduleHTML() {
   var up = actUpcoming(), late = actOverdue();
   var h = ['<div class="ecard esettings"><div class="ehead"><strong>The year\u2019s schedule</strong>' +
-    '<span style="font-size:12.5px;color:var(--ink2)">— testing, inspections and visits already booked</span>' +
+    '<span style="font-size:13px;color:var(--ink2)">— testing, inspections and visits already booked</span>' +
     '<span class="spacer"></span>' +
     '<button class="edbtn prim" type="button" data-act="actimport">\u{1F4C4} Read a schedule</button></div><div class="ebids">'];
   if (actImportMsg) h.push('<p class="conaibusy">' + esc(actImportMsg) + "</p>");
@@ -10501,7 +10573,7 @@ function actImportSave() {
 
 function actCardHTML() {
   var h = ['<div class="ecard esettings"><div class="ehead"><strong>Log it as it happens</strong>' +
-    '<span style="font-size:12.5px;color:var(--ink2)">— say it when you walk out of the meeting, not on Friday; the date is yours to change</span></div><div class="ebids">'];
+    '<span style="font-size:13px;color:var(--ink2)">— say it when you walk out of the meeting, not on Friday; the date is yours to change</span></div><div class="ebids">'];
   if (!cloud.on) {
     h.push('<p class="edithint" style="margin:4px 0">Available on the live site (cloud copy) only.</p></div></div>');
     return h.join("");
@@ -11360,7 +11432,7 @@ function agHTML() {
   h.push("</div></div>");
 
   h.push('<div class="ecard esettings"><div class="ehead"><strong>Add an item</strong>' +
-    '<span style="font-size:12.5px;color:var(--ink2)">— anything the tracker has no way to know about</span>' +
+    '<span style="font-size:13px;color:var(--ink2)">— anything the tracker has no way to know about</span>' +
     '</div><div class="ebids"><div class="agadd">' +
     '<select id="agNewSec">' + AG_SECTIONS.map(function (s2) {
       return '<option value="' + s2[0] + '"' + (s2[0] === "other" ? " selected" : "") + ">" + s2[1] + "</option>";
@@ -11770,7 +11842,7 @@ function wkPickHTML() {
   };
   var total = 0, kept = 0;
   var h = ['<div class="ecard esettings"><div class="ehead"><strong>What goes in</strong>' +
-    '<span style="font-size:12.5px;color:var(--ink2)">— untick anything the board already has, or that can wait</span>' +
+    '<span style="font-size:13px;color:var(--ink2)">— untick anything the board already has, or that can wait</span>' +
     '<span class="spacer"></span><button class="edbtn" type="button" data-act="wkallon">Tick everything</button></div><div class="ebids">'];
   WK_SECTIONS.forEach(function (sec) {
     var key = sec[0], list = lists[key] || [];
@@ -11801,7 +11873,7 @@ function wkPickHTML() {
 function wkCardHTML() {
   wkEnsureDates();
   var h = ['<div class="ecard esettings"><div class="ehead"><strong>Build the report</strong>' +
-    '<span style="font-size:12.5px;color:var(--ink2)">— everything below is assembled from the tracker and your journal</span></div><div class="ebids">'];
+    '<span style="font-size:13px;color:var(--ink2)">— everything below is assembled from the tracker and your journal</span></div><div class="ebids">'];
   if (!cloud.on) {
     h.push('<p class="edithint" style="margin:4px 0">Available on the live site (cloud copy) only.</p></div></div>');
     return h.join("");
@@ -12383,7 +12455,7 @@ function dateLapsed(dstr) { return dstr && dstr < todayISO(); }
 function dirCardHTML() {
   var h = [];
   h.push('<div class="ecard esettings" id="dirCard"><div class="ehead"><strong>Contractor directory</strong>' +
-    '<span style="font-size:12.5px;color:var(--ink2)">— contacts &amp; insurance expiry (not printed on the report)</span></div><div class="ebids">');
+    '<span style="font-size:13px;color:var(--ink2)">— contacts &amp; insurance expiry (not printed on the report)</span></div><div class="ebids">');
   h.push('<div class="dirgrid"><div class="dirhdr">Contractor</div><div class="dirhdr">Phone</div>' +
     '<div class="dirhdr">Email</div><div class="dirhdr">Insurance exp.</div><div></div>');
   dirState.list.forEach(function (r, di) {
@@ -12409,7 +12481,7 @@ function dirCardHTML() {
 function boardCardHTML() {
   var h = [];
   h.push('<div class="ecard esettings" id="boardCard"><div class="ehead"><strong>Board members</strong>' +
-    '<span style="font-size:12.5px;color:var(--ink2)">— ' + (VOTING_ON
+    '<span style="font-size:13px;color:var(--ink2)">— ' + (VOTING_ON
       ? "Google accounts allowed to vote and sign resolutions (they sign in like you do, but can’t edit)"
       : "Google accounts that open the report without a passcode (they sign in like you do, but can’t edit)") +
     "</span></div><div class=\"ebids\">");
@@ -12422,7 +12494,7 @@ function boardCardHTML() {
     h.push('<div class="esrow"><label>Add member</label>' +
       '<input type="email" id="boardNewEmail" placeholder="their.gmail@example.com" style="flex:1" autocomplete="off">' +
       '<button class="btn" data-act="board-add" type="button">Add</button></div>');
-    h.push('<p class="edithint" style="margin:6px 0 0;font-size:12.5px">' + (VOTING_ON
+    h.push('<p class="edithint" style="margin:6px 0 0;font-size:13px">' + (VOTING_ON
       ? "Board members see a 🗳 Votes button after signing in with Google. " +
         "Quorum is a majority of this list. Send them the beta link and they’re ready to vote."
       : "Anyone listed here opens the report straight away once they sign in with Google — " +
@@ -12440,7 +12512,7 @@ function boardSave() {
 function intakeCardHTML() {
   var h = [];
   h.push('<div class="ecard esettings" id="intakeCard"><div class="ehead"><strong>AI quote intake</strong>' +
-    '<span style="font-size:12.5px;color:var(--ink2)">— paste a quote, or upload the quote PDF / Word file; Claude fills in the job and you confirm before it saves</span></div><div class="ebids">');
+    '<span style="font-size:13px;color:var(--ink2)">— paste a quote, or upload the quote PDF / Word file; Claude fills in the job and you confirm before it saves</span></div><div class="ebids">');
   if (!cloud.on) h.push('<p class="edithint" style="margin:4px 0">Available on the live site only.</p>');
   else {
     h.push('<textarea id="aiIntakeText" rows="4" style="width:100%;box-sizing:border-box" ' +
@@ -12519,7 +12591,7 @@ function intakePreviewHTML(d) {
   /* the note last put in the box, so a change of ticks may replace it while
      she has not typed over it, and not once she has */
   d.autoNote = String(note0 == null ? "" : note0);
-  var fs = "font-size:12px;color:var(--ink2)";
+  var fs = "font-size:13px;color:var(--ink2)";
   var inp = "width:100%;box-sizing:border-box;margin-top:2px";
   return '<div style="border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--panel,#f7f9fc)">' +
     '<div style="font-weight:600;margin-bottom:8px">Review before saving — edit anything that’s off, then confirm.</div>' +
@@ -13897,7 +13969,7 @@ function openDashboard() {
       });
       var h = [], grand = 0, grandApproved = 0, grandSavings = 0, rollAll = {}, rollAllName = {};
       h.push('<table class="dashtable"><thead><tr><th>Period</th><th class="money">Jobs</th>' +
-        '<th class="money">Committed</th><th class="money">Board approved</th><th class="money">Saved via bids</th></tr></thead><tbody>');
+        '<th class="money">Committed</th><th class="money">Board approved</th><th class="money">Saved via quotes</th></tr></thead><tbody>');
       periods.forEach(function (pr) {
         var t = calcJobsTotals(pr.jobs);
         grand += t.total; grandApproved += t.approved; grandSavings += t.savings;
@@ -14018,16 +14090,16 @@ function openContractorOverlay(name, jobsList) {
   }
   if (!rows.length) h.push('<p class="histempty">No quotes found for this contractor.</p>');
   else {
-    h.push('<table class="dashtable"><thead><tr><th>Job</th><th>Quote #</th><th class="money">Amount (incl. HST)</th><th>Status</th></tr></thead><tbody>');
+    h.push('<table class="dashtable"><thead><tr><th>Job</th><th>Quote #</th><th class="money">Amount</th><th>Status</th></tr></thead><tbody>');
     rows.forEach(function (r, ri) {
       var amt = r.x.total != null ? money(r.x.total) : (String(r.x.b.contractor || "").trim() ? "pending" : "—");
       var tag = coStatusHTML(r);
-      var notes = r.x.b.notes ? '<div style="font-size:11.5px;color:var(--muted)">' + esc(r.x.b.notes) + "</div>" : "";
+      var notes = r.x.b.notes ? '<div style="font-size:13px;color:var(--muted)">' + esc(r.x.b.notes) + "</div>" : "";
       var files = (Array.isArray(r.x.b.files) && r.x.b.files.length) ?
-        ' <span class="attlink" role="button" tabindex="0" style="font-size:11px" data-attstash="' +
+        ' <span class="attlink" role="button" tabindex="0" style="font-size:13px" data-attstash="' +
         fvStashRef(r.x.b.files) + '" data-attcap="' + esc(name) + '" title="View the attached quote">📎 ' +
         r.x.b.files.length + "</span>" : "";
-      var per = r.j._period ? '<span style="font-size:11px;color:var(--muted)"> · ' + esc(r.j._period) + "</span>" : "";
+      var per = r.j._period ? '<span style="font-size:13px;color:var(--muted)"> · ' + esc(r.j._period) + "</span>" : "";
       /* a job from an archived period is not in the current report, so there is
          nothing to open for it */
       var opens = !allPeriods && findJob(r.j.id) ? "jrow" : "";
@@ -14933,7 +15005,7 @@ document.getElementById("viewGateSignin").onclick = function () { cloudSignIn(fu
 function viewPassCardHTML() {
   var h = [];
   h.push('<div class="ecard esettings" id="viewPassCard"><div class="ehead"><strong>View passcode</strong>' +
-    '<span style="font-size:12.5px;color:var(--ink2)">— require a shared passcode before anyone (except you &amp; board members) can view the report</span></div><div class="ebids">');
+    '<span style="font-size:13px;color:var(--ink2)">— require a shared passcode before anyone (except you &amp; board members) can view the report</span></div><div class="ebids">');
   if (!cloud.on) h.push('<p class="edithint" style="margin:4px 0">Available on the live site only.</p>');
   else {
     h.push('<p class="edithint" style="margin:0 0 8px" id="viewPassState">Checking…</p>');
@@ -14941,7 +15013,7 @@ function viewPassCardHTML() {
       '<input id="viewPassInput" type="text" autocomplete="off" placeholder="Set / change passcode (min 6 characters)" style="flex:1;min-width:200px;box-sizing:border-box">' +
       '<button class="btn primary" data-act="viewpass-set" type="button">Save passcode</button>' +
       '<span class="savenote" id="viewPassMsg"></span></div>');
-    h.push('<p class="edithint" style="margin:8px 0 0;font-size:12px">You (the property manager) and board members always view without a passcode. Everyone else must enter it. It’s stored encrypted (scrypt) and never shown again — share it with whoever should see the report.</p>');
+    h.push('<p class="edithint" style="margin:8px 0 0;font-size:13px">You (the property manager) and board members always view without a passcode. Everyone else must enter it. It’s stored encrypted (scrypt) and never shown again — share it with whoever should see the report.</p>');
 /* HVACBOX-BEGIN (Waterview's archive; cut from every building build) */
     /* The HVAC archive's embed code. Kept here rather than in the Firestore
        console because the console can read a value back and put it on a screen,
@@ -14956,7 +15028,7 @@ function viewPassCardHTML() {
       'style="flex:1;min-width:200px;box-sizing:border-box">' +
       '<button class="btn" data-act="hvaccode-set" type="button">Save</button>' +
       '<span class="savenote" id="hvacCodeMsg"></span></div>');
-    h.push('<p class="edithint" style="margin:6px 0 0;font-size:12px">So that a director who has already ' +
+    h.push('<p class="edithint" style="margin:6px 0 0;font-size:13px">So that a director who has already ' +
       'opened this report is not asked for a second passcode at mcm.web.app. With the secret stored, ' +
       'pressing <strong>HVAC records</strong> signs a permit for that one reader — good for two minutes ' +
       'and one use — and the archive opens without a prompt. Leave it blank and the archive asks for its ' +
@@ -15618,6 +15690,7 @@ document.getElementById("btnViewEdit").onclick = function () {
   pendingEdit = true;                                        /* not signed in → sign in, then onAuthStateChanged continues */
   cloudSignIn(function () {});
 };
+document.getElementById("btnMgrIn").onclick = function () { document.getElementById("btnViewEdit").click(); };
 document.getElementById("btnSignOut").onclick = function () {
   if (cloud.on) firebase.auth().signOut();                  /* onAuthStateChanged re-renders (edit UI disappears) */
   setView("report");
@@ -15674,6 +15747,10 @@ function updateReportsButton() {
   setDisp("btnRestore", ed);
   setDisp("btnPortable", ed && !inArtifact);
   setDisp("btnVersions", ed);
+  /* Report | Edit data is the manager's switch. A reader sees no switch at
+     all — only, while nobody is signed in, a small way in for the manager. */
+  setDisp("viewSeg", ed);
+  setDisp("btnMgrIn", !ed && !cloud.user && (!cloud.on || !!cloud.authKnown));
   setDisp("btnMore", ed || (VOTING_ON && cv));   /* hidden when nothing inside is available */
   var tsel = document.getElementById("tplSelect");
   if (tsel) tsel.value = (state.meta && state.meta.template) || "classic";
@@ -15682,7 +15759,7 @@ function updateReportsButton() {
   /* ---- slim top bar for the Board Packet: the period picker lives in the sidebar
      (Reports archive) and Print lives in the report header, so drop them here ---- */
   var packet = activeTemplate() === "packet";
-  setDisp("btnReports", !packet);
+  setDisp("btnReports", !packet && ed);   /* past reports are the manager's */
   setDisp("btnPrint", !packet);
   var cs = document.getElementById("cloudStatus"); if (cs) cs.style.display = packet ? "none" : "";
   var ab = document.querySelector(".appbar"); if (ab) ab.classList.toggle("slim", packet);
@@ -16158,7 +16235,7 @@ document.getElementById("btnBackup").onclick = function () {
             JSON.stringify(state, null, 1));
 };
 document.getElementById("btnRestore").onclick = function () {
-  if (!isEditor()) { alert("Sign in with an authorized property manager account first (click “Edit data”)."); return; }
+  if (!isEditor()) { alert("Sign in with an authorized property manager account first (use “Manager sign-in” at the top of the page)."); return; }
   document.getElementById("fileRestore").click();
 };
 document.getElementById("fileRestore").addEventListener("change", function () {
