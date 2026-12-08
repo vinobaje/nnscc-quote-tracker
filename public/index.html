@@ -1231,6 +1231,64 @@ body:has(#report.tpl-packet) .wrap { max-width:1560px; }
   display:inline-block; vertical-align:middle; transition:transform .15s; }
 .tpl-packet .pk-fold:not(.open) > .pk-sechead { margin-bottom:0; }
 .tpl-packet #secE .notes { column-count:2; column-gap:26px; }
+/* ---- one page per menu item ----
+   On screen the report is not one long scroll: each item in the menu is a page
+   of its own and only that page is drawn. Paper is untouched — everything
+   below is inside @media screen, so Print / PDF still gives the whole report. */
+@media screen {
+  .tpl-packet .pk-off { display:none !important; }
+  /* the two that sat side by side are pages of their own now, each full width */
+  .tpl-packet .pk-main .pk-detail2 { display:contents; }
+  /* a page is never folded shut: opening it was the click that brought her here */
+  .tpl-packet .pk-fold .pk-foldhead, .tpl-packet .pk-sechead.pk-foldbar { cursor:default; user-select:auto; }
+  .tpl-packet .pk-fold .pk-foldhead:hover { color:var(--ink2); }
+  .tpl-packet .pk-sechead.pk-foldbar:hover .pk-sectitle { color:#16283b; }
+  .tpl-packet .pk-fold.open > .pk-foldhead { margin-bottom:12px; }
+  /* a page takes the focus when it is turned to, so the keyboard starts from
+     it; it is not a control and wants no ring */
+  .tpl-packet [data-pg]:focus { outline:none; }
+  .tpl-packet .pk-pages h3 { margin-bottom:12px; }
+  .tpl-packet .pk-pagegrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+  .tpl-packet .pk-pagetile { display:flex; align-items:center; gap:14px; padding:15px 16px; border:1px solid var(--line);
+    border-radius:12px; background:var(--card); color:var(--ink); text-decoration:none; cursor:pointer; min-width:0; }
+  .tpl-packet .pk-pagetile:hover, .tpl-packet .pk-pagetile:focus-visible { border-color:var(--pkg); background:var(--accent-soft); }
+  .tpl-packet .pk-pagetile .ni { flex:none; width:38px; height:38px; border-radius:10px; background:#18222e;
+    display:flex; align-items:center; justify-content:center; }
+  .tpl-packet .pk-pagetile .ni svg { width:21px; height:21px; display:block; }
+  .tpl-packet .pk-pagetile .pt { flex:1 1 auto; min-width:0; }
+  .tpl-packet .pk-pagetile b { display:block; font-size:17px; font-weight:700; line-height:1.25; }
+  .tpl-packet .pk-pagetile small { display:block; font-size:14.5px; color:var(--ink2); margin-top:2px; line-height:1.35; }
+  .tpl-packet .pk-pagetile .go { flex:none; font-size:26px; line-height:1; color:var(--muted); }
+  .tpl-packet .pk-pager { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .tpl-packet .pk-pager a { display:inline-flex; align-items:center; gap:8px; padding:12px 18px; border-radius:10px;
+    border:1px solid var(--line); background:var(--card); color:var(--ink); font-size:16px; font-weight:650;
+    text-decoration:none; cursor:pointer; }
+  .tpl-packet .pk-pager a:hover, .tpl-packet .pk-pager a:focus-visible { border-color:var(--pkg); background:var(--accent-soft); }
+  .tpl-packet .pk-pager a.next { margin-left:auto; background:#1f7350; border-color:#1f7350; color:#fff; }
+  .tpl-packet .pk-pager a.next:hover, .tpl-packet .pk-pager a.next:focus-visible { background:#2a8a5c; }
+  .tpl-packet .pk-pager small { font-weight:500; opacity:.85; }
+  .tpl-packet .pk-backhome { display:none; }
+}
+/* Where the menu cannot stand beside the page it would stand above it, eight
+   lines tall, on every page. So there it steps aside: the summary's large
+   buttons are the menu, and every other page starts with the way back to them. */
+@media screen and (max-width:900px){
+  .tpl-packet .pk-nav { display:none; }
+  .tpl-packet .pk-backhome { display:inline-flex; align-self:flex-start; align-items:center; gap:8px; padding:11px 16px;
+    border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink); font-size:16px;
+    font-weight:650; text-decoration:none; cursor:pointer; }
+  .tpl-packet .pk-shell[data-cur="secSum"] .pk-backhome { display:none; }
+}
+@media screen and (max-width:700px){
+  .tpl-packet .pk-pagegrid { grid-template-columns:1fr; }
+  .tpl-packet .pk-pager a { flex:1 1 100%; justify-content:center; }
+}
+@media print { .tpl-packet .pk-pages, .tpl-packet .pk-pager, .tpl-packet .pk-backhome { display:none !important; }
+  /* paper keeps the headings as it always printed them: the plain, unruled
+     heading these two sections had while they were folds */
+  .tpl-packet .pk-fold > .pk-foldhead { border-bottom:none; padding-bottom:0; margin-bottom:0; }
+  .tpl-packet #secE.pk-fold { padding-top:13px; padding-bottom:13px; }
+  .tpl-packet .pk-fold > .pk-sechead { margin-bottom:0; } }
 .tpl-packet #secE .notes li { break-inside:avoid; }
 /* two columns of a job description on a phone is four words a line */
 @media screen and (max-width:600px){ .tpl-packet #secE .notes { column-count:1; } }
@@ -3275,7 +3333,7 @@ var BRAND_PATH = "nnsccQuoteTracker/brand";               /* the letterhead the 
 var WEEKLY_DRAFT_PATH = "nnsccQuoteTracker/weeklyDraft";   /* the report she is working on */
 var WEEKLY_COLL = "nnsccWeeklyReports";                   /* every one she has finished */
 var VIEW_BETA = CURRENT_PATH.indexOf("Beta") >= 0;   /* which report the passcode gate reads/protects */
-var BUILD_STAMP = "2026-12-07 15:51";   /* filled in by build.js — which copy of the page this is */
+var BUILD_STAMP = "2026-12-07 20:19";   /* filled in by build.js — which copy of the page this is */
 /* path of the report currently on screen */
 function reportPath() {
   return cloud.active.kind === "current" ? CURRENT_PATH : (REPORTS_COLL + "/" + cloud.active.id);
@@ -3470,6 +3528,7 @@ function onReportErr(err) {
 function backToCurrent() {
   cloud.active = { kind: "current", id: null, name: null };
   subscribeActive();
+  pkPage = "secSum";   /* a different report opens at its summary */
   setView("report");
   updateReportsButton();
 }
@@ -3478,6 +3537,7 @@ function openArchived(id, name) {
   if (!isEditor()) { alert("Sign in as an authorized property manager to open past reports."); return; }
   cloud.active = { kind: "archived", id: id, name: name || "" };
   subscribeActive();
+  pkPage = "secSum";
   setView("report");
   updateReportsButton();
 }
@@ -3790,6 +3850,7 @@ function creditHTML() {
 function openStatBreakdown(kind) {
   if (kind === "contracts") {                    /* not a job figure — take them to the agreements */
     var sec = document.getElementById("secF");
+    if (sec && pkPaged()) { pkGo("secF"); return; }
     if (sec) { sec.scrollIntoView({ block: "start", behavior: "smooth" });
       sec.classList.add("pk-flash"); setTimeout(function () { sec.classList.remove("pk-flash"); }, 1600); }
     return;
@@ -4285,7 +4346,7 @@ function jdAction(what) {
   }
   if (what === "show") {
     closeJobDossier();
-    var row = document.querySelector('#report [data-jdoss="' + j.id + '"]');
+    var row = pkReveal('[data-jdoss="' + j.id + '"]');
     if (row) {
       row.scrollIntoView({ block: "center" });
       row.classList.add("pk-flash");                 /* the same pulse the sidebar nav uses */
@@ -4505,8 +4566,8 @@ function decidedNote(d, which) {
   var bits = Object.keys(by).map(function (k) { return by[k] + " " + k.toLowerCase(); });
   return '<p class="decnote">' + gone.length + (gone.length === 1 ? " job is" : " jobs are") +
     " not listed here — the board has already decided " + (gone.length === 1 ? "it" : "them") +
-    " (" + esc(bits.join(", ")) + "). They are in <strong>Status &amp; board decisions</strong> " +
-    "at the end of the report, and are not in the totals above.</p>";
+    " (" + esc(bits.join(", ")) + "). They are under <strong>Status &amp; board decisions</strong>, " +
+    "and are not in the totals above.</p>";
 }
 /* Section A rows (high-priority table body) — shared */
 function secARows(d, ctx) {
@@ -4558,7 +4619,9 @@ function secBCards(d, ctx) {
 /* Open or shut, remembered across re-renders: the manager edits something on
    the other side of the page and these used to snap closed under her. Both
    start shut — see each section for why. */
-var foldOpen = { e: false, past: false };
+/* Both were folded shut while the report was one long page. Each is a page of
+   its own now, so there is nothing to fold: it is open when she arrives. */
+var foldOpen = { e: true, past: true };
 /* What is in the fold, said on the outside of it: how many decisions, and of
    what kind, newest-first order being irrelevant to a count. */
 function secESummary(d) {
@@ -4856,10 +4919,9 @@ function pkAvatar(name) {
 /* section header with the lettered badge, serif title, subtitle and optional right block */
 /* the same heading, made the control that opens and shuts the card under it */
 function pkFoldHead(key, letter, title, sub, right) {
-  return '<div class="pk-sechead pk-foldbar" role="button" tabindex="0" data-fold="' + key +
-    '" title="Show or hide this list"><div class="pk-sechead-l">' +
+  return '<div class="pk-sechead pk-foldbar"><div class="pk-sechead-l">' +
     '<span class="pk-badge">' + esc(letter) + '</span>' +
-    '<div><div class="pk-sectitle"><span class="pk-foldic">\u25b8</span>' + esc(title) + '</div>' +
+    '<div><div class="pk-sectitle">' + esc(title) + '</div>' +
     (sub ? '<div class="pk-secsub">' + esc(sub) + '</div>' : '') + '</div></div>' + (right || '') + '</div>';
 }
 function pkSecHead(letter, title, sub, right) {
@@ -5109,6 +5171,168 @@ function packetProgress(d, ctx) {
   return cards.join("");
 }
 
+/* ============ one page per menu item ============
+   The report used to be every section one under another, and the menu only
+   scrolled to them. Board members kept scrolling and lost their place. Now the
+   menu turns pages: the whole report is still drawn (so Print / PDF and the
+   search see all of it), and every block but the current page's is hidden. */
+var pkPage = "secSum";
+/* a refresh keeps her page: the browser remembers which one this entry was */
+try { if (history.state && history.state.pk) pkPage = String(history.state.pk); } catch (e) {}
+function pkPaged() { return !!document.querySelector("#report .pk-shell"); }
+/* the pages there are, in menu order: read from the menu, so a page that is
+   not in this report (no completed jobs, no contracts) is not offered */
+function pkPages() {
+  var out = [];
+  document.querySelectorAll("#report .pk-nav a[href^='#sec']").forEach(function (a) {
+    out.push({ id: a.getAttribute("href").slice(1), label: a.textContent.trim(), a: a });
+  });
+  return out;
+}
+function pkApply() {
+  var rep = document.getElementById("report");
+  if (!rep || !pkPaged()) return;
+  var pages = pkPages(), at = -1;
+  pages.forEach(function (p, i) { if (p.id === pkPage) at = i; });
+  if (at < 0) { pkPage = "secSum"; at = 0; }
+  rep.querySelectorAll("[data-pg]").forEach(function (el) {
+    el.classList.toggle("pk-off", el.getAttribute("data-pg") !== pkPage);
+  });
+  var shell = rep.querySelector(".pk-shell");
+  if (shell) shell.setAttribute("data-cur", pkPage);
+  pages.forEach(function (p, i) {
+    p.a.classList.toggle("active", i === at);
+    if (i === at) p.a.setAttribute("aria-current", "page"); else p.a.removeAttribute("aria-current");
+  });
+  /* the menu is one scrolling row on a phone — bring the current page's chip into it */
+  var cur = pages[at] && pages[at].a, nav = cur && cur.parentNode;
+  if (nav && nav.scrollWidth > nav.clientWidth + 4)
+    nav.scrollLeft = Math.max(0, cur.offsetLeft - (nav.clientWidth - cur.offsetWidth) / 2);
+  var pg = document.getElementById("pkPager");
+  if (pg) {
+    var prev = pages[at - 1], next = pages[at + 1];
+    pg.innerHTML =
+      (prev ? '<a class="prev" href="#' + prev.id + '" data-pkgo="' + prev.id + '">\u2190 <span><small>Back: </small>' +
+        esc(prev.label) + '</span></a>' : "") +
+      (next ? '<a class="next" href="#' + next.id + '" data-pkgo="' + next.id + '"><span><small>Next: </small>' +
+        esc(next.label) + '</span> \u2192</a>' : "");
+  }
+}
+/* turn to a page. o.noHist: the browser's Back brought us here, so do not add
+   another step; o.noScroll: the caller is about to scroll to a row itself */
+function pkGo(id, o) {
+  o = o || {};
+  if (!pkPaged()) return;
+  var was = pkPage;
+  pkPage = id; pkApply();
+  if (pkPage !== was && !o.noHist) { try { history.pushState({ pk: pkPage }, ""); } catch (e) {} }
+  /* the button she pressed is gone with the page it was on: hand the keyboard
+     (and a screen reader) the new page rather than the top of the document */
+  if (pkPage !== was) {
+    var first = document.querySelector('#report [data-pg="' + pkPage + '"]');
+    if (first) { first.setAttribute("tabindex", "-1"); try { first.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  if (o.noScroll) return;
+  /* start the new page at its top: under the menu on a phone, and under the
+     app bar where that stays pinned */
+  var shell = document.querySelector("#report .pk-shell");
+  if (!shell) return;
+  var ab = document.querySelector(".appbar"), off = 0;
+  if (ab) { var pos = getComputedStyle(ab).position; if (pos === "sticky" || pos === "fixed") off = ab.offsetHeight; }
+  var top = shell.getBoundingClientRect().top;
+  if (top < off) window.scrollTo(0, Math.max(0, window.pageYOffset + top - off - 6));
+}
+/* Back and Forward turn pages too — otherwise Back, which is what she will
+   press to return to the summary, would leave the report altogether */
+window.addEventListener("popstate", function (e) {
+  var to = (e.state && e.state.pk) || "secSum";
+  /* in Edit data there is no page to turn, but the report must come back on
+     the page this entry stands for */
+  if (document.body.dataset.view === "edit" || !pkPaged()) { pkPage = to; return; }
+  /* A window is open over the report (a job, a quotation, the folders): Back
+     means "close this", which is what Escape already does. The step Back took
+     is put back, so the page underneath has not moved. */
+  if (to !== pkPage && document.querySelector('[id$="Overlay"].open:not(#viewGateOverlay)')) {
+    try { history.pushState({ pk: pkPage }, ""); } catch (e2) {}
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    return;
+  }
+  pkGo(to, { noHist: true });
+});
+/* Photographs on a page she has not opened were never fetched (they load when
+   they come into view, and a hidden page never does). Paper shows every page. */
+window.addEventListener("beforeprint", function () {
+  document.querySelectorAll('#report img[loading="lazy"]').forEach(function (im) { im.loading = "eager"; });
+});
+document.addEventListener("click", function (e) {
+  var a = e.target && e.target.closest ? e.target.closest("#report [data-pkgo], #report .pk-nav a[href^='#sec']") : null;
+  if (!a || !pkPaged()) return;
+  e.preventDefault();
+  pkGo(a.getAttribute("data-pkgo") || a.getAttribute("href").slice(1));
+});
+/* A row somewhere in the report, for the callers that scroll to one. A job is
+   on more than one page; the copy on the page she is reading wins, and
+   otherwise the report turns to the first page that has it. */
+function pkReveal(sel) {
+  var rep = document.getElementById("report");
+  if (!rep) return null;
+  var all = rep.querySelectorAll(sel), i, pg, el = null, shut = null;
+  /* a row past the first few of a list is not drawn until "View all" is pressed */
+  function folded(x) {
+    var a = x.closest(".pk-hp-extra"), b = x.closest(".pk-past-extra");
+    return (a && !a.closest(".hp-all")) || (b && !b.closest(".past-all"));
+  }
+  for (i = 0; i < all.length && !el; i++) {
+    pg = all[i].closest("[data-pg]");
+    if ((!pg || !pg.classList.contains("pk-off")) && !folded(all[i])) el = all[i];
+  }
+  for (i = 0; i < all.length && !el; i++) { if (!folded(all[i])) el = all[i]; else if (!shut) shut = all[i]; }
+  if (!el && shut) {
+    /* its only copy is behind "View all": press that for her */
+    var lnk = (shut.closest(".pk-hptable, .pk-pasttable") || rep).querySelector("[data-hpmore], [data-pastmore]");
+    if (lnk) lnk.click();
+    el = shut;
+  }
+  if (!el) return null;
+  pg = el.closest("[data-pg]");
+  if (pg && pg.classList.contains("pk-off")) pkGo(pg.getAttribute("data-pg"), { noScroll: true });
+  return el;
+}
+/* the summary page's way in to every other page: the menu again, as large
+   buttons, each saying in a line what is behind it */
+function pkPageTiles(d, nPast, ED) {
+  function n(k, one, many) { return k + " " + (k === 1 ? one : many); }
+  var nAct = d.progNow.filter(function (x) { return x.j.status !== "completed"; }).length;
+  var t = [
+    ["secA", "hp", "High priority jobs", d.hpW.length ? n(d.hpW.length, "job is", "jobs are") + " waiting for the board’s approval"
+      : "No jobs are waiting for approval"],
+    ["secB", "bid", "Quote comparisons", "What each contractor quoted, job by job"],
+    ["secC", "sched", "Standard schedule", "All the other jobs and their prices"],
+    ["secProg", "prog", "Work in progress", nAct ? n(nAct, "approved job", "approved jobs") + " under way" : "Approved jobs and how far along they are"]
+  ];
+  if (nPast) t.push(["secPast", "done", "Completed earlier", n(nPast, "finished job", "finished jobs")]);
+  t.push(["secD", "spend", "Contractor spend", "Who the money goes to, and what comparing quotes saved"]);
+  t.push(["secE", "open", "Status & decisions", "What the board has decided so far"]);
+  if (conSecShown()) t.push(["secF", "open", "Contracts", "The corporation’s standing agreements"]);
+  return '<section class="panel pk-pages" data-pg="secSum"><h3>In this report</h3><div class="pk-pagegrid">' +
+    t.map(function (x) {
+      return '<a class="pk-pagetile" href="#' + x[0] + '" data-pkgo="' + x[0] + '">' + pkIcon(x[1]) +
+        '<span class="pt"><b>' + esc(x[2]) + '</b><small>' + esc(x[3]) + '</small></span>' +
+        '<span class="go" aria-hidden="true">\u203a</span></a>';
+    }).join("") +
+    /* not a page of the report: the HVAC archive is a site of its own */
+    (hvacAvailable()
+      ? '<a class="pk-pagetile" href="' + HVAC_URL + '" target="_blank" rel="noopener" data-act="hvac-tab">' +
+        pkIcon("hvac") + '<span class="pt"><b>HVAC records</b><small>Opens in its own tab, already unlocked</small></span>' +
+        '<span class="go" aria-hidden="true">\u2197</span></a>' : "") +
+    /* the manager's past reports: the side menu has them, and on a phone the
+       side menu is not there */
+    (ED ? '<a class="pk-pagetile" href="#" data-arch="1">' + pkIcon("arch") +
+        '<span class="pt"><b>Reports archive</b><small>Past reports, and saving this one</small></span>' +
+        '<span class="go" aria-hidden="true">\u203a</span></a>' : "") +
+    '</div></section>';
+}
+
 /* ============ Board packet template (Design 4) ============ */
 function renderPacketReport() {
   var d = computeAll(), M = state.meta || META_DEFAULTS, ov = overviewData(d), ctx = tplCtx();
@@ -5156,12 +5380,13 @@ function renderPacketReport() {
   h.push('</div></aside>');
   /* ---- main column ---- */
   h.push('<main class="pk-main">');
+  h.push('<a class="pk-backhome" href="#secSum" data-pkgo="secSum">\u2190 All pages</a>');
   /* The search, for everyone who can read the report — a board member in on
      the passcode most of all. It was only ever drawn in the other layout. */
   h.push('<div class="pk-find">' + rsBoxHTML() +
     '<button class="filesopen" type="button" data-files="1">' + filesIco("folder") + 'Files</button></div>');
   /* top card: header + gold rule + stat band (left) · tall building photo (right) */
-  h.push('<div class="pk-top"><div class="pk-hdrow"><div class="pk-top-left">' +
+  h.push('<div class="pk-top" data-pg="secSum"><div class="pk-hdrow"><div class="pk-top-left">' +
     '<header class="pk-hd"><div><div class="pk-title-row"><h1>' + esc(M.title).toUpperCase() +
     '</h1><span class="pk-forb">Prepared for the Board of Directors</span></div>' +
     '<div class="pk-hd-meta">📅 <b>' + esc(activeReportName()) + '</b> &nbsp;|&nbsp; Prepared ' + esc(todayStr()) +
@@ -5170,13 +5395,15 @@ function renderPacketReport() {
     '<div class="pk-gold"></div></div>' +
     '<div class="pk-top-photo"><img src="' + esc(photoSrc()) + '" alt=""></div></div>' +
     '<section id="secSum" class="pk-stats">' + statCards(d) + '</section></div>');
-  h.push(alertPanelHTML());
+  var alertH = alertPanelHTML();
+  if (alertH) h.push('<div data-pg="secSum">' + alertH + '</div>');
   h.push(tplBanners(ctx.ED));
+  h.push(pkPageTiles(d, nPast, ctx.ED));
   /* What the board is being asked comes first: the high-priority jobs, the
      full width of the page. (A ring chart of jobs by priority stood beside it;
      it counted the same jobs this table lists and the line under the headline
      figures totals, so it went.) */
-  h.push('<section id="secA" class="panel pk-hptable"><h3>High priority jobs — approval requested</h3>' +
+  h.push('<section id="secA" data-pg="secA" class="panel pk-hptable"><h3>High priority jobs — approval requested</h3>' +
     '<div class="tablewrap"><table><colgroup><col style="width:40px"><col><col style="width:24%">' +
     '<col style="width:68px"><col style="width:120px"><col style="width:72px"></colgroup>' +
     '<thead><tr><th>#</th><th>Job</th><th>Contractor</th><th class="ctr">Quotes</th>' +
@@ -5191,17 +5418,17 @@ function renderPacketReport() {
     '<div class="pk-note">🔒 High-priority jobs need board approval. The price shown for each is the lowest quote received.</div>' +
     '</section>');
   /* under it, side by side: who the money goes to, and what comparing saved */
-  h.push('<div class="pk-grid2 pk-toppair">');
+  h.push('<div class="pk-grid2 pk-toppair" data-pg="secD">');
   h.push('<section id="secD" class="panel pk-spendtable"><h3>Spend by contractor</h3>' +
     spendBars(d) + "</section>");
   h.push('<section class="panel"><h3>Top savings from competing quotes</h3>' + topSavingsList(d, ov) + '</section>');
   h.push('</div>');
   /* detail: competitive bid comparisons (B) + standard-priority schedule (C), side by side */
   h.push('<div class="pk-detail2">');
-  h.push('<section id="secB" class="panel pk-detailcard">' +
+  h.push('<section id="secB" data-pg="secB" class="panel pk-detailcard">' +
     pkSecHead("B", M.headB, "Jobs where more than one contractor was invited to quote. The lowest quote is highlighted. Invited contractors who have not yet returned a quote are shown as pending.") +
     packetSecB(d, ctx) + '</section>');
-  h.push('<section id="secC" class="panel pk-detailcard">' +
+  h.push('<section id="secC" data-pg="secC" class="panel pk-detailcard">' +
     pkSecHead("C", M.headC, "All standard-priority jobs, in the board’s chosen order. The total for each contractor is under Spend by contractor.",
       '<div class="pk-totalcard"><div class="tl">Total</div><div class="tv">' + money(cRows.total) + '</div></div>') +
     packetSecC(d, ctx) + decidedNote(d, "std") + '</section>');
@@ -5209,7 +5436,7 @@ function renderPacketReport() {
   /* work-in-progress pipeline: one card per approved job (stepper + % + updates) */
   var nDone = d.progNow.filter(function (x) { return x.j.status === "completed"; }).length;
   var nAct = d.progNow.length - nDone;
-  h.push('<section id="secProg" class="panel pk-detailcard">' +
+  h.push('<section id="secProg" data-pg="secProg" class="panel pk-detailcard">' +
     pkSecHead("D", "Work in progress",
       "Every approved job from creation to completion — quotes received, board approval, contract award, work progress and dated site updates. " +
       "Jobs finished more than " + DONE_SETTLE_DAYS + " days ago move to Completed earlier.",
@@ -5224,7 +5451,7 @@ function renderPacketReport() {
      and the lede says how long ago, so shut is an answer too — and it prints
      open, because paper has no triangle to press. */
   if (d.progPast.length)
-    h.push('<section id="secPast" class="panel pk-detailcard pk-pasttable pk-fold' +
+    h.push('<section id="secPast" data-pg="secPast" class="panel pk-detailcard pk-pasttable pk-fold' +
       (foldOpen.past ? " open" : "") + '">' +
       pkFoldHead("past", "\u2713", "Completed earlier",
         "Work signed off more than " + DONE_SETTLE_DAYS + " days ago. Click any job for its full history, " +
@@ -5261,19 +5488,18 @@ function renderPacketReport() {
      triangle to press. */
   var eSum = secESummary(d);
   h.push(eSum
-    ? '<section id="secE" class="panel pk-fold' + (foldOpen.e ? " open" : "") + '">' +
-      '<h3 class="pk-foldhead" role="button" tabindex="0" data-fold="e" ' +
-      'title="Show or hide the decisions"><span class="pk-foldic">\u25b8</span>' +
-      'Status &amp; board decisions' + eSum + '</h3>' +
+    ? '<section id="secE" data-pg="secE" class="panel pk-fold' + (foldOpen.e ? " open" : "") + '">' +
+      '<h3 class="pk-foldhead">Status &amp; board decisions' + eSum + '</h3>' +
       '<div class="pk-foldbody">' + secEBlocks(d, M, ctx.ED) + '</div></section>'
     /* nothing decided yet: a fold over one sentence is worse than the sentence */
-    : '<section id="secE" class="panel"><h3>Status &amp; board decisions</h3>' +
+    : '<section id="secE" data-pg="secE" class="panel"><h3>Status &amp; board decisions</h3>' +
       secEBlocks(d, M, ctx.ED) + '</section>');
   /* the corporation's standing agreements, read alongside the report */
   if (conSecShown())
-    h.push('<section id="secF" class="panel"><h3>Contracts with contractors</h3>' +
+    h.push('<section id="secF" data-pg="secF" class="panel"><h3>Contracts with contractors</h3>' +
       '<p class="seclede">What the corporation is committed to, and until when. Soonest to end first.</p>' +
       conSectionHTML(ctx.ED) + '</section>');
+  h.push('<nav class="pk-pager" id="pkPager" aria-label="Pages of the report"></nav>');
   h.push(creditHTML());
   h.push('</main></div>');
   document.getElementById("report").innerHTML = h.join("");
@@ -5587,6 +5813,8 @@ var spyObserver = null;
 function setupScrollSpy() {
   measureAppbar();
   if (spyObserver) { spyObserver.disconnect(); spyObserver = null; }
+  /* the packet turns pages; there is no scroll position to follow */
+  if (pkPaged()) { pkApply(); return; }
   var links = {};
   document.querySelectorAll(".secnav a").forEach(function (a) {
     links[a.getAttribute("href").slice(1)] = a;
@@ -8431,7 +8659,7 @@ function edWorkspaceAction(act, el, e) {
       var pj2 = edJobById(edSel); if (!pj2) return true;
       setView("report");
       setTimeout(function () {
-        var t2 = document.querySelector('#report [data-jid="' + pj2.j.id + '"]');
+        var t2 = pkReveal('[data-jid="' + pj2.j.id + '"]');
         if (t2) { t2.scrollIntoView({ block: "center" }); t2.classList.add("pk-flash");
           setTimeout(function () { t2.classList.remove("pk-flash"); }, 1600); }
       }, 80);
@@ -11705,7 +11933,7 @@ function alertLisHTML(items) {
       esc(i.detail) + "</span></li>");
   });
   if (named.length > 6)
-    h.push('<li class="soon">…and ' + (named.length - 6) + " more in the contracts section below.</li>");
+    h.push('<li class="soon">…and ' + (named.length - 6) + " more under Contracts.</li>");
   if (quotes.length) {
     var lapsed = quotes.filter(function (i) { return i.days < 0; }).length;
     var soon = quotes.length - lapsed;
@@ -13488,7 +13716,7 @@ function flashSection(id) {
 }
 document.addEventListener("click", function (e) {
   var a = e.target && e.target.closest ? e.target.closest(".secnav a[href^='#']") : null;
-  if (a) {
+  if (a && !pkPaged()) {
     var href = a.getAttribute("href");
     if (href && href.length > 1) setTimeout(function () { flashSection(href.slice(1)); }, 60);
   }
