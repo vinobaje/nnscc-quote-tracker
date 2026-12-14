@@ -549,6 +549,7 @@ input:focus, select:focus { outline:2px solid var(--accent); outline-offset:-1px
 .jdqtag.low { background:var(--accent-soft); border-color:transparent; color:var(--accent-ink); }
 .jdqtag.warn { background:var(--amber-soft); border-color:transparent; color:var(--amber); }
 .jdqmeta { margin-top:5px; font-size:max(12.5px,var(--fmin)); color:var(--muted); }
+.jdqnote b, .fn b, .pk-jobnote b { font-weight:700; color:var(--ink); }
 .jdq .jdqnote { margin:7px 0 0; font-size:13.5px; line-height:1.5; color:var(--ink2); }
 .jdwarn { margin-top:10px; background:var(--amber-soft); border-radius:10px; padding:10px 14px;
   font-size:13.5px; line-height:1.5; }
@@ -3326,7 +3327,7 @@ var BRAND_PATH = "nnsccQuoteTracker/brand";               /* the letterhead the 
 var WEEKLY_DRAFT_PATH = "nnsccQuoteTracker/weeklyDraft";   /* the report she is working on */
 var WEEKLY_COLL = "nnsccWeeklyReports";                   /* every one she has finished */
 var VIEW_BETA = CURRENT_PATH.indexOf("Beta") >= 0;   /* which report the passcode gate reads/protects */
-var BUILD_STAMP = "2026-12-14 17:20";   /* filled in by build.js — which copy of the page this is */
+var BUILD_STAMP = "2026-12-14 17:26";   /* filled in by build.js — which copy of the page this is */
 /* path of the report currently on screen */
 function reportPath() {
   return cloud.active.kind === "current" ? CURRENT_PATH : (REPORTS_COLL + "/" + cloud.active.id);
@@ -3597,6 +3598,8 @@ function cloudSignIn(then) {
 /* ---------- helpers ---------- */
 function esc(s) { return String(s == null ? "" : s)
   .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+/* a note typed with *stars* round some words shows those words in bold */
+function escB(s) { return esc(s).replace(/\*(\S(?:[^*\n]*\S)?)\*/g, "<b>$1</b>"); }
 function money(v) { return "$" + Number(v).toLocaleString("en-CA",
   { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
 function todayStr() { return new Date().toLocaleDateString("en-CA",
@@ -4204,7 +4207,7 @@ function jdQuotesHTML(j, c) {
         esc((x.b.contractor || "").trim() || "—") + "</span>" + tags.join("") + "</div>" +
         '<span class="jdqamt">' + (x.total == null ? "—" : money(x.total)) + "</span></div>" +
       (meta.length ? '<div class="jdqmeta">' + meta.join(" · ") + "</div>" : "") +
-      (x.b.notes ? '<p class="jdqnote">' + esc(x.b.notes) + "</p>" : "") + "</div>";
+      (x.b.notes ? '<p class="jdqnote">' + escB(x.b.notes) + "</p>" : "") + "</div>";
   });
   return '<div class="jdqs">' + cards.join("") + "</div>" + qcNoteHTML(j, "div");
 }
@@ -4546,7 +4549,7 @@ function secARows(d, ctx) {
     var notes = []; x.c.carriedBids.forEach(function (cb) {
       if (cb.b.notes && notes.indexOf(cb.b.notes) < 0) notes.push(cb.b.notes); });
     h.push("<tr><td class=\"num\">" + esc(x.j.no) + "</td><td>" + tEdit("job:" + x.j.id + ":desc", x.j.desc, "Job description") + stChip(x.j) +
-      (notes.length ? '<span class="fn">' + esc(notes.join(" · ")) + "</span>" : "") + "</td><td>" +
+      (notes.length ? '<span class="fn">' + escB(notes.join(" · ")) + "</span>" : "") + "</td><td>" +
       ctx.cCell(x, names) + '</td><td class="money">' + ctx.aCell(x) + "</td></tr>");
     h.push(bidRowHTML(x, 4));
   });
@@ -4563,7 +4566,7 @@ function secCRows(d, ctx) {
       if (cb.b.notes && notes.indexOf(cb.b.notes) < 0) notes.push(cb.b.notes); });
     nhpTotal += x.c.cost;
     h.push("<tr" + jrowAttrs(x.j) + '><td class="num">' + esc(x.j.no) + "</td><td>" + tEdit("job:" + x.j.id + ":desc", x.j.desc, "Job description") + stChip(x.j) +
-      (notes.length ? '<span class="fn">' + esc(notes.join(" · ")) + "</span>" : "") + "</td><td>" +
+      (notes.length ? '<span class="fn">' + escB(notes.join(" · ")) + "</span>" : "") + "</td><td>" +
       ctx.cCell(x, names) + '</td><td class="money">' + ctx.aCell(x) + "</td></tr>");
     h.push(bidRowHTML(x, 4));
   });
@@ -4934,7 +4937,7 @@ function packetSecB(d, ctx) {
           ' data-attcap="' + esc(name) + '" title="View the attached quote">📎 ' + own.length +
           ' attachment' + (own.length > 1 ? "s" : "") + "</span>" : "";
       var con = '<td class="pk-c-con"><div class="pk-cflex">' + pkAvatar(name) + '<span class="pk-cwrap"><span class="pk-cn">' + cName + "</span>" + att + "</span></div></td>";
-      var scope = ctx.ED ? tEdit("bid:" + jid + ":" + bi + ":notes", cb.b.notes, "Add scope note") : (esc(cb.b.notes) || "—");
+      var scope = ctx.ED ? tEdit("bid:" + jid + ":" + bi + ":notes", cb.b.notes, "Add scope note") : (escB(cb.b.notes) || "—");
       var dateCell = !g.first ? '<td class="pk-c-date pk-nodate"></td>'
         : '<td class="pk-c-date' + (cb.b.qdate ? '' : ' pk-nodate') + '"><span class="pk-lbl">Quoted </span>' +
           (cb.b.qdate ? esc(cb.b.qdate) : "—") + "</td>";
@@ -4970,7 +4973,7 @@ function packetSecC(d, ctx) {
     var primary = names[0] || "—", color = pkColor(primary);
     var notes = []; x.c.carriedBids.forEach(function (cb) {
       if (cb.b.notes && notes.indexOf(cb.b.notes) < 0) notes.push(cb.b.notes); });
-    var note = notes.length ? '<span class="pk-jobnote">' + esc(notes.join(" · ")) + "</span>" : "";
+    var note = notes.length ? '<span class="pk-jobnote">' + escB(notes.join(" · ")) + "</span>" : "";
     var bidsChip = x.c.invited > 1
       ? ' <span class="bids expand" role="button" tabindex="0" title="Show the competing quotes">' + x.c.invited + " quotes</span>"
       : "";
@@ -5504,7 +5507,7 @@ function cmpRows(x) {
     if (!ed && !(cb.b.contractor || "").trim() && cb.total == null) return;   /* hide empty rows for viewers only */
     var cName = tEdit("bid:" + jid + ":" + bi + ":contractor", cb.b.contractor, "Contractor");
     var cNote = ed ? tEdit("bid:" + jid + ":" + bi + ":notes", cb.b.notes, "Add scope note")
-                   : (esc(cb.b.notes) || '<span class="nonote">—</span>');
+                   : (escB(cb.b.notes) || '<span class="nonote">—</span>');
     cNote += bidMetaHTML(cb.b, jid, bi, g.first ? null : bidOwnFiles(x.j, g));   /* date and shared file: once per quotation */
     if (cb.total == null) {
       var amtP = ed ? tEdit("bid:" + jid + ":" + bi + ":amount", "", "Enter amount") : "Quote pending";
@@ -5660,7 +5663,7 @@ function renderClassicReport() {
     var notes = []; x.c.carriedBids.forEach(function (cb) {
       if (cb.b.notes && notes.indexOf(cb.b.notes) < 0) notes.push(cb.b.notes); });
     h.push("<tr" + jrowAttrs(x.j) + "><td class=\"num\">" + esc(x.j.no) + "</td><td>" + tE("job:" + x.j.id + ":desc", x.j.desc, "Job description") + stChip(x.j) +
-      (notes.length ? '<span class="fn">' + esc(notes.join(" · ")) + "</span>" : "") + "</td><td>" +
+      (notes.length ? '<span class="fn">' + escB(notes.join(" · ")) + "</span>" : "") + "</td><td>" +
       cCell(x, names) + '</td><td class="money">' + aCell(x) + "</td></tr>");
     h.push(bidRowHTML(x, 4));
   });
@@ -5694,7 +5697,7 @@ function renderClassicReport() {
       if (cb.b.notes && notes.indexOf(cb.b.notes) < 0) notes.push(cb.b.notes); });
     nhpTotal += x.c.cost;
     h.push("<tr" + jrowAttrs(x.j) + '><td class="num">' + esc(x.j.no) + "</td><td>" + tE("job:" + x.j.id + ":desc", x.j.desc, "Job description") + stChip(x.j) +
-      (notes.length ? '<span class="fn">' + esc(notes.join(" · ")) + "</span>" : "") + "</td><td>" +
+      (notes.length ? '<span class="fn">' + escB(notes.join(" · ")) + "</span>" : "") + "</td><td>" +
       cCell(x, names) + '</td><td class="money">' + aCell(x) + "</td></tr>");
     h.push(bidRowHTML(x, 4));
   });
@@ -7229,7 +7232,7 @@ function edJobCardHTML(j, ji) {
       '" data-f="amount" placeholder="waiting…"></td>' +
       '<td data-l="HST"><select data-f="hst"><option value="no"' + (!b.hst ? " selected" : "") + ">Excluded</option>" +
       '<option value="yes"' + (b.hst ? " selected" : "") + ">Included</option></select></td>" +
-      '<td data-l="Notes"><input type="text" value="' + esc(b.notes) + '" data-f="notes" placeholder="scope note"></td>' +
+      '<td data-l="Notes"><input type="text" value="' + esc(b.notes) + '" data-f="notes" placeholder="scope note" title="Put *stars* round words to show them in bold"></td>' +
       '<td class="c-act"><button class="qmore" type="button" data-act="qmore" title="More for this quote"' +
       ' aria-label="More for this quote" aria-expanded="' + (xo ? "true" : "false") + '">More</button></td></tr>');
     if (xo) {
@@ -13700,7 +13703,7 @@ function openContractorOverlay(name, jobsList) {
     rows.forEach(function (r, ri) {
       var amt = r.x.total != null ? money(r.x.total) : (String(r.x.b.contractor || "").trim() ? "pending" : "—");
       var tag = coStatusHTML(r);
-      var notes = r.x.b.notes ? '<div style="font-size:13px;color:var(--muted)">' + esc(r.x.b.notes) + "</div>" : "";
+      var notes = r.x.b.notes ? '<div style="font-size:13px;color:var(--muted)">' + escB(r.x.b.notes) + "</div>" : "";
       var files = (Array.isArray(r.x.b.files) && r.x.b.files.length) ?
         ' <span class="attlink" role="button" tabindex="0" style="font-size:13px" data-attstash="' +
         fvStashRef(r.x.b.files) + '" data-attcap="' + esc(name) + '" title="View the attached quote">📎 ' +
