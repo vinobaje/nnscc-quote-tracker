@@ -1997,6 +1997,8 @@ body[data-view="edit"] .wrap { max-width:none; }
 .qreadtbl .qrsum.qrdup td { font-weight:500; color:var(--muted); }
 /* a document priced line by line: its name once, its lines indented under it */
 .qreadtbl .qrfile td { font-size:max(12px,var(--fmin)); color:var(--ink2); font-weight:600; padding-top:9px; border-bottom:none; }
+.qrall { white-space:nowrap; margin-left:8px; }
+.qrall .edbtn { font-size:13px; padding:3px 9px; min-height:30px; margin-right:6px; }
 .qreadtbl .qrline { font-weight:500; padding-left:14px; word-break:normal; }
 .qreadtbl .qrleft td { border-bottom:none; color:var(--muted); font-size:max(12px,var(--fmin)); padding-top:2px; }
 .iplines { margin:8px 0 2px; padding:8px 10px; border:1px solid var(--amber-soft); background:#FFFCF5;
@@ -3400,7 +3402,7 @@ var BRAND_PATH = "nnsccQuoteTrackerBeta/brand";               /* the letterhead 
 var WEEKLY_DRAFT_PATH = "nnsccQuoteTrackerBeta/weeklyDraft";   /* the report she is working on */
 var WEEKLY_COLL = "nnsccWeeklyReportsBeta";                   /* every one she has finished */
 var VIEW_BETA = CURRENT_PATH.indexOf("Beta") >= 0;   /* which report the passcode gate reads/protects */
-var BUILD_STAMP = "2026-12-13 19:22";   /* filled in by build.js — which copy of the page this is */
+var BUILD_STAMP = "2026-12-14 17:00";   /* filled in by build.js — which copy of the page this is */
 /* path of the report currently on screen */
 function reportPath() {
   return cloud.active.kind === "current" ? CURRENT_PATH : (REPORTS_COLL + "/" + cloud.active.id);
@@ -6127,7 +6129,10 @@ function bidReadPanelHTML(jid, bi) {
       h.push('<tr class="qrfile"><td></td><td colspan="3">\u{1F4CE} ' + esc(r.name) +
         ' <span class="qrwhy">\u00b7 ' + (!r.nopt ? "prices " + (r.of || "several") + " separate items"
           : r.allOpt ? "offers " + r.nopt + " options \u2014 the board chooses one"
-          : "prices " + r.of + " items, with " + r.nopt + " options to choose between") + "</span></td></tr>");
+          : "prices " + r.of + " items, with " + r.nopt + " options to choose between") + "</span>" +
+        ' <span class="qrall"><button class="edbtn" type="button" data-act="readall" data-ri="' + ri +
+        '" data-on="1">Select all</button><button class="edbtn" type="button" data-act="readall" data-ri="' + ri +
+        '" data-on="0">Deselect all</button></span></td></tr>');
     h.push("<tr" + (r.ok ? "" : ' class="off"') + '><td class="qrck">' +
       (r.incl == null ? "" : '<input type="checkbox" data-act="readtoggle" data-ri="' + ri + '"' +
         (r.ok ? " checked" : "") + ' title="' + (r.opt ? "Make this option a quote of its own"
@@ -8386,6 +8391,25 @@ document.getElementById("editor").addEventListener("click", function (e) {
   if (act === "readdet") { if (bidRead) { bidRead.noDet = !bidRead.noDet; renderEditor(); } return; }
   if (act === "readapply") { bidReadApply(); return; }
   if (act === "readsame" || act === "readfresh") { bidReadAnswer(act === "readsame"); return; }
+  if (act === "readall") {
+    /* every line of one document, ticked or unticked in one go */
+    var ab = e.target.closest("[data-ri]"), a0 = bidRead && bidRead.rows && bidRead.rows[+ab.getAttribute("data-ri")];
+    if (a0) {
+      var aOn = ab.getAttribute("data-on") === "1";
+      bidRead.rows.forEach(function (r) {
+        if (r.line && r.name === a0.name && r.incl != null) r.ok = aOn;
+      });
+      if (bidRead.answer) delete bidRead.answer;
+      renderEditor();
+    }
+    return;
+  }
+  if (act === "intake-all") {
+    var iOn = e.target.getAttribute("data-on") === "1";
+    document.querySelectorAll('#intakePreview input[data-act="intake-line"]').forEach(function (cb) { cb.checked = iOn; });
+    intakeLinesSync();
+    return;
+  }
   if (act === "readtoggle") {
     var ri = +e.target.getAttribute("data-ri");
     if (bidRead && bidRead.rows && bidRead.rows[ri]) {
@@ -13046,7 +13070,9 @@ function intakeLinesHTML(d) {
       ? "This quotation offers " + nopt + " options for the board to choose between. Each ticked " +
         "option is added as a quote of its own on this job \u2014 the amount and notes above are the first one\u2019s."
       : "This quotation prices " + rows.length +
-        " separate items. Untick the ones that are not this job \u2014 the amount follows.") + "</div>" +
+        " separate items. Untick the ones that are not this job \u2014 the amount follows.") +
+      ' <span class="qrall"><button class="edbtn" type="button" data-act="intake-all" data-on="1">Select all</button>' +
+      '<button class="edbtn" type="button" data-act="intake-all" data-on="0">Deselect all</button></span></div>' +
     rows.map(function (r, i) {
       return '<label><input type="checkbox" data-act="intake-line" data-li="' + i + '"' +
         (r.ok ? " checked" : "") + "> <span>" + esc(r.line) +
