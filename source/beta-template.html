@@ -6000,7 +6000,42 @@ function isOwner() {
 }
 var ED_FOOT = [["settings", "⚙️", "Settings"]];
 
+/* A redraw replaces every field on the page, and a field's words are only
+   kept once she leaves it. So a redraw she did not ask for — a save echoing
+   back from the cloud, Claude finishing a reading, an upload ending, another
+   manager's change arriving — used to take away whatever she was halfway
+   through typing. Such a redraw now waits until she leaves the field. Her own
+   clicks, Enter and finished edits redraw at once, as before. */
+var edByHand = false, edLater = false;
+["pointerdown", "mousedown", "click", "change", "drop", "submit"].forEach(function (t) {
+  window.addEventListener(t, edHandNow, true);
+});
+window.addEventListener("keydown", function (e) {
+  if (e.key === "Enter" || e.key === "Escape" || e.key === "Tab") edHandNow();
+}, true);
+function edHandNow() {
+  edByHand = true;
+  clearTimeout(edHandNow._t);
+  edHandNow._t = setTimeout(function () { edByHand = false; }, 0);
+}
+/* is she in the middle of typing something that has not been kept yet? */
+function edTyping() {
+  var el = document.activeElement, ed = document.getElementById("editor");
+  if (!el || !ed || !ed.contains(el) || el.id === "edFilterQ") return false;
+  if (el.tagName !== "TEXTAREA" && el.tagName !== "INPUT") return false;
+  if (/^(checkbox|radio|button|file|range|submit)$/.test(el.type || "")) return false;
+  return el.value !== el.defaultValue;
+}
+document.getElementById("editor").addEventListener("focusout", function () {
+  if (!edLater) return;
+  /* after the field's own edit has been kept */
+  setTimeout(function () {
+    if (edLater && !edTyping() && document.body.dataset.view === "edit") renderEditor();
+  }, 0);
+});
 function renderEditor() {
+  if (!edByHand && edTyping()) { edLater = true; return; }
+  edLater = false;
   var M = state.meta || META_DEFAULTS;
   var h = ['<div class="ed-shell">', edSideHTML(M), '<div class="ed-main">', edTopHTML(M), '<div class="ed-body">'];
   if (edNav === "overview") h.push(edOverviewHTML(M));
