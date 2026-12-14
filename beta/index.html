@@ -296,7 +296,7 @@ tr.bidrow > td { padding:0; background:var(--accent-soft); border-bottom:1px sol
 .cmp tbody tr.lowrow > td { background:var(--good-soft); }
 .cmp tbody tr.lowrow > td:first-child { box-shadow:inset 3px 0 0 var(--good); font-weight:650; }
 /* the line that stops a cheaper price reading as the better one */
-.cmp tbody tr.cmpwarn > td, .pk-cmptable tbody tr.cmpwarn > td, .jdqt tbody tr.cmpwarn > td {
+.cmp tbody tr.cmpwarn > td, .pk-cmptable tbody tr.cmpwarn > td {
   background:var(--amber-soft); color:var(--ink); font-size:13px; line-height:1.5;
   padding:9px 11px; border-top:1px solid var(--line-soft); }
 tr.pend td { color:var(--muted); font-style:italic; }
@@ -577,20 +577,9 @@ input:focus, select:focus { outline:2px solid var(--accent); outline-offset:-1px
    someone types the number off it */
 .jdchip.warn { background:var(--amber-soft); color:var(--amber); }
 .jdbody { padding:16px 22px 20px; overflow-y:auto; }
-.jdfoot { padding:11px 22px; border-top:1px solid var(--line-soft); background:var(--paper);
-  font-size:max(12px,var(--fmin)); color:var(--muted); text-align:center; }
-.jdfacts { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; margin:0 0 18px; }
-.jdfact { display:flex; align-items:flex-start; gap:11px; border:1px solid var(--line);
-  border-radius:10px; padding:12px 14px; min-width:0; }
-.jdfico { flex:none; width:34px; height:34px; border-radius:9px; background:var(--accent-soft);
-  color:var(--accent); display:flex; align-items:center; justify-content:center; }
-.jdfico svg { width:17px; height:17px; }
-.jdfact.good .jdfico { background:var(--good-soft); color:var(--good); }
-.jdfact.good .jdfval { color:var(--good); }
-.jdftxt { min-width:0; }
-.jdfact b { display:block; font:700 11px/1.5 inherit; color:var(--ink2); }
-.jdfval { display:block; font-size:19px; font-weight:700; line-height:1.3; }
-.jdfact small { display:block; font-size:max(12px,var(--fmin)); color:var(--muted); font-weight:400; }
+.jdfoot { padding:12px 22px; border-top:1px solid var(--line-soft); background:var(--paper);
+  display:flex; flex-wrap:wrap; justify-content:flex-end; gap:10px; }
+.jdfoot:empty { display:none; }
 /* two columns: the story on the left, the numbers and actions on the right */
 .jdcols { display:grid; grid-template-columns:minmax(0,1.85fr) minmax(0,1fr); gap:18px; align-items:start; }
 .jdpanel { border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
@@ -602,15 +591,34 @@ input:focus, select:focus { outline:2px solid var(--accent); outline-offset:-1px
 .jdsrow { display:flex; align-items:baseline; justify-content:space-between; gap:10px;
   padding:8px 0; border-top:1px solid var(--line-soft); font-size:13.5px; }
 .jdsrow:first-of-type { border-top:none; }
-.jdsrow .k { color:var(--ink2); }
+.jdsrow .k { color:var(--ink2); white-space:nowrap; }
 .jdsrow .v { font-weight:650; text-align:right; }
 .jdsrow .v small { display:block; font-weight:400; font-size:max(12px,var(--fmin)); color:var(--muted); }
-.jdact { display:flex; align-items:center; gap:8px; width:100%; text-align:left; cursor:pointer;
-  border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--accent-ink);
-  font:650 13.5px/1.3 inherit; padding:10px 12px; margin-top:8px; }
-.jdact:first-of-type { margin-top:0; }
+.jdact { cursor:pointer; border:1px solid var(--line); border-radius:8px; background:var(--card);
+  color:var(--accent-ink); font:650 14px/1.3 inherit; padding:10px 16px; min-height:42px; }
 .jdact:hover { background:var(--accent-soft); }
-.jdact .arw { margin-left:auto; color:var(--muted); font-weight:400; }
+.jdact.main { background:var(--accent); border-color:var(--accent); color:#fff; }
+.jdact.main:hover { filter:brightness(1.08); background:var(--accent); }
+.jdhsub { font-weight:400; color:var(--muted); }
+/* one card per quote: who, how much, and what it covers — the one the totals
+   count is marked, not just bolded */
+.jdqs { display:grid; gap:10px; }
+.jdq { border:1px solid var(--line); border-radius:10px; padding:12px 14px; background:var(--card); }
+.jdq.on { border-color:var(--good); background:var(--good-soft); box-shadow:inset 4px 0 0 var(--good); }
+.jdqtop { display:flex; align-items:flex-start; justify-content:space-between; gap:14px; }
+.jdqwho { display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; min-width:0; }
+.jdqname { font-size:15.5px; font-weight:700; }
+.jdqamt { flex:none; font-size:18px; font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.jdq.on .jdqamt { color:var(--good); }
+.jdqtag { font-size:max(12px,var(--fmin)); font-weight:650; border-radius:99px; padding:2px 9px;
+  background:var(--paper); color:var(--ink2); border:1px solid var(--line); white-space:nowrap; }
+.jdqtag.good { background:var(--good); border-color:var(--good); color:#fff; }
+.jdqtag.low { background:var(--accent-soft); border-color:transparent; color:var(--accent-ink); }
+.jdqtag.warn { background:var(--amber-soft); border-color:transparent; color:var(--amber); }
+.jdqmeta { margin-top:5px; font-size:max(12.5px,var(--fmin)); color:var(--muted); }
+.jdq .jdqnote { margin:7px 0 0; font-size:13.5px; line-height:1.5; color:var(--ink2); }
+.jdwarn { margin-top:10px; background:var(--amber-soft); border-radius:10px; padding:10px 14px;
+  font-size:13.5px; line-height:1.5; }
 .jdtl { list-style:none; margin:0 0 2px; padding:0 0 0 4px; }
 .jdtl li { position:relative; padding:0 0 13px 20px; border-left:2px solid var(--line-soft); }
 .jdtl li:last-child { border-left-color:transparent; padding-bottom:0; }
@@ -637,20 +645,6 @@ input:focus, select:focus { outline:2px solid var(--accent); outline-offset:-1px
 .jdmedia .mtile.more, .pk-updmedia .mtile.more { display:inline-flex; }
 .jdmedia { margin-top:6px; display:flex; flex-wrap:wrap; gap:6px; }
 .jdmore { display:inline-block; margin-top:8px; font-size:13px; color:var(--accent-ink); cursor:pointer; }
-/* quotes table: the one counted in the totals is marked, not just bolded */
-.jdqt { width:100%; border-collapse:collapse; }
-.jdqt th { font-size:max(11px,var(--fmin)); color:var(--ink2);
-  text-align:left; font-weight:700; padding:0 10px 7px 0; border-bottom:1px solid var(--line-soft); }
-.jdqt td { padding:10px 10px 10px 0; border-bottom:1px solid var(--line-soft); font-size:13.5px;
-  vertical-align:top; }
-.jdqt tr:last-child td { border-bottom:none; }
-.jdqt .money { text-align:right; padding-right:0; white-space:nowrap; }
-.jdqt tr.on td { background:var(--good-soft); }
-.jdqt tr.on td:first-child { border-radius:7px 0 0 7px; }
-.jdqt tr.on td:last-child { border-radius:0 7px 7px 0; }
-.jdqt tr.on .money { color:var(--good); font-weight:700; }
-.jdtick { color:var(--good); font-weight:700; margin-right:5px; }
-.jdnote-sm { font-size:max(12.5px,var(--fmin)); color:var(--ink2); }
 /* activity log: who did it, with a face to the name */
 .jdlog { display:flex; gap:10px; padding:10px 0; border-top:1px solid var(--line-soft); }
 .jdlog:first-child { border-top:none; padding-top:2px; }
@@ -666,10 +660,9 @@ input:focus, select:focus { outline:2px solid var(--accent); outline-offset:-1px
 @media screen and (max-width:560px) {
   .jdtop { padding:16px 14px 12px; }
   .jdbody { padding:14px; }
-  .jdfoot { padding:10px 14px; }
+  .jdfoot { padding:10px 14px; justify-content:stretch; }
+  .jdact { flex:1 1 100%; }
   .jdtop h3 { font-size:17px; }
-  .jdfacts { grid-template-columns:minmax(0,1fr); gap:8px; }
-  .jdfval { font-size:17px; }
 }
 /* anything that names a job: quiet until pointed at, invisible on paper */
 .jrow { cursor:pointer; }
@@ -2547,9 +2540,7 @@ body[data-view="edit"] .wrap { max-width:none; }
   .ebrow.hdr { text-transform:uppercase; letter-spacing:.07em; color:var(--muted); }
   .agnote b { text-transform:uppercase; letter-spacing:.07em; color:var(--muted); }
   .agtag { text-transform:uppercase; letter-spacing:.07em; }
-  .jdfact b { text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
   .jdh { text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
-  .jdqt th { text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
   .rephead { text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
   .dirhdr { text-transform:uppercase; color:var(--muted); }
   .statcard .sv-l { text-transform:uppercase; letter-spacing:.05em; color:var(--muted); font-size:12.5px; }
@@ -3402,7 +3393,7 @@ var BRAND_PATH = "nnsccQuoteTrackerBeta/brand";               /* the letterhead 
 var WEEKLY_DRAFT_PATH = "nnsccQuoteTrackerBeta/weeklyDraft";   /* the report she is working on */
 var WEEKLY_COLL = "nnsccWeeklyReportsBeta";                   /* every one she has finished */
 var VIEW_BETA = CURRENT_PATH.indexOf("Beta") >= 0;   /* which report the passcode gate reads/protects */
-var BUILD_STAMP = "2026-12-14 17:16";   /* filled in by build.js — which copy of the page this is */
+var BUILD_STAMP = "2026-12-14 17:19";   /* filled in by build.js — which copy of the page this is */
 /* path of the report currently on screen */
 function reportPath() {
   return cloud.active.kind === "current" ? CURRENT_PATH : (REPORTS_COLL + "/" + cloud.active.id);
@@ -4246,58 +4237,43 @@ function jdTimelineHTML(j, ED) {
       '<div class="jdwhat">' + e.what + "</div>" + (e.media || "") + "</li>";
   }).join("") + "</ul>";
 }
-/* the three icons the headline facts use */
-var JD_ICO = {
-  cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">' +
-    '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
-  cash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">' +
-    '<circle cx="12" cy="12" r="9"/><path d="M12 6v12M14.5 9.5c-.6-.9-1.5-1.2-2.5-1.2-1.4 0-2.5.7-2.5 1.9 0 2.6 5 1.5 5 4.1 0 1.2-1.1 2-2.5 2-1.1 0-2.1-.4-2.6-1.3"/></svg>',
-  save: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
-    '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>'
-};
-function jdFactCard(icon, label, value, sub, good) {
-  return '<div class="jdfact' + (good ? " good" : "") + '"><span class="jdfico">' + JD_ICO[icon] + "</span>" +
-    '<span class="jdftxt"><b>' + esc(label) + '</b><span class="jdfval">' + esc(value) + "</span>" +
-    (sub ? "<small>" + esc(sub) + "</small>" : "") + "</span></div>";
-}
 function jdQuotesHTML(j, c) {
   /* a quotation's options together; its file shown on its first row only */
   var order = bidShowOrder(j, c).filter(function (g) { return !c.bids[g.bi].blank; });
   if (!order.length) return '<p class="histempty">No quotes have been entered for this job yet.</p>';
-  var rows = order.map(function (g) {
-    var x = c.bids[g.bi];
-    var note;
+  function tag(cls, t) { return '<span class="jdqtag ' + cls + '">' + esc(t) + "</span>"; }
+  var cards = order.map(function (g) {
+    var x = c.bids[g.bi], tags = [];
     /* "counted in the totals" is bookkeeping, not a decision — the board may
        not have approved the job at all, so never word it like an award */
-    if (x.carried) note = x.override ? "Counted in totals — instead of the lowest price"
-      : (c.priced > 1 ? "Lowest price — counted in totals" : "Only quote in — counted in totals");
-    else if (x.unpriced) note = "Quote received \u2014 amount not entered yet";
-    else if (x.pending) note = "Awaiting quote";
-    else if (x.lowest) note = "Lowest price";
-    else note = "";
-    if (x.bestValue) note = "Better value for " + x.bestBasis + " — " + (note || "not counted in totals");
-    if (x.b.qno) note += (note ? " · " : "") + "Quote #" + x.b.qno;
+    if (x.carried) {
+      tags.push(tag("good", "✓ Counted in totals"));
+      if (x.override) tags.push(tag("plain", "instead of the lowest price"));
+      else tags.push(tag("plain", c.priced > 1 ? "Lowest price" : "Only quote in"));
+    }
+    else if (x.unpriced) tags.push(tag("warn", "Amount not entered yet"));
+    else if (x.pending) tags.push(tag("plain", "Awaiting quote"));
+    else if (x.lowest) tags.push(tag("low", "Lowest price"));
+    if (x.bestValue) tags.push(tag("low", "Better value for " + x.bestBasis));
+    var meta = [];
+    if (x.b.qno) meta.push("Quote #" + esc(x.b.qno));
     /* one number standing for several quotations says so, or the board is
        reading a total it has no way to recognise as one */
     var pnote = partsNote(x.b.parts);
-    if (pnote) note += (note ? " · " : "") + pnote;
-    if (x.b.notes) note += (note ? " · " : "") + x.b.notes;
+    if (pnote) meta.push(esc(pnote));
     var ownF = bidOwnFiles(j, g).map(function (o) { return o.f; });
     var n = ownF.length;
-    var files = n
-      ? '<span class="attlink" role="button" tabindex="0" data-attstash="' + fvStashRef(ownF) +
-        '" data-atti="0" data-attcap="' + esc((x.b.contractor || "quote")) + '">\u{1F4CE} ' +
-        n + " file" + (n === 1 ? "" : "s") + "</span>"
-      : '<span class="jdwho">—</span>';
-    return '<tr' + (x.carried ? ' class="on"' : "") + "><td>" +
-      (x.carried ? '<span class="jdtick">✓</span>' : "") +
-      esc((x.b.contractor || "").trim() || "—") + '</td><td class="jdnote-sm">' + esc(note || "—") +
-      "</td><td>" + files + '</td><td class="money">' +
-      (x.total == null ? '<span class="jdwho">—</span>' : money(x.total)) + "</td></tr>";
+    if (n) meta.push('<span class="attlink" role="button" tabindex="0" data-attstash="' + fvStashRef(ownF) +
+      '" data-atti="0" data-attcap="' + esc((x.b.contractor || "quote")) + '">\u{1F4CE} ' +
+      (n === 1 ? "Open the quote" : "Open " + n + " files") + "</span>");
+    return '<div class="jdq' + (x.carried ? " on" : "") + '">' +
+      '<div class="jdqtop"><div class="jdqwho"><span class="jdqname">' +
+        esc((x.b.contractor || "").trim() || "—") + "</span>" + tags.join("") + "</div>" +
+        '<span class="jdqamt">' + (x.total == null ? "—" : money(x.total)) + "</span></div>" +
+      (meta.length ? '<div class="jdqmeta">' + meta.join(" · ") + "</div>" : "") +
+      (x.b.notes ? '<p class="jdqnote">' + esc(x.b.notes) + "</p>" : "") + "</div>";
   });
-  return '<div class="jdscroll"><table class="jdqt"><thead><tr><th>Contractor</th><th>Note</th>' +
-    '<th>Attachment</th><th class="money">Total (incl. HST)</th></tr></thead><tbody>' +
-    rows.join("") + qcNoteHTML(j, 4) + "</tbody></table></div>";
+  return '<div class="jdqs">' + cards.join("") + "</div>" + qcNoteHTML(j, "div");
 }
 /* the right-hand rail: the numbers a board member asks for out loud */
 function jdSummaryHTML(j, c) {
@@ -4305,10 +4281,7 @@ function jdSummaryHTML(j, c) {
     return '<div class="jdsrow"><span class="k">' + esc(k) + '</span><span class="v">' + esc(v) +
       (sub ? "<small>" + esc(sub) + "</small>" : "") + "</span></div>";
   }
-  var h = ['<div class="jdpanel"><h4>Job summary</h4>'];
-  h.push('<div class="jdsrow"><span class="k">Job stage</span><span class="v">' +
-    '<span class="stchip st-' + esc(j.status || "quoted") + '">' + esc(statusLabel(j.status || "quoted")) +
-    "</span></span></div>");
+  var h = ['<div class="jdpanel"><h4>At a glance</h4>'];
   /* received counts the ones that arrived; the sub-line says how many of those
      anyone has actually read a price off */
   var got = c.priced + c.unpricedNames.length;
@@ -4321,6 +4294,7 @@ function jdSummaryHTML(j, c) {
   var alt = c.bids.filter(function (x) { return x.total != null && !x.carried && !(c.carriedQ && c.carriedQ[x.qk]); })
     .sort(function (a, b) { return a.total - b.total; })[0];
   if (alt) h.push(row("Next lowest quote", money(alt.total), (alt.b.contractor || "").trim()));
+  if (c.saving > 0) h.push(row("Saving on this job", money(c.saving), "against the next-lowest quote"));
   if (c.unpricedNames.length)
     h.push(row(c.unpricedNames.length === 1 ? "Quote in, not priced" : "Quotes in, not priced",
       c.unpricedNames.join(", "), "Attached but no amount entered \u2014 not in the totals"));
@@ -4331,25 +4305,32 @@ function jdSummaryHTML(j, c) {
     h.push(row("Awarded to", j.awardedTo.trim(), jdDate(j.awardDate) || ""));
   if (j.status === "inprogress" && j.pct != null) h.push(row("Site work", j.pct + "%", "as last reported"));
   if (j.statusNote) h.push(row("Board note", j.statusNote));
+  /* when the job was raised, and when the first contractor priced it; jobs
+     that predate the tracker have no creation date anywhere */
+  var fq = jdFirstQuote(j);
+  if (j.created) h.push(row("Date added", jdDate(j.created), jdAgo(j.created)));
+  if (fq) h.push(row("First quoted", jdDate(fq), jdAgo(fq)));
+  if (!j.created && !fq) h.push(row("Date added", "Not recorded", "predates the tracker"));
   h.push("</div>");
-
-  /* quick actions — only ones that lead somewhere for this reader */
-  var acts = [], nf = jobFilesOnce(j).length;
-  if (nf) acts.push('<button class="jdact" type="button" data-jdact="files">\u{1F4CE} View attachment' +
-    (nf === 1 ? " (1 file)" : "s (" + nf + " files)") + '<span class="arw">›</span></button>');
-  if (isEditor()) {
-    acts.push('<button class="jdact" type="button" data-jdact="note">\u{1F4DD} Add note<span class="arw">›</span></button>');
-    acts.push('<button class="jdact" type="button" data-jdact="edit">⚙️ Open full job<span class="arw">›</span></button>');
-  } else {
-    acts.push('<button class="jdact" type="button" data-jdact="show">\u{1F50E} Show on the report<span class="arw">›</span></button>');
-  }
-  h.push('<div class="jdpanel"><h4>Quick actions</h4>' + acts.join("") + "</div>");
   return h.join("");
+}
+/* what can be done from here — only the ones that lead somewhere for this reader */
+function jdActionsHTML(j) {
+  var acts = [], nf = jobFilesOnce(j).length;
+  if (nf) acts.push('<button class="jdact" type="button" data-jdact="files">\u{1F4CE} ' +
+    (nf === 1 ? "View the attachment" : "View all " + nf + " attachments") + "</button>");
+  if (isEditor()) {
+    acts.push('<button class="jdact" type="button" data-jdact="note">\u{1F4DD} Add note</button>');
+    acts.push('<button class="jdact main" type="button" data-jdact="edit">Open full job →</button>');
+  } else {
+    acts.push('<button class="jdact main" type="button" data-jdact="show">Show on the report →</button>');
+  }
+  return acts.join("");
 }
 function openJobDossier(id) {
   var j = findJob(id); if (!j) return;
   jdJobId = id; jdShowAllLog = false;
-  var c = jobCalc(j), ED = isEditor(), carried = c.carriedBids[0], fq = jdFirstQuote(j);
+  var c = jobCalc(j), ED = isEditor();
   document.getElementById("jdTitle").textContent =
     (j.archived ? "Archived job" : "Job " + j.no) + " · " + (j.desc || "job");
   var chips = [];
@@ -4363,32 +4344,17 @@ function openJobDossier(id) {
       " attached with no amount entered</span>");
   document.getElementById("jdChips").innerHTML = chips.join("");
 
-  /* three headline facts. Two different dates are worth having — when the job
-     was raised and when the first contractor priced it — and jobs that predate
-     the tracker have no creation date anywhere, so those lead with the quote. */
-  var f = [];
-  if (j.created) f.push(jdFactCard("cal", "Date added", jdDate(j.created), jdAgo(j.created)));
-  else if (fq) f.push(jdFactCard("cal", "First quoted", jdDate(fq), jdAgo(fq)));
-  else f.push(jdFactCard("cal", "Date added", "Not recorded", "predates the tracker"));
-  if (j.created && fq) f.push(jdFactCard("cal", "First quoted", jdDate(fq), jdAgo(fq)));
-  /* never "selected": nothing here has been chosen by the board, and a job may
-     not even be approved. The lowest quote is simply the one the totals count. */
-  f.push(jdFactCard("cash", carried && carried.override ? "Counted in totals" : "Lowest quote · in totals",
-    c.cost ? money(c.cost) : "Pending", carried ? (carried.b.contractor || "").trim() : "no priced quote yet"));
-  if (c.saving > 0)
-    f.push(jdFactCard("save", "Savings on this job", money(c.saving), "vs. next-lowest quote", true));
-
+  /* the quotes first — they are what the reader opened the job for — then
+     what has happened, with the figures beside them */
   document.getElementById("jdBody").innerHTML =
-    '<div class="jdfacts">' + f.join("") + "</div>" +
     '<div class="jdcols"><div class="jdmain">' +
+      '<div class="jdh">Quotes received <span class="jdhsub">· prices include HST</span></div>' + jdQuotesHTML(j, c) +
       '<div class="jdh">Timeline</div>' + jdTimelineHTML(j, ED) +
-      '<div class="jdh">Quotes received</div>' + jdQuotesHTML(j, c) +
       /* who edited what is the property manager's own record — the board sees
          the report and the dates, not the keystrokes behind them */
       (ED ? '<div class="jdh">Activity log</div><div id="jdLog"></div>' : "") +
     '</div><div class="jdside">' + jdSummaryHTML(j, c) + "</div></div>";
-  document.getElementById("jdFoot").textContent =
-    j.created ? "Job created " + jdDate(j.created) : "This job predates the tracker";
+  document.getElementById("jdFoot").innerHTML = jdActionsHTML(j);
   document.getElementById("jobOverlay").classList.add("open");
   if (ED) jdLoadLog(j);
 }
@@ -7748,9 +7714,10 @@ function qcCardHTML(j) {
 function qcNoteHTML(j, colspan) {
   var cp = j.compare;
   if (!cp || cp.comparable || !cp.difference) return "";
-  return '<tr class="cmpwarn"><td colspan="' + (colspan || 4) + '">⚠ ' +
-    (isEditor() ? tEdit("cmp:" + j.id + ":difference", cp.difference, "What differs between these quotes")
-                : esc(cp.difference)) + "</td></tr>";
+  var txt = "⚠ " + (isEditor() ? tEdit("cmp:" + j.id + ":difference", cp.difference, "What differs between these quotes")
+                : esc(cp.difference));
+  if (colspan === "div") return '<div class="jdwarn">' + txt + "</div>";
+  return '<tr class="cmpwarn"><td colspan="' + (colspan || 4) + '">' + txt + "</td></tr>";
 }
 
 /* ---------- which model reads the quotes ----------
