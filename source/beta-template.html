@@ -4957,6 +4957,7 @@ var PK_ICON = {
   spend: 'M12 3v18M8.5 7.5H14a2 2 0 010 4H9a2 2 0 000 4h6',
   open:  'M4 13l2-8h12l2 8M4 13v6h16v-6M4 13h5l1.2 2h3.6l1.2-2h5',
   prog:  'M12 3a9 9 0 100 18 9 9 0 000-18M12 7v5l3.5 2',
+  files: 'M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z',
   arch:  'M3 5a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1zM5 8v11h14V8M10 12h4',
   done:  'M12 3a9 9 0 100 18 9 9 0 000-18M8.2 12.2l2.6 2.6 5-5',
   hvac:  'M4 6h16v9H4zM8 15v3M16 15v3M7 19h10M8 9.5h8M8 12h5'
@@ -5424,8 +5425,10 @@ function renderPacketReport() {
     (nPast ? '<a href="#secPast">' + pkIcon("done") + ' Completed earlier</a>' : "") +
     '<a href="#secD">' + pkIcon("spend") + ' Contractor spend</a>' +
     '<a href="#secE">' + pkIcon("open") + ' Status &amp; decisions</a>' +
-    /* Past reports are the manager's: anyone else was only told to sign in.
-       Files has its button beside the search, so it is not repeated here. */
+    /* Files is in the menu as well as beside the search: board members look
+       for it here. Past reports are the manager's: anyone else was only told
+       to sign in. */
+    '<a href="#" data-files="1">' + pkIcon("files") + ' Files</a>' +
     (ctx.ED ? '<a href="#" data-arch="1">' + pkIcon("arch") + ' Reports archive</a>' : "") +
     /* Not sections of the report: the corporation's standing agreements, and
        the HVAC archive, which is a separate site entirely. Both are things the
